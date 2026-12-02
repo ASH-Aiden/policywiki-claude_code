@@ -1,4 +1,4 @@
-#https://policywiki-d95ba8.pages.dev/
+https://policywiki-d95ba8.pages.dev/
 
 # PolicyWiki
 
