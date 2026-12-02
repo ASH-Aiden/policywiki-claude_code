@@ -1,4 +1,6 @@
-# PolicyWiki 이식 키트
+#https://policywiki-d95ba8.pages.dev/
+
+# PolicyWiki
 
 산업기술 정책자료를 매일 자동으로 모아 한국어로 요약하고, 브리핑·한글 보고서·메일·웹사이트로 내보내는 PolicyWiki를 **다른 컴퓨터에 그대로 세우는 설치 묶음**입니다.
 
