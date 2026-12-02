@@ -1,0 +1,18 @@
+# PolicyWiki 가 쓰는 파이썬 패키지 (2026-12-01, Python 3.14 에서 돌아가던 판 이상)
+# 설치: python -m pip install -r requirements.txt
+# 유료 Anthropic API 는 쓰지 않는다 — anthropic 패키지는 필요 없다.
+pymupdf>=1.28.2            # PDF 글자·쪽 추출, PDF 조판
+requests>=2.34.2           # 내려받기
+beautifulsoup4>=4.15.0     # 웹 본문·링크 추출
+PyYAML>=6.0.3              # 설정 파일
+python-dotenv>=1.2.2       # .env 읽기
+feedparser>=6.0.12         # RSS 수집
+charset-normalizer>=3.4.7  # 글자 인코딩 판별(일본어·중국어 사이트)
+curl_cffi>=0.17.0          # 브라우저 TLS 지문(봇 차단 사이트)
+deep-translator>=1.11.4    # 무료 기계번역(제목·대략요약 한글화)
+reportlab>=5.1.0           # 한글 파일 → PDF 변환(hwpx2pdf.py)
+fonttools>=4.68.0          # 〃 글꼴 읽기
+pillow>=13.0.0             # 〃 그림
+openpyxl>=3.1.5            # 선정목록 엑셀(손으로 돌릴 때만)
+mkdocs>=1.6.1              # 웹사이트 빌드
+mkdocs-material>=9.7.7     # 〃 테마

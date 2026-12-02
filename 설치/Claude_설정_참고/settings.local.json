@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/coxc2/Downloads/**)",
+      "Bash(mkdir -p _pw_extract)",
+      "Bash(unzip -o -q \"PolicyWiki_1.zip\" -d _pw_extract)",
+      "Bash(python -c \"import fitz,requests,bs4,yaml,feedparser,anthropic,dotenv; print\\('all import OK'\\)\")",
+      "Bash(PYTHONUTF8=1 python -c ' *)",
+      "Read",
+      "Glob",
+      "Grep",
+      "Edit",
+      "Write",
+      "MultiEdit",
+      "NotebookEdit",
+      "Bash",
+      "PowerShell"
+    ],
+    "defaultMode": "acceptEdits"
+  }
+}

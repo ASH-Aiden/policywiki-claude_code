@@ -1,0 +1,13 @@
+# PolicyWiki 사이트 (Cloudflare Pages) — AI 검색 바인딩
+# publish_site.py 가 이 폴더(cwd)에서 wrangler pages deploy 를 실행하므로
+# functions/ 와 함께 이 설정이 배포에 포함된다.
+name = "policywiki-d95ba8"
+compatibility_date = "2026-09-01"
+pages_build_output_dir = "out"
+
+[ai]
+binding = "AI"
+
+[[vectorize]]
+binding = "VECTORIZE"
+index_name = "policywiki-notes"

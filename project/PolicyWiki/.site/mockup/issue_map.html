@@ -1,0 +1,202 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>이슈 지도 — 위키</title><style>:root{
+  --bg:#f4f5f7; --surface:#fff; --ink:#111827; --ink2:#4b5563; --ink3:#8792a2; --line:#e4e7ec;
+  --navy:#10284a; --navy2:#1b3a66; --accent:#2457d6; --accent-soft:#edf2ff; --gold:#ffd27a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4,p{margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 30px}
+.sp{flex:1}
+
+/* 머리 */
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;height:62px;gap:26px}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.02em}
+.brand span{color:var(--ink3);font-weight:500;margin-left:7px;font-size:14px}
+.tabs{display:flex;gap:2px;margin-left:6px;height:100%}
+.tabs a{display:flex;align-items:center;padding:0 15px;font-size:15.5px;color:var(--ink2);font-weight:500;border-bottom:3px solid transparent;border-top:3px solid transparent}
+.tabs a.on{color:var(--ink);font-weight:800;border-bottom-color:var(--navy)}
+.search{margin-left:auto;display:flex;gap:8px;align-items:center}
+.search .box{width:240px;height:38px;border:1px solid var(--line);border-radius:10px;background:#f7f8fa;color:var(--ink3);font-size:14px;display:flex;align-items:center;padding:0 13px}
+.search .ai{height:38px;padding:0 15px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px;display:flex;align-items:center}
+
+/* 오늘의 브리프 */
+.hero{background:var(--navy);color:#fff;padding:30px 0 38px}
+.hero-head{display:flex;align-items:baseline;gap:14px;margin-bottom:20px}
+.hero-head h1{font-size:27px;font-weight:800;letter-spacing:-.03em}
+.hero-date{font-size:15.5px;color:#b7c5db}
+.btn-ghost{border:1px solid rgba(255,255,255,.34);border-radius:9px;padding:7px 14px;font-size:14px;color:#fff;font-weight:600}
+.hero-grid{display:grid;grid-template-columns:1.7fr 1fr;gap:18px}
+.pb{background:#fff;color:var(--ink);border-radius:16px;padding:28px 34px 26px}
+.chip{display:inline-block;font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:6px;background:var(--navy);color:#fff;letter-spacing:.01em}
+.chip.soft{background:var(--accent-soft);color:var(--accent)}
+.pb h2{font-size:30px;line-height:1.32;letter-spacing:-.035em;margin:13px 0 8px;font-weight:800}
+.pb .src{font-size:14px;color:var(--ink2);margin-bottom:16px}
+.pb>ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.pb>ul>li{padding:11px 0 11px 22px;border-bottom:1px solid var(--line);font-size:15.5px;line-height:1.65;position:relative;color:#1f2937}
+.pb>ul>li::before{content:"";position:absolute;left:2px;top:20px;width:7px;height:7px;border:2px solid var(--navy)}
+.pb{display:flex;flex-direction:column}
+.pb>.chip{align-self:flex-start}
+.pbtoc{margin-top:16px;display:grid;grid-template-columns:auto 1fr;gap:14px;font-size:13.5px;color:var(--ink2);line-height:1.55}
+.pbtoc span{font-weight:700;color:var(--ink3)}
+.pbtoc ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:3px 22px}
+.pbtoc li b{color:var(--ink3);font-weight:700;margin-right:7px}
+.pbfoot{display:flex;align-items:center;gap:14px;margin-top:auto;padding-top:20px}
+.btn{display:inline-block;background:var(--accent);color:#fff;border-radius:10px;padding:10px 18px;font-weight:700;font-size:15px}
+.btn.wide{display:block;text-align:center}
+.basis{font-size:13px;color:var(--ink3)}
+.watch{display:grid;grid-template-rows:1fr 1fr;gap:18px}
+.w{background:#fff;color:var(--ink);border-radius:16px;padding:22px 24px 18px;display:flex;flex-direction:column}
+.w .k{font-size:12.5px;font-weight:800;color:var(--navy)}
+.w .k span{font-weight:600;color:var(--ink3);margin-left:6px}
+.w h2{font-size:19.5px;line-height:1.4;margin:8px 0 3px;letter-spacing:-.03em;font-weight:800}
+.w .org{font-size:13px;color:var(--ink3);margin-bottom:9px}
+.w p{font-size:14.5px;line-height:1.65;color:#374151}
+.w ul{list-style:none;margin:8px 0 0;padding:0}
+.w li{font-size:13.5px;color:var(--ink2);line-height:1.6;padding-left:13px;position:relative;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.w li::before{content:"";position:absolute;left:1px;top:9px;width:5px;height:5px;border-radius:50%;background:#aab3c0}
+.w li b{font-weight:700;color:var(--navy2)}
+.w .more{margin-top:auto;padding-top:12px;font-size:14px;font-weight:700;color:var(--accent)}
+
+/* 구역 */
+.sec{padding:42px 0 6px}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.sec-head h2{font-size:24px;letter-spacing:-.03em;font-weight:800}
+.sec-head .cnt{color:var(--ink2);font-size:15px}
+.link{color:var(--accent);font-weight:600;font-size:14.5px}
+.digest{display:grid;grid-template-columns:1.7fr 1fr;gap:18px;margin-bottom:18px}
+.digest .txt,.bars{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 24px}
+.digest h3{font-size:13.5px;margin-bottom:8px;color:var(--ink3);font-weight:700}
+.digest p{font-size:15.5px;line-height:1.78;color:#1f2937}
+.bar{display:grid;grid-template-columns:112px 1fr 22px;align-items:center;gap:10px;font-size:13.5px;margin:5px 0;color:var(--ink2)}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--navy2)}
+.bar b{font-weight:700;text-align:right;color:var(--ink)}
+.group{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.group>h3{padding:12px 22px;font-size:15.5px;font-weight:800;background:#fafbfc;border-bottom:1px solid var(--line)}
+.group>h3 span{color:var(--ink3);font-weight:600;font-size:13.5px;margin-left:4px}
+.doc{display:grid;grid-template-columns:1fr auto;gap:18px;padding:14px 22px;border-bottom:1px solid var(--line)}
+.doc:last-child{border-bottom:0}
+.doc .t{font-size:16.5px;font-weight:700;letter-spacing:-.025em;line-height:1.45}
+.doc .m{font-size:13px;color:var(--ink3);margin-top:2px}
+.doc .s{font-size:14.5px;color:var(--ink2);line-height:1.6;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.doc .a{display:flex;gap:6px;align-items:flex-start;white-space:nowrap}
+.doc .a a{font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:5px 10px;color:var(--ink2);font-weight:600}
+.badge{display:inline-block;font-size:12px;font-weight:700;color:#7a5200;background:#fff1cc;border-radius:5px;padding:1px 7px;margin-left:8px;vertical-align:2px;letter-spacing:0}
+.more-row{padding:10px 22px;font-size:14px;color:var(--accent);font-weight:600;background:#fafbfc;border-top:1px solid var(--line)}
+.folds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fold{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 18px;font-size:15px;display:flex;align-items:baseline;gap:8px}
+.fold span{color:var(--ink3);font-size:13.5px}
+.fold i{margin-left:auto;font-style:normal;color:var(--ink3)}
+.past{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.prow{display:grid;grid-template-columns:110px 1.15fr 1.25fr;gap:20px;padding:13px 22px;border-bottom:1px solid var(--line);font-size:15px;align-items:baseline}
+.prow:last-child{border-bottom:0}
+.prow.ph{background:#fafbfc;font-size:13px;color:var(--ink3);font-weight:700;padding:9px 22px}
+.prow .d{color:var(--ink2);font-weight:600;font-size:14px}
+.prow .p{font-weight:700;letter-spacing:-.02em}
+.prow .w2{color:var(--ink2);font-size:14px;line-height:1.6}
+.inds{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.ind{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.ind .n{font-weight:700;font-size:15px;letter-spacing:-.02em}
+.ind .c{font-size:13px;color:var(--ink3);margin-top:1px}
+.ind .c b{color:var(--accent);font-weight:700}
+.foot{margin-top:46px;border-top:1px solid var(--line);background:#fff}
+.foot .wrap{display:flex;gap:22px;padding-top:16px;padding-bottom:18px;font-size:13px;color:var(--ink3)}
+
+/* 본문 페이지 */
+.crumb{font-size:13.5px;color:var(--ink3);padding:22px 0 14px}
+.article{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:36px;align-items:start}
+.article article{background:#fff;border:1px solid var(--line);border-radius:16px;padding:34px 42px 40px}
+.at{font-size:31px;line-height:1.32;letter-spacing:-.035em;font-weight:800;margin:14px 0 10px}
+.orig{font-size:14.5px;color:var(--ink3);margin-bottom:18px}
+.srcbox{font-size:14.5px;color:var(--ink2);border-left:3px solid var(--navy);padding:4px 0 4px 14px;margin-bottom:22px}
+.sumbox{background:#f3f6fb;border:1px solid #dbe3f0;border-radius:14px;padding:18px 24px 20px;margin-bottom:6px}
+.sumbox h3{font-size:13.5px;color:var(--navy);font-weight:800;margin-bottom:4px}
+.sumbox .one{font-size:16.5px;line-height:1.75;font-weight:500}
+.h{display:flex;gap:12px;align-items:center;margin:36px 0 8px;font-size:22px;letter-spacing:-.03em;font-weight:800}
+.h .no{background:var(--navy);color:#fff;font-weight:800;border-radius:7px;padding:1px 9px;font-size:15px;letter-spacing:0}
+.h .no.alt{background:#5b6677}
+.h.sm{font-size:17px;margin-top:30px}
+.h.sm2{font-size:19px;margin-top:30px;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.g{font-size:16px;line-height:1.75}
+.g p{position:relative}
+.g .l1{margin:13px 0 3px;padding-left:23px;font-weight:600;color:#111827}
+.g .l1::before{content:"□";position:absolute;left:0;font-weight:400}
+.g .l2{margin:2px 0;padding-left:45px;color:#1f2937}
+.g .l2::before{content:"ㅇ";position:absolute;left:23px}
+.g .l3{margin:1px 0;padding-left:62px;color:#374151;font-size:15.5px}
+.g .l3::before{content:"–";position:absolute;left:46px}
+.g .l4{margin:1px 0 3px;padding-left:62px;color:#6b7280;font-size:14.5px}
+.g .l4::before{content:"*";position:absolute;left:48px}
+.g .l0{margin:6px 0}
+.g b.lb{font-weight:700;color:var(--navy2)}
+.g .cap{font-weight:700;margin:14px 0 6px;font-size:15px}
+.g .srcnote,.g .ref{font-size:13.5px;color:var(--ink3);margin:4px 0}
+.tb{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0}
+.tb th{background:#f3f6fb;font-weight:700;text-align:left}
+.tb th,.tb td{border:1px solid var(--line);padding:7px 10px;vertical-align:top;line-height:1.55}
+.kws{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.kws span{background:#f0f2f5;border-radius:999px;padding:4px 12px;font-size:13.5px;color:var(--ink2)}
+.side .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.side .card.hl{background:#fff8e6;border-color:#f1dfae}
+.side .card p{font-size:14px;color:var(--ink2);margin-bottom:6px}
+.side h4{font-size:13.5px;color:var(--ink3);font-weight:700;margin-bottom:8px}
+.fname{font-size:12px;color:var(--ink3);margin-top:8px;line-height:1.5}
+.toc{list-style:none;margin:0;padding:0;font-size:14.5px}
+.toc li{padding:5px 0;display:flex;gap:9px;line-height:1.45;color:#1f2937}
+.toc li span{color:var(--ink3);font-weight:700;min-width:26px;font-size:13px;padding-top:1px}
+.toc.plain li{border-bottom:1px solid var(--line);padding:7px 0}
+.toc.plain li:last-child{border-bottom:0}
+.kv{margin:0;font-size:14px;display:grid;grid-template-columns:70px 1fr;gap:7px 10px}
+.kv dt{color:var(--ink3)}
+.kv dd{margin:0;color:#1f2937;line-height:1.5}
+
+.srctag,.aitag{font-size:12px;font-weight:700;border-radius:5px;padding:2px 8px;letter-spacing:0;margin-left:2px}
+.srctag{color:#1b3a66;background:#e6edf8}
+.aitag{color:#7a5200;background:#fff1cc}
+.aibox{margin-top:30px;background:#fbfbfc;border:1px dashed #c3c9d2;border-radius:12px;padding:2px 22px 18px}
+.aibox .h.sm2{margin-top:16px;border-bottom:0;padding-bottom:0}
+.aibox .g{color:#374151}
+
+.maphead{display:flex;gap:10px;align-items:baseline;margin:0 0 12px}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}
+.map{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.map svg{display:block;width:100%;height:auto}
+.legend{font-size:13px;color:var(--ink3);padding:10px 18px;border-top:1px solid var(--line);display:flex;gap:16px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:32px;align-items:start}
+.tmain{background:#fff;border:1px solid var(--line);border-radius:16px;padding:30px 38px 34px}
+.def{font-size:15.5px;color:var(--ink2);margin:6px 0 0}
+.stat{display:flex;gap:26px;margin:16px 0 22px;font-size:14px;color:var(--ink2)}
+.stat b{display:block;font-size:22px;color:var(--ink);font-weight:800;letter-spacing:-.02em}
+.tr h3{font-size:14px;font-weight:800;color:var(--navy);margin:16px 0 4px}
+.tr p{font-size:15.5px;line-height:1.72;color:#1f2937;padding-left:15px;position:relative;margin:3px 0}
+.tr p::before{content:"";position:absolute;left:2px;top:12px;width:5px;height:5px;border-radius:50%;background:#94a3b8}
+.tr .s{font-size:12.5px;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:1px 6px;margin-left:5px;white-space:nowrap;font-weight:600}
+.basisline{font-size:13px;color:var(--ink3);margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.lk{display:grid;grid-template-columns:1fr 74px 26px;gap:8px;align-items:center;font-size:13.5px;margin:6px 0;color:#1f2937}
+.lk i{display:block;height:8px;border-radius:4px}
+.lk b{text-align:right;font-weight:700}
+.mon{display:flex;align-items:flex-end;gap:10px;height:86px;margin-top:6px}
+.mon div{flex:1;text-align:center;font-size:12px;color:var(--ink3)}
+.mon i{display:block;background:var(--navy2);border-radius:4px 4px 0 0;margin:0 4px 4px}
+.mon b{display:block;font-size:12px;color:var(--ink);font-weight:700}
+.trow{display:grid;grid-template-columns:62px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.trow .d{font-size:13.5px;color:var(--ink3);padding-top:2px}
+.trow .t{font-size:16px;font-weight:700;letter-spacing:-.02em;line-height:1.45}
+.trow .m{font-size:13px;color:var(--ink3)}
+.gchip{display:inline-block;font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:6px;color:#fff}
+</style></head><body>
+<header class="top"><div class="wrap"><div class="brand">PolicyWiki<span>산업정책</span></div><nav class="tabs"><a class="">오늘</a><a class="">브리프</a><a class="">수집 문서</a><a class="on">위키</a><a class="">주간브리핑</a></nav>
+<div class="search"><div class="box">제목·기관·키워드 검색</div><div class="ai">AI 검색</div></div></div></header>
+<main class="wrap"><div class="crumb">위키 › 이슈 지도</div>
+<div class="maphead"><h2 style="font-size:24px;font-weight:800;letter-spacing:-.03em">이슈 지도</h2>
+<span style="color:var(--ink2);font-size:15px">이슈 32개 · 문서 882건 연결 · 선이 굵을수록 두 이슈를 함께 다룬 문서가 많음</span></div>
+<div class="mapwrap"><div class="map"><svg id="g" viewBox="0 0 1000 780" xmlns="http://www.w3.org/2000/svg"><line x1="557.5" y1="469.5" x2="712.9" y2="459.6" stroke="#cfd6e0" stroke-width="5.0" stroke-linecap="round"/><line x1="557.5" y1="469.5" x2="475.9" y2="648.2" stroke="#cfd6e0" stroke-width="9.0" stroke-linecap="round"/><line x1="712.9" y1="459.6" x2="475.9" y2="648.2" stroke="#cfd6e0" stroke-width="3.8" stroke-linecap="round"/><line x1="557.5" y1="469.5" x2="553.7" y2="327.0" stroke="#cfd6e0" stroke-width="3.2" stroke-linecap="round"/><line x1="557.5" y1="469.5" x2="602.4" y2="604.1" stroke="#cfd6e0" stroke-width="3.4" stroke-linecap="round"/><line x1="553.7" y1="327.0" x2="602.4" y2="604.1" stroke="#cfd6e0" stroke-width="2.4" stroke-linecap="round"/><line x1="394.9" y1="537.5" x2="736.6" y2="610.3" stroke="#cfd6e0" stroke-width="3.4" stroke-linecap="round"/><line x1="601.7" y1="738.0" x2="736.6" y2="610.3" stroke="#cfd6e0" stroke-width="5.4" stroke-linecap="round"/><line x1="557.5" y1="469.5" x2="914.0" y2="490.0" stroke="#cfd6e0" stroke-width="3.2" stroke-linecap="round"/><line x1="712.9" y1="459.6" x2="914.0" y2="490.0" stroke="#cfd6e0" stroke-width="3.2" stroke-linecap="round"/><line x1="712.9" y1="459.6" x2="602.4" y2="604.1" stroke="#cfd6e0" stroke-width="2.4" stroke-linecap="round"/><line x1="712.9" y1="459.6" x2="394.9" y2="537.5" stroke="#cfd6e0" stroke-width="3.6" stroke-linecap="round"/><line x1="394.9" y1="537.5" x2="475.9" y2="648.2" stroke="#cfd6e0" stroke-width="3.0" stroke-linecap="round"/><line x1="557.5" y1="469.5" x2="257.6" y2="738.0" stroke="#cfd6e0" stroke-width="3.4" stroke-linecap="round"/><line x1="557.5" y1="469.5" x2="487.8" y2="210.5" stroke="#cfd6e0" stroke-width="4.2" stroke-linecap="round"/><line x1="553.7" y1="327.0" x2="487.8" y2="210.5" stroke="#cfd6e0" stroke-width="3.6" stroke-linecap="round"/><line x1="557.5" y1="469.5" x2="736.6" y2="610.3" stroke="#cfd6e0" stroke-width="3.8" stroke-linecap="round"/><line x1="557.5" y1="469.5" x2="394.9" y2="537.5" stroke="#cfd6e0" stroke-width="3.6" stroke-linecap="round"/><line x1="557.5" y1="469.5" x2="288.4" y2="341.2" stroke="#cfd6e0" stroke-width="2.8" stroke-linecap="round"/><line x1="602.4" y1="604.1" x2="394.9" y2="537.5" stroke="#cfd6e0" stroke-width="3.6" stroke-linecap="round"/><line x1="602.4" y1="604.1" x2="736.6" y2="610.3" stroke="#cfd6e0" stroke-width="5.0" stroke-linecap="round"/><line x1="394.9" y1="537.5" x2="288.4" y2="341.2" stroke="#cfd6e0" stroke-width="2.6" stroke-linecap="round"/><line x1="288.4" y1="341.2" x2="86.0" y2="248.5" stroke="#cfd6e0" stroke-width="2.8" stroke-linecap="round"/><line x1="553.7" y1="327.0" x2="288.4" y2="341.2" stroke="#cfd6e0" stroke-width="4.4" stroke-linecap="round"/><line x1="914.0" y1="30.0" x2="795.3" y2="141.8" stroke="#cfd6e0" stroke-width="2.4" stroke-linecap="round"/><line x1="712.9" y1="459.6" x2="795.3" y2="141.8" stroke="#cfd6e0" stroke-width="3.0" stroke-linecap="round"/><line x1="602.4" y1="604.1" x2="475.9" y2="648.2" stroke="#cfd6e0" stroke-width="3.0" stroke-linecap="round"/><line x1="557.5" y1="469.5" x2="723.4" y2="317.1" stroke="#cfd6e0" stroke-width="2.6" stroke-linecap="round"/><line x1="723.4" y1="317.1" x2="736.6" y2="610.3" stroke="#cfd6e0" stroke-width="2.6" stroke-linecap="round"/><line x1="736.6" y1="610.3" x2="475.9" y2="648.2" stroke="#cfd6e0" stroke-width="3.0" stroke-linecap="round"/><line x1="503.4" y1="30.0" x2="269.0" y2="173.2" stroke="#cfd6e0" stroke-width="2.4" stroke-linecap="round"/><line x1="269.0" y1="173.2" x2="86.0" y2="248.5" stroke="#cfd6e0" stroke-width="2.6" stroke-linecap="round"/><line x1="257.6" y1="738.0" x2="475.9" y2="648.2" stroke="#cfd6e0" stroke-width="3.6" stroke-linecap="round"/><line x1="553.7" y1="327.0" x2="394.9" y2="537.5" stroke="#cfd6e0" stroke-width="3.6" stroke-linecap="round"/><line x1="557.5" y1="469.5" x2="222.6" y2="533.2" stroke="#cfd6e0" stroke-width="2.6" stroke-linecap="round"/><line x1="503.4" y1="30.0" x2="677.4" y2="30.0" stroke="#cfd6e0" stroke-width="2.6" stroke-linecap="round"/><line x1="677.4" y1="30.0" x2="487.8" y2="210.5" stroke="#cfd6e0" stroke-width="2.6" stroke-linecap="round"/><line x1="914.0" y1="738.0" x2="914.0" y2="360.8" stroke="#cfd6e0" stroke-width="2.4" stroke-linecap="round"/><line x1="394.9" y1="537.5" x2="86.0" y2="595.2" stroke="#cfd6e0" stroke-width="2.8" stroke-linecap="round"/><line x1="557.5" y1="469.5" x2="914.0" y2="222.2" stroke="#cfd6e0" stroke-width="2.4" stroke-linecap="round"/><line x1="355.2" y1="30.0" x2="269.0" y2="173.2" stroke="#cfd6e0" stroke-width="2.8" stroke-linecap="round"/><line x1="487.8" y1="210.5" x2="475.9" y2="648.2" stroke="#cfd6e0" stroke-width="2.4" stroke-linecap="round"/><line x1="430.2" y1="403.7" x2="553.7" y2="327.0" stroke="#f0b429" stroke-width="4.5" stroke-linecap="round"/><line x1="430.2" y1="403.7" x2="601.7" y2="738.0" stroke="#f0b429" stroke-width="7.5" stroke-linecap="round"/><line x1="430.2" y1="403.7" x2="487.8" y2="210.5" stroke="#f0b429" stroke-width="3.0" stroke-linecap="round"/><line x1="430.2" y1="403.7" x2="736.6" y2="610.3" stroke="#f0b429" stroke-width="3.9" stroke-linecap="round"/><line x1="430.2" y1="403.7" x2="475.9" y2="648.2" stroke="#f0b429" stroke-width="3.6" stroke-linecap="round"/><line x1="430.2" y1="403.7" x2="723.4" y2="317.1" stroke="#f0b429" stroke-width="3.3" stroke-linecap="round"/><line x1="430.2" y1="403.7" x2="394.9" y2="537.5" stroke="#f0b429" stroke-width="4.5" stroke-linecap="round"/><line x1="430.2" y1="403.7" x2="557.5" y2="469.5" stroke="#f0b429" stroke-width="4.2" stroke-linecap="round"/><line x1="430.2" y1="403.7" x2="269.0" y2="173.2" stroke="#f0b429" stroke-width="3.6" stroke-linecap="round"/><line x1="430.2" y1="403.7" x2="86.0" y2="248.5" stroke="#f0b429" stroke-width="3.9" stroke-linecap="round"/><line x1="430.2" y1="403.7" x2="288.4" y2="341.2" stroke="#f0b429" stroke-width="3.0" stroke-linecap="round"/><circle cx="430.2" cy="403.7" r="29.0" fill="none" stroke="#f0b429" stroke-width="3"/><circle cx="430.2" cy="403.7" r="23.0" fill="#2457d6" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="430.2" y="440.7" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">AI 데이터센터·전력</text><circle cx="487.8" cy="210.5" r="19.9" fill="#2457d6" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="487.8" y="244.4" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">첨단 반도체 수출통제</text><circle cx="503.4" cy="30.0" r="21.1" fill="#2457d6" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="503.4" y="65.1" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">AI 규제·안전</text><circle cx="355.2" cy="30.0" r="16.9" fill="#2457d6" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="355.2" y="60.9" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">AI와 노동·생산성</text><circle cx="86.0" cy="248.5" r="21.0" fill="#2457d6" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="86.0" y="283.5" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">피지컬 AI·로봇</text><circle cx="269.0" cy="173.2" r="22.0" fill="#2457d6" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="269.0" y="209.1" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">생성형 AI·에이전트 확산</text><circle cx="553.7" cy="327.0" r="22.5" fill="#2457d6" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="553.7" y="363.5" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">반도체 산업정책</text><circle cx="205.8" cy="30.0" r="13.5" fill="#2457d6" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="205.8" y="57.5" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">양자 기술</text><circle cx="914.0" cy="615.9" r="15.0" fill="#2457d6" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="914.0" y="644.9" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">플랫폼·경쟁 규제</text><circle cx="914.0" cy="490.0" r="20.1" fill="#c2410c" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="914.0" y="524.1" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">미국 관세(232조·상호관세)</text><circle cx="557.5" cy="469.5" r="28.4" fill="#c2410c" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="557.5" y="511.9" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">경제안보·공급망 재편</text><circle cx="475.9" cy="648.2" r="22.2" fill="#c2410c" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="475.9" y="684.4" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">핵심광물·희토류</text><circle cx="677.4" cy="30.0" r="16.9" fill="#c2410c" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="677.4" y="60.9" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">미중 기술경쟁</text><circle cx="86.0" cy="595.2" r="15.9" fill="#c2410c" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="86.0" y="625.1" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">중국 산업정책</text><circle cx="914.0" cy="738.0" r="17.8" fill="#c2410c" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="914.0" y="769.8" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">EU 산업정책·규제</text><circle cx="914.0" cy="30.0" r="14.0" fill="#c2410c" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="914.0" y="58.0" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">CBAM·탄소 통상</text><circle cx="712.9" cy="459.6" r="23.9" fill="#c2410c" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="712.9" y="497.5" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">무역협정·통상 규범</text><circle cx="914.0" cy="222.2" r="17.9" fill="#c2410c" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="914.0" y="254.2" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">외국인투자·투자심사</text><circle cx="257.6" cy="738.0" r="19.5" fill="#15803d" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="257.6" y="771.5" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">에너지안보(호르무즈·유가)</text><circle cx="723.4" cy="317.1" r="17.5" fill="#15803d" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="723.4" y="348.6" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">원전·SMR</text><circle cx="601.7" cy="738.0" r="19.6" fill="#15803d" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="601.7" y="771.6" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">전력망·전기요금</text><circle cx="914.0" cy="360.8" r="18.5" fill="#15803d" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="914.0" y="393.3" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">탄소중립·배출권</text><circle cx="736.6" cy="610.3" r="22.9" fill="#15803d" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="736.6" y="647.3" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">청정에너지·수소</text><circle cx="602.4" cy="604.1" r="21.6" fill="#7c3aed" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="602.4" y="639.7" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">배터리·전기차 전환</text><circle cx="795.3" cy="141.8" r="18.6" fill="#7c3aed" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="795.3" y="174.4" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">철강 과잉설비·무역구제</text><circle cx="383.4" cy="738.0" r="14.8" fill="#7c3aed" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="383.4" y="766.8" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">조선·해운 재건</text><circle cx="222.6" cy="533.2" r="19.1" fill="#7c3aed" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="222.6" y="566.4" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">방산·우주 산업</text><circle cx="86.0" cy="738.0" r="13.1" fill="#7c3aed" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="86.0" y="765.1" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">바이오 제조·바이오안보</text><circle cx="86.0" cy="407.9" r="11.6" fill="#475569" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="86.0" y="433.5" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">연구안보·국제 과학협력</text><circle cx="394.9" cy="537.5" r="24.2" fill="#475569" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="394.9" y="575.7" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">산업정책 재정·보조금</text><circle cx="288.4" cy="341.2" r="21.0" fill="#475569" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="288.4" y="376.2" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">지역 산업정책</text><circle cx="86.0" cy="30.0" r="15.0" fill="#475569" fill-opacity=".92" stroke="#fff" stroke-width="2"/><text x="86.0" y="59.0" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" paint-order="stroke" stroke="#fff" stroke-width="3.5">표준·인증</text><circle cx="479.6" cy="373.0" r="10" fill="#fff" stroke="#f0b429" stroke-width="1.5"/><text x="479.6" y="377.0" text-anchor="middle" font-size="11" font-weight="800" fill="#7a5200">11</text><circle cx="498.8" cy="537.4" r="10" fill="#fff" stroke="#f0b429" stroke-width="1.5"/><text x="498.8" y="541.4" text-anchor="middle" font-size="11" font-weight="800" fill="#7a5200">21</text><circle cx="453.2" cy="326.4" r="10" fill="#fff" stroke="#f0b429" stroke-width="1.5"/><text x="453.2" y="330.4" text-anchor="middle" font-size="11" font-weight="800" fill="#7a5200">6</text><circle cx="552.8" cy="486.3" r="10" fill="#fff" stroke="#f0b429" stroke-width="1.5"/><text x="552.8" y="490.3" text-anchor="middle" font-size="11" font-weight="800" fill="#7a5200">9</text><circle cx="448.5" cy="501.5" r="10" fill="#fff" stroke="#f0b429" stroke-width="1.5"/><text x="448.5" y="505.5" text-anchor="middle" font-size="11" font-weight="800" fill="#7a5200">8</text><circle cx="547.5" cy="369.0" r="10" fill="#fff" stroke="#f0b429" stroke-width="1.5"/><text x="547.5" y="373.0" text-anchor="middle" font-size="11" font-weight="800" fill="#7a5200">7</text><circle cx="416.1" cy="457.2" r="10" fill="#fff" stroke="#f0b429" stroke-width="1.5"/><text x="416.1" y="461.2" text-anchor="middle" font-size="11" font-weight="800" fill="#7a5200">11</text><circle cx="481.1" cy="430.0" r="10" fill="#fff" stroke="#f0b429" stroke-width="1.5"/><text x="481.1" y="434.0" text-anchor="middle" font-size="11" font-weight="800" fill="#7a5200">10</text><circle cx="365.7" cy="311.5" r="10" fill="#fff" stroke="#f0b429" stroke-width="1.5"/><text x="365.7" y="315.5" text-anchor="middle" font-size="11" font-weight="800" fill="#7a5200">8</text><circle cx="292.5" cy="341.6" r="10" fill="#fff" stroke="#f0b429" stroke-width="1.5"/><text x="292.5" y="345.6" text-anchor="middle" font-size="11" font-weight="800" fill="#7a5200">9</text><circle cx="373.5" cy="378.7" r="10" fill="#fff" stroke="#f0b429" stroke-width="1.5"/><text x="373.5" y="382.7" text-anchor="middle" font-size="11" font-weight="800" fill="#7a5200">6</text></svg>
+<div class="legend"><span><i style="background:#2457d6"></i>AI·디지털</span><span><i style="background:#c2410c"></i>통상·경제안보</span><span><i style="background:#15803d"></i>에너지·탄소</span><span><i style="background:#7c3aed"></i>주력산업</span><span><i style="background:#475569"></i>과학기술·제도</span><span>원이 클수록 문서가 많음 · 숫자는 함께 다룬 문서 수</span></div></div>
+<aside class="side"><div class="card hl"><h4>선택한 이슈</h4><div style="font-size:20px;font-weight:800;letter-spacing:-.02em">AI 데이터센터·전력</div>
+<p style="margin-top:4px">문서 84건</p><a class="link">이슈 쪽 열기 →</a></div>
+<div class="card"><h4>연결된 이슈와 그 정도</h4><div class="lk"><span>전력망·전기요금</span><i style="width:100%;background:#15803d"></i><b>21</b></div><div class="lk"><span>반도체 산업정책</span><i style="width:52%;background:#2457d6"></i><b>11</b></div><div class="lk"><span>산업정책 재정·보조금</span><i style="width:52%;background:#475569"></i><b>11</b></div><div class="lk"><span>경제안보·공급망 재편</span><i style="width:48%;background:#c2410c"></i><b>10</b></div><div class="lk"><span>피지컬 AI·로봇</span><i style="width:43%;background:#2457d6"></i><b>9</b></div><div class="lk"><span>청정에너지·수소</span><i style="width:43%;background:#15803d"></i><b>9</b></div><div class="lk"><span>생성형 AI·에이전트 확산</span><i style="width:38%;background:#2457d6"></i><b>8</b></div><div class="lk"><span>핵심광물·희토류</span><i style="width:38%;background:#c2410c"></i><b>8</b></div></div>
+<div class="card"><h4>최근 문서</h4><ul class="toc plain"><li>AI 에너지 준비도 나침반: AI 야망과 에너지 시스템 현실의 정렬</li><li>“진정한 에너지 전환은 아직 일어나지 않았다” — ABB CEO 인터뷰</li><li>미 상무부 BIS, 첨단 반도체 원격접근 차단·우회수출 5개국 허가제 잠정최</li><li>데이터센터 개발 확대가 가져온 과제와 정책 대응, 미국 텍사스주</li><li>미국, AI 반도체 우회수출과 클라우드 이용 규제 강화 ―일본 기업 영향과 </li></ul></div></aside></div></main>
+
+<footer class="foot"><div class="wrap"><span>전체 문서 1,121건</span><span>이슈 목록은 초안입니다</span></div></footer></body></html>

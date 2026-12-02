@@ -1,0 +1,76 @@
+# 이슈 위키의 이슈 목록 (2026-11-22 사용자 지시: "이슈는 산업별로 우선 묶고 그 다음에 특수 상황들을 묶어봐", "'특수 상황:' 이 말은 빼")
+#
+# - 자유 키워드 대신 이 목록을 기준으로 문서를 이슈에 잇는다(키워드는 5,656종 중 84%가 한 문서에만 나와 지도가 되지 않는다).
+# - kind: 산업 = 산업별 이슈(group 은 taxonomy 의 산업 이름) / 상황 = 산업을 가로지르는 묶음(화면에는 group 이름만 보이고 '특수 상황' 이라는 말은 쓰지 않는다)
+# - pattern: 노트의 한글 제목·원제·키워드·한줄요약을 이어 붙인 글에 대소문자 구분 없이 적용하는 정규식. 한 문서에 여러 이슈가 붙을 수 있다.
+# - desc: 이슈 쪽 제목 아래 한 줄 설명(범위를 정하는 말 — 평가·전망을 쓰지 않는다)
+# - 이슈를 더하거나 빼거나 이름을 바꿀 때는 이 파일만 고친다(scripts/site_issues.py 가 읽는다). 이름을 바꾸면 그 이슈의 트렌드 파일(config/issue_trends/)도 같이 바꾼다.
+issues:
+  # ── 산업별 ──
+  - {kind: 산업, group: 반도체, name: 첨단 반도체 수출통제, desc: 첨단 반도체·장비의 수출통제와 우회수출 차단·양용품목 수출관리,
+     pattern: '수출\s*통제|export control|우회\s*수출|원격\s*접근|輸出規制|輸出管理|出口管制|엔티티|수출\s*관리|양용\s*품목|이중용도'}
+  - {kind: 산업, group: 반도체, name: 반도체 산업정책·보조금, desc: 주요국의 반도체 보조금·공장 투자·클러스터와 특별법,
+     pattern: '반도체.{0,12}(보조금|지원|투자|공장|클러스터|특별법|산업|전략)|칩스법|CHIPS|HBM|파운드리|半導体'}
+  - {kind: 산업, group: AI·디지털, name: AI 데이터센터·전력, desc: AI 연산 수요에 따른 데이터센터 증설과 그에 따른 전력·입지·자금 문제,
+     pattern: '데이터\s*센터|data\s*cent|aidc|データセンター|数据中心|AI\s*인프라|컴퓨팅\s*인프라'}
+  - {kind: 산업, group: AI·디지털, name: AI 규제·안전, desc: AI 안전·거버넌스 논의와 각국의 AI 법제,
+     pattern: 'AI\s*안전|AI\s*거버넌스|AI\s*규제|AI\s*기본법|AI\s*법|AI Act|ai safety|ai governance|프런티어\s*AI|초지능|슈퍼지능|AGI|통제력 상실'}
+  - {kind: 산업, group: AI·디지털, name: 생성형 AI·에이전트 확산, desc: 생성형 AI와 AI 에이전트의 도입·활용 확산,
+     pattern: '생성형\s*AI|AI\s*에이전트|에이전틱|agentic|generative ai|AI\s*(도입|확산|활용률)'}
+  - {kind: 산업, group: AI·디지털, name: AI와 노동·생산성, desc: AI가 일자리·노동시장·생산성에 미치는 영향,
+     pattern: 'AI\s*노출도|AI.{0,14}(일자리|노동|고용|생산성)|(일자리|노동\s*시장|고용|생산성).{0,14}AI'}
+  - {kind: 산업, group: AI·디지털, name: 플랫폼·경쟁 규제, desc: 디지털 플랫폼 규제와 경쟁 정책,
+     pattern: '플랫폼.{0,10}(규제|법|경쟁|독점)|디지털시장법|DMA|디지털세|경쟁\s*정책|반독점|경쟁\s*당국|CMA|앱\s*마켓'}
+  - {kind: 산업, group: 로봇, name: 피지컬 AI·휴머노이드, desc: 로봇·휴머노이드와 피지컬 AI의 기술·산업 동향,
+     pattern: '피지컬\s*AI|physical ai|휴머노이드|로봇'}
+  - {kind: 산업, group: 배터리·이차전지, name: 배터리 공급망·전고체, desc: 이차전지 공급망과 전고체 등 차세대 배터리,
+     pattern: '배터리|이차\s*전지|전고체'}
+  - {kind: 산업, group: 자동차, name: 전기차 전환·자동차 통상, desc: 전기차 전환 정책과 자동차 관세·통상,
+     pattern: '전기차|전동화|친환경차|자동차.{0,10}(관세|수출|산업|전환)|자동차산업|automotive'}
+  - {kind: 산업, group: 철강, name: 철강 과잉설비·무역구제, desc: 철강 과잉설비와 반덤핑·세이프가드 등 무역구제,
+     pattern: '철강|steel|스테인리스|반덤핑|세이프가드'}
+  - {kind: 산업, group: 조선, name: 조선·해운 재건, desc: 조선·해운 산업 재건 정책과 협력,
+     pattern: '조선\s*(업|소|산업)|선박|해사|해운|shipbuilding|MASGA'}
+  - {kind: 산업, group: 바이오·헬스케어, name: 바이오 제조·바이오안보, desc: 바이오 제조 역량과 바이오안보·바이오데이터,
+     pattern: '바이오\s*(제조|안보|경제|데이터|혁신)|생물\s*보안|biosecurity|biotech|거울\s*생명'}
+  - {kind: 산업, group: 양자, name: 양자 기술, desc: 양자컴퓨팅·통신·센싱과 양자내성암호,
+     pattern: '양자\s*(컴퓨|기술|통신|센싱|내성|플래그십)|quantum|PQC'}
+  - {kind: 산업, group: 에너지·탄소, name: 원전·SMR, desc: 원전·소형모듈원전과 핵연료 공급망,
+     pattern: '원전|SMR|원자력|nuclear|우라늄|핵연료'}
+  - {kind: 산업, group: 에너지·탄소, name: 전력망·전기요금, desc: 전력망 확충·계통 운영과 전기요금,
+     pattern: '전력망|송전|전력\s*계통|계통\s*영향|전기화|전기\s*요금|전력\s*(수요|설비|시장)|grid'}
+  - {kind: 산업, group: 에너지·탄소, name: 청정에너지·수소, desc: 재생에너지·수소와 청정에너지 지원 정책,
+     pattern: '재생\s*에너지|태양광|풍력|수소|hydrogen|청정\s*에너지|IRA|인플레이션\s*감축법'}
+  - {kind: 산업, group: 에너지·탄소, name: 탄소중립·배출권, desc: 탄소중립 목표와 배출권거래제,
+     pattern: '탄소\s*중립|배출권|ETS|넷제로|NDC|온실가스|메탄'}
+  - {kind: 산업, group: 소재·화학, name: 핵심광물·희토류, desc: 핵심광물·희토류의 공급망과 비축,
+     pattern: '핵심\s*광물|희토류|critical mineral|rare earth|리튬|갈륨|흑연|重要鉱物|중요\s*광물|비축'}
+  - {kind: 산업, group: 항공·방산, name: 방산·우주 산업, desc: 방위산업·국방 조달과 우주 산업,
+     pattern: '방산|방위\s*산업|국방.{0,8}(산업|기술|조달)|우주\s*(산업|경쟁력|법|안보)|space'}
+  # ── 산업을 가로지르는 묶음 ──
+  - {kind: 상황, group: 통상 갈등, name: 미국 관세(232조·상호관세), desc: 미국의 232조·상호관세 등 관세 조치와 각국의 대응,
+     pattern: '232조|상호\s*관세|IEEPA|301조|품목\s*관세|관세\s*(정책|위협|부과|인상|협상)|tariff'}
+  - {kind: 상황, group: 통상 갈등, name: 무역협정·통상 규범, desc: 무역협정과 WTO 등 통상 규범,
+     pattern: 'CPTPP|FTA|USMCA|WTO|무역\s*협정|통상\s*협정|무역\s*원활화'}
+  - {kind: 상황, group: 통상 갈등, name: CBAM·탄소 통상, desc: 탄소국경조정제도와 탄소 관련 통상 조치,
+     pattern: 'CBAM|탄소\s*국경'}
+  - {kind: 상황, group: 통상 갈등, name: 표준·기술규제, desc: 국가·국제 표준과 기술규제,
+     pattern: '국가\s*표준|표준화|국제\s*표준|standardi[sz]|기술\s*규제|TBT'}
+  - {kind: 상황, group: 경제안보, name: 미중 기술경쟁, desc: 미국과 중국의 기술·무역 경쟁과 상호 견제,
+     pattern: '미\s*[·‧]?\s*중\s*(경쟁|갈등|기술|AI|관계|무역)|美中|US.China|대중국\s*(견제|규제|제재|투자)|대중\s*(견제|규제|제재|과학)'}
+  - {kind: 상황, group: 경제안보, name: 경제안보·공급망 재편, desc: 경제안보 정책과 공급망 재편,
+     pattern: '경제\s*안보|공급망|디리스킹|리쇼어링|friend.?shor|supply chain'}
+  - {kind: 상황, group: 경제안보, name: 외국인투자·투자심사, desc: 외국인투자 유치와 투자심사,
+     pattern: '외국인\s*투자|FDI|투자\s*심사|CFIUS|대미\s*투자|투자\s*유치'}
+  - {kind: 상황, group: 경제안보, name: 연구안보·국제 과학협력, desc: 연구안보와 국제 과학기술 협력,
+     pattern: '연구\s*보안|연구\s*안보|research security|과학\s*협력|국제\s*공동\s*연구'}
+  - {kind: 상황, group: 주요국 정책 변화, name: 미 중간선거 이후 정책 변화, desc: 미국 중간선거와 그 뒤의 정책 변화,
+     pattern: '중간\s*선거|midterm|中間選挙'}
+  - {kind: 상황, group: 주요국 정책 변화, name: 중국 15차 5개년·산업정책, desc: 중국의 15차 5개년 규획과 산업정책·과잉설비,
+     pattern: '15차\s*5개년|15·5|공업정보화부|MIIT|중국.{0,12}(산업정책|규획|보조금|표준|실시방안)|과잉\s*(생산|설비)|overcapacity|내권'}
+  - {kind: 상황, group: 주요국 정책 변화, name: EU 산업정책·규제, desc: EU의 산업정책과 규제 입법,
+     pattern: '산업가속화법|청정산업딜|Clean Industrial|경쟁력\s*(나침반|기금)|유럽의회|EU\s*(집행위|규정|지침|법안)|옴니버스|MEPs'}
+  - {kind: 상황, group: 주요국 정책 변화, name: 주요국 보조금·산업정책 경쟁, desc: 주요국의 보조금·세액공제와 산업정책 경쟁,
+     pattern: '보조금|세액\s*공제|subsid|국부\s*펀드|전략\s*기금|산업\s*정책'}
+  - {kind: 상황, group: 지정학·에너지 위기, name: 호르무즈 해협·에너지안보, desc: 호르무즈 해협 정세와 에너지안보,
+     pattern: '호르무즈|에너지\s*안보|국제\s*유가|석유\s*최고가격|원유|LNG'}

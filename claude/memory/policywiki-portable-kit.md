@@ -1,0 +1,18 @@
+---
+name: policywiki-portable-kit
+description: PolicyWiki 이식 키트(다른 컴퓨터에 세우는 zip 2개)는 이식키트/만들기/make_kit.py·make_data_zip.py 로 다시 만든다
+metadata:
+  node_type: memory
+  type: reference
+  originSessionId: 174ca71f-3f54-4728-b0e2-c7a946dd6dc8
+  modified: 2026-11-30T15:29:12.983Z
+---
+
+PolicyWiki 를 다른 컴퓨터로 옮기는 묶음은 `D:/Claude/LLM 위키/산업정책/이식키트/` 에 있다(2026-12-01 사용자 지시 "전부를 zip 로 … 언제, 어느 컴퓨터에서도 가동이 되게끔"으로 만듦): `PolicyWiki_이식키트_날짜.zip`(규칙·지시문·스크립트·설정·글꼴·설치 도구 `install.py`, 약 13MB)과 `PolicyWiki_데이터백업_날짜.zip`(원본·노트·보고서·기록·사이트 도구, 약 2.4GB).
+
+- 다시 만들기: `이식키트/만들기` 에서 `python make_kit.py`, `python make_data_zip.py`(새벽 03~04시 제외). 설치 도구·안내문 원본은 `만들기/src/`.
+- 새 스크립트·예약작업·설정 폴더를 더하면 `make_kit.py` 의 목록(`TASK_IDS`·`SITE_FILES`·`SITE_DIRS`)과 `src/예약작업.json`·`src/requirements.txt` 를 같이 고친다.
+- zip 을 볼트(PolicyWiki 폴더) 안에 두지 않는다(사이트에 올라간다). `.env` 는 넣지 않는다. Claude 권한 설정은 설치 도구가 쓰지 않는다(사용자가 직접).
+- 시험은 임시 폴더에 풀어 다른 경로로 설치한다(`install.py --root … --no-pip`, Claude 쪽은 `--claude-home <가짜 폴더>` — 실제 `~/.claude` 를 덮어쓰지 않게). 데이터 복원 시험은 짧은 경로에서(260자 한도).
+- 메일로는 그대로 못 보낸다(2026-12-01 실측): Gmail 커넥터의 첨부 한도가 10MB 인데 키트는 13.2MB 다. 또 Gmail 은 `.js`·`.ps1` 이 든 압축 파일을 막는다(키트에 사이트 소스 .js 4개, 한글 확인 도구 .ps1 2개). 한도나 걸러내기를 다른 길로 돌아가지 않는다 — 사용자에게 알리고 고르게 한다.
+- Claude 앱의 예약 등록은 파일로 옮겨지지 않는다 — 새 컴퓨터에서 `create_scheduled_task` 로 만든 뒤 `install.py --claude` 가 지시문을 덮어쓴다. 관련: [[policywiki-project]], [[work-env-vdi]]

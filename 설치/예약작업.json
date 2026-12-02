@@ -1,0 +1,34 @@
+[
+  {
+    "taskId": "policywiki-kiat-brief",
+    "title": "정책위키: KIAT 한글 브리프(정책브리프+동향워치) 매일 생성",
+    "description": "정책위키: 매일 새벽 KIAT Policy Brief 한글(hwpx) — 수집 원문 PDF 를 직접 분석해 정책브리프 1건+동향워치 2건 작성·생성 → 03:50 데일리브리핑 메일 첨부",
+    "cron": "0 3 * * *",
+    "model": "claude-opus-5-5",
+    "when": "매일 03:00(앱이 몇 분 늦춰 03:09쯤 시작)"
+  },
+  {
+    "taskId": "policywiki-daily-detailed",
+    "title": "",
+    "description": "정책위키: 전날 수집 노트 전량 정밀요약(무관 건은 표준 삭제) + 데일리브리핑 종합 + MOC·대시보드 동향",
+    "cron": "10 3 * * *",
+    "model": "claude-opus-5-5",
+    "when": "매일 03:10(03:21쯤 시작)"
+  },
+  {
+    "taskId": "policywiki-weekly-briefing",
+    "title": "",
+    "description": "정책위키: 매주 금요일 주간 정책동향 브리핑 생성",
+    "cron": "30 3 * * 5",
+    "model": "claude-opus-5-5",
+    "when": "금요일 03:30(03:34쯤 시작)"
+  },
+  {
+    "taskId": "policywiki-weekly-domestic",
+    "title": "정책위키: 주간 국내 산업기술정책 동향(국내 동향워치)",
+    "description": "정책위키: 주 1회 국내 동향워치 최대 10건(부처별) — 그 주 국내 자료·GPT 선정목록에서 고르고 원 기관 원문(PDF)을 전부 읽어 한글(hwpx)+PDF 생성 → 월요일 03:50 메일·사이트 수록",
+    "cron": "0 3 * * 0,1",
+    "model": "claude-opus-5-5",
+    "when": "일·월요일 03:00(03:03쯤 시작)"
+  }
+]

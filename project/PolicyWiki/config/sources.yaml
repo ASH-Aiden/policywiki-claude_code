@@ -1,0 +1,423 @@
+# =========================================================
+#  수집 소스 정의
+# =========================================================
+
+# --- (A) 완전 자동 웹 크롤링 대상 ---
+# 각 사이트의 "발간물/보도자료" 목록 페이지 URL을 넣으세요.
+# 스크립트가 이 페이지에서 .pdf 링크를 찾아 신규만 내려받습니다.
+# (아래는 형식 예시 — 실제 기관 목록 페이지 URL로 교체하세요)
+web_sources:
+  - name: "KIET 산업연구원"
+    list_url: "https://www.kiet.re.kr/research/reportList"
+    handler: "kiet"    # PDF가 javascript 뒤에 있어 전용 핸들러(crawl_kiet)로 수집
+    max_new_per_run: 5                  # 1회 실행당 신규 최대 수(폭주 방지)
+
+  # 산업통상부(구 산업통상자원부)는 첨부파일 직접 다운로드가 차단되어
+  # RSS 방식으로 수집 (아래 rss_sources 참조)
+
+  # ===== 해외 목록 크롤 (RSS 미제공 기관, 2026-08-31 확장) — handler: listing =====
+  - name: "JETRO 비즈니스단신"
+    handler: "listing"
+    list_url: "https://www.jetro.go.jp/biznews/"
+    item_pattern: "/biznews/\\d{4}/\\d{2}/[0-9a-f]+\\.html"
+    max_new_per_run: 3
+    allow_external_pdfs: true   # 단신이 가리키는 원 기관 1차 문서(홍콩 운수 청사진 등)가 가치 있음
+    # ★ 화이트리스트(2026-10-20 사용자 승인): 정책·제도·규제·협정 성격의 단신만 수집(기업 단신·지표·행사 제외)
+    include_title_patterns:
+      - "政策|規制|規則|法案|法律|法改正|施行|補助金|助成|支援策|協定|関税|輸出(管理|規制)|輸入規制|制度|計画|規画|戦略|投資審査|認証|基準|ガイドライン|政府|省庁|経済産業省|商務省|財務省|議会|大統領令|条例|税制|義務付け|禁止|承認|公布|発効"
+      - "정책|규제|법안|법률|시행|보조금|지원책|협정|관세|수출(통제|규제)|수입규제|제도|계획|규획|전략|투자심사|인증|기준|가이드라인|정부|경제산업성|상무부|의회|대통령령|세제|의무화|금지|승인|공포|발효"
+    # 단순 경제지표 단신(케냐 CPI 등)은 정책 자료가 아님 — 수집 제외 (2026-09-15 사용자 지시)
+    exclude_title_patterns:
+      - "開催|出展|会談|訪問|就任|選挙|世論調査|IPO|決算|売上|販売台数|株価|格付|稼働|出店|工場|買収|提携|商談会|セミナー|イベント|融資|起工|竣工|受注|契約締結|首脳会談|選出"
+      - "CPI|PMI|消費者物価|生産者物価|卸売物価|소비자물가|생산자물가"
+      - "GDP成長率|実質GDP|失業率|雇用統計|성장률|실업률"
+      - "貿易収支|経常収支|輸出額|輸入額|貿易統計|무역수지|경상수지"
+      - "前年同月比|前月比|전년 ?동월 ?대비|전월 ?대비"
+      - "鉱工業生産|小売売上|新車販売台数|観光客数|上昇率|인플레"
+      # 2026-11-08: 금리·주택·노동·항공규칙·선거·기업 제휴 단신(11-05~07 유입)
+      - "金利|利上げ|利下げ|政策金利|中央銀行|中銀|為替|住宅|労働者|賃金|最低賃金|年金|航空規則|州知事|知事選|大統領選|議会選|提携|協業|パートナーシップ"
+
+  # 과기일보(중국)는 2026-09-15 사용자 지시로 수집 중단·전량 삭제 (일반 과학 기사 위주라 부적합)
+
+  - name: "일본 IPA"
+    handler: "listing"
+    list_url: "https://www.ipa.go.jp/pressrelease/index.html"
+    item_pattern: "/pressrelease/(?![a-z0-9\\-_/]*index)[a-z0-9\\-_/]+\\.html"  # 연도별 index 페이지 제외
+    max_new_per_run: 2
+
+  # KPMG 재팬 insights·BCG 는 JS 렌더 목록, CAICT 는 412 JS 챌린지(瑞数), EU 출판국은 목록·RSS 없음 → 보류
+  # (KDI 경제정책정보 유입에 의존). Brookings·RAND·OECD·WEF·NRI·MIIT 는 2026-11-03 지문 우회로 수집 시작(아래).
+
+  - name: "ITIF"
+    handler: "listing"
+    list_url: "https://itif.org/publications/"
+    item_pattern: "/publications/\\d{4}/\\d{2}/\\d{2}/[a-z0-9\\-]+"
+    max_new_per_run: 2
+    # 기사 본문이 인용한 외부 PDF(슘페터 원서·OECD 2000년 논문)가 첨부로 오수집됨(2026-10-08) →
+    # 기본은 같은 조직 PDF 만, ITIF 자체 보고서 CDN 만 추가 허용
+    extra_pdf_hosts: ["cdn.sanity.io", "brightspotcdn.com"]
+
+  # ===== 봇차단 우회 확장(2026-11-03 사용자 지시 "수집 범위 확대") — curl_cffi 브라우저 지문(settings.impersonate_hosts) =====
+  # 잡음 통제 4중: ①max_new_per_run 1~3 ②소스별 include/exclude_title_patterns(목록·상세 제목) ③skip_older_days
+  #   (상세 페이지 발행일 meta/JSON-LD 또는 URL 날짜 — 옛 보고서 백필 방지) ④process 게이트②(산업기술 복합어 신호)+분류기.
+  #   새 소스는 모두 게이트② 비면제. '목록에서 항목 0건' 이 이어지면 사이트 개편 → item_pattern 점검.
+  - name: "RAND"
+    handler: "listing"
+    list_urls:
+      - "https://www.rand.org/topics/artificial-intelligence.html"
+      - "https://www.rand.org/topics/science-and-technology.html"
+      - "https://www.rand.org/topics/international-trade.html"
+      - "https://www.rand.org/topics/supply-chain-management.html"
+      - "https://www.rand.org/topics/energy.html"
+      - "https://www.rand.org/topics/emerging-technologies.html"
+      - "https://www.rand.org/topics/space-science-and-technology.html"
+      - "https://www.rand.org/topics/cybersecurity.html"
+    item_pattern: "/pubs/(?:research_reports|perspectives|research_briefs|conf_proceedings|tools)/[A-Z]+[A-Z0-9\\-]+\\.html"
+    max_new_per_run: 2
+    skip_older_days: 45          # 토픽 페이지에 수년 전 보고서가 섞여 있음 — 상세 meta date 기준
+    exclude_title_patterns:
+      - "Dissertation|Podcast|Webinar|Annual Report|Survey of|Veterans|Military (Health|Family|Personnel|Caregiver)|Suicide|Opioid|Housing|Homeless|Education|Teacher|Police|Crime|Terroris|Insurer|Insurance|Nursing|Veteran|Marijuana|Firearm|Gun |Leadership Selection|Personnel|Recruiting|Retention|Veterans|Health Care|Mental Health|Military Family"
+
+  - name: "WEF 세계경제포럼"
+    handler: "listing"
+    list_url: "https://www.weforum.org/publications/"
+    # 시리즈 허브(global-risks-report)는 제외하고 연도판(…-2026)·긴 제목 보고서만
+    item_pattern: "/publications/(?:[a-z0-9\\-]+-20\\d\\d|(?:[a-z0-9]+-){4,}[a-z0-9]+)/?(?=[\"'])"
+    max_new_per_run: 2
+    skip_older_days: 45
+    pdf_guess: "wef"             # Angular 페이지라 PDF 링크가 HTML 에 없음 → reports.weforum.org/docs/WEF_제목.pdf 추정(HEAD 확인)
+    include_title_patterns:
+      - "industr|manufactur|trade|supply chain|energy|\\bAI\\b|artificial intelligence|technolog|cyber|digital|semiconductor|chip|quantum|data cent|computing|competitiv|innovation|robot|battery|hydrogen|nuclear|critical mineral|space|automotive|mobility|decarboni|net zero|clean|emerging|economic|growth|invest|infrastructure|reshoring|tariff|geopolit"
+    exclude_title_patterns:
+      - "Gender|Tourism|Travel|Nature|Biodivers|Ocean|Blue Finance|Children|Future of Jobs|Annual Report|Wellbeing|Health|Education|Philanthrop|Sport|Food|Water|Cities|Barometer|Human Capital|Private Markets|MENA|Azerbaijan|Africa|Impact Economy"
+
+  - name: "OECD"
+    handler: "listing"
+    list_urls:
+      - "https://www.oecd.org/en/topics/science-technology-and-innovation.html"
+      - "https://www.oecd.org/en/topics/artificial-intelligence.html"
+      - "https://www.oecd.org/en/topics/semiconductors.html"
+      - "https://www.oecd.org/en/topics/digital.html"
+      - "https://www.oecd.org/en/topics/trade.html"
+      - "https://www.oecd.org/en/topics/energy.html"
+    item_pattern: "/en/publications/[a-z0-9\\-]+_[0-9a-f\\-]+(?:-en)?\\.html"
+    max_new_per_run: 2
+    skip_older_days: 45
+    exclude_title_patterns:
+      - "Agricultur|School|TALIS|Teacher|Student|PISA|Employment Outlook|Education|Health|Pension|Migration|Regions and Cities|Economic Survey|Latin America|Africa|Tourism|Gender|Tax Policy|Revenue Statistics|Fishery|Nowcasting|Development Co-operation|Aid"
+
+  - name: "Brookings"
+    handler: "sitemap"           # 목록·토픽 페이지가 JS 렌더 → article-sitemap 의 lastmod 로 최근 글 선별
+    list_url: "https://www.brookings.edu/sitemap_index.xml"
+    sitemap_pattern: "article-sitemap\\d*\\.xml"
+    sitemap_take: 2
+    sitemap_recent_days: 3
+    item_pattern: "brookings\\.edu/articles/[a-z0-9\\-]+/$"
+    max_new_per_run: 2
+    skip_older_days: 10
+    include_title_patterns:
+      - "\\bAI\\b|artificial intelligence|semiconductor|chip|industrial|manufactur|trade|tariff|export|supply chain|energy|nuclear|clean|critical mineral|technolog|innovation|China|Chinese|plenum|Five-Year|economic security|CHIPS|data cent|quantum|robot|automation|electric vehicle|battery|infrastructure|competitiveness|productivity|geoeconom|sanction|rare earth"
+    exclude_title_patterns:
+      - "Federal Reserve|\\bFed\\b|Hutchins|fiscal impact|child|school|education|health|immigra|deport|election|Congress|court|housing|playful|workforce|foreign aid|poverty|crime|police|prison|race|gender|women|abortion|Medicare|Medicaid|Social Security|podcast|Podcast|Ukraine|Gaza|Israel|Iran|Russia|Africa|Latin America|Middle East|democracy|voter|Taiwan Strait|military"
+
+  - name: "MIIT 공업정보화부"
+    handler: "jpaas"             # 목록이 JS 렌더 → jpaas API(JSON) 직접 호출(X-Requested-With·Referer 필수)
+    api_url: "https://www.miit.gov.cn/api-gateway/jpaas-publish-server/front/page/build/unit"
+    referer: "https://www.miit.gov.cn/zwgk/zcwj/wjfb/tz/index.html"
+    base: "https://www.miit.gov.cn"
+    query: {parseType: buildstatic, webId: "8d828e408d90447786ddbe128d495e9e", tplSetId: "209741b2109044b5b7695700b2bec37e", pageType: column, tagId: "右侧内容", editType: "null", pageId: "3e3ad1a3bec74939890a0d3e54815141"}
+    item_pattern: "/zwgk/zcwj/wjfb/[a-z]+/art/\\d{4}/art_[0-9a-f]+\\.html"
+    max_new_per_run: 3
+    skip_older_days: 30
+    # 규획·실시방안·관리판법·지도의견 등 정책 문서만; 명단 공고·활동·평가·신고 안내 제외.
+    # 본문은 공문 표지(本文有删减)뿐이라 블록의 相关解读/相关新闻 페이지를 이어 붙여 저장
+    include_title_patterns:
+      - "规划|实施方案|管理办法|指导意见|行动计划|行动方案|工作方案|指南|标准体系|试点|政策|措施|条例|办法|目录|白皮书|意见|方案"
+    exclude_title_patterns:
+      - "名单|购物季|活动的通知|评估工作|申报工作|清单制定|推荐|评选|表彰|征集|公示|案例|培训|大赛|竞赛|博览会|展览会|中介|孝老|消费"
+
+  - name: "일본총합연구소 JRI"
+    handler: "listing"
+    list_url: "https://www.jri.co.jp/report/"
+    item_pattern: "/report/[a-z]+/detail/\\d+/?"
+    max_new_per_run: 2
+    skip_older_days: 30
+    exclude_pdf_patterns:          # 상세 페이지마다 달린 회사안내 PDF(/file/pdf/company/)가 보고서로 수집된 사고(2026-11-05)
+      - "/file/pdf/company/"
+    include_title_patterns:
+      - "産業|政策|半導体|AI|人工知能|脱炭素|エネルギー|水素|電池|自動車|EV|サプライチェーン|供給網|通商|関税|輸出|貿易|経済安全保障|デジタル|DX|データセンター|ロボット|製造業|技術|イノベーション|研究開発|投資|規制|法|制度|成長戦略|競争力|インフラ|原子力|再エネ|GX|量子|宇宙|防衛|造船|鉄鋼|医薬|バイオ|中国|米国|欧州|ASEAN|インド"
+    exclude_title_patterns:
+      - "個人消費|景気|物価|金利|日銀|雇用|賃金|家計|為替|株|地方創生|観光|高齢|年金|医療費|介護|人口|少子|教育|防犯|住まい|金融政策|月次|週次|GDP|景況|統計|見通し|予測"
+
+  - name: "노무라총합연구소 NRI"
+    handler: "listing"
+    list_url: "https://www.nri.com/jp/knowledge/report/index.html"
+    item_pattern: "/jp/knowledge/report/\\d{8}(?:_\\d)?\\.html"
+    url_date_pattern: "/report/(\\d{8})"
+    max_new_per_run: 2
+    skip_older_days: 45
+    include_title_patterns:
+      - "産業|政策|半導体|AI|人工知能|脱炭素|エネルギー|水素|電池|自動車|EV|サプライチェーン|供給網|通商|関税|輸出|貿易|経済安全保障|デジタル|DX|データセンター|ロボット|製造業|技術|イノベーション|研究開発|投資|規制|法|制度|成長戦略|競争力|インフラ|原子力|再エネ|GX|量子|宇宙|防衛|造船|鉄鋼|医薬|バイオ|中国|米国|欧州|ASEAN|インド"
+    exclude_title_patterns:
+      - "防犯|生活者|Fundmark|住まい|保険|年金|資産運用|投資信託|消費者|意識調査|アンケート|高齢|介護|医療費|教育|観光|金融市場|マーケット|月次|景気|物価|賃金|家計"
+
+  - name: "전력중앙연구소 CRIEPI"
+    handler: "listing"
+    list_url: "https://criepi.denken.or.jp/jp/serc/research/publications/list/"
+    item_pattern: "/jp/serc/research/publications/view\\?indexId=\\d+"
+    max_new_per_run: 2
+    skip_older_days: 60
+    exclude_title_patterns:
+      - "講演|セミナー|イベント|募集|採用"
+
+  - name: "일본산업기계공업회 JSIM 해외정보"
+    list_url: "https://www.jsim.or.jp/publication/overseas/"
+    pdf_link_contains: "/publication/overseas/"
+    title_prefix: "JSIM"        # 앵커 텍스트 "海外情報 2026年10月号" 앞에 붙임 — PDF 메타 제목이 InDesign 파일명이라(2026-11-04)
+    url_date_pattern: "(\\d{8})(?:_[A-Za-z0-9]+)?\\.pdf$"   # 2026-11-08: 구판 URL 은 날짜 뒤 _토큰 이 붙어 날짜를 못 잡고 백필됐음(2020년 2~5월호 4건)
+    skip_older_days: 45          # 10년치 월호가 한 페이지에 있음 — 최근 호만
+    # 2026-11-22: 날짜를 읽지 못한 항목은 수집하지 않는다. 옛 월호 주소(…-p08.pdf·…-2010923_01.pdf)는 8자리 날짜가 없어
+    # 위 두 줄로는 못 걸렀다(11-08~22 매일 1건씩 15건 유입). 주소 날짜가 없으면 앵커 텍스트의 'YYYY年M月号' 로 판정하고,
+    # 둘 다 못 읽으면 건너뛴 뒤 로그에 '! 날짜 미판독' 을 남긴다. web_sources 공통 옵션(기본값 false = 종전 동작)
+    require_date: true
+    max_new_per_run: 1
+
+  - name: "Kearney"
+    handler: "listing"
+    list_url: "https://www.kearney.com/insights"
+    item_pattern: "/[a-z\\-]+(?:/[a-z\\-]+)?/article/[a-z0-9\\-]+"
+    max_new_per_run: 1
+    skip_older_days: 45
+    include_title_patterns:
+      - "industr|manufactur|supply chain|semiconductor|chip|\\bAI\\b|energy|hydrogen|nuclear|battery|electric vehicle|\\bEV|automotive|aerospace|defense|robot|automation|reshoring|tariff|trade|critical mineral|infrastructure|data cent|quantum|chemical|steel|shipbuilding|technology|R&D|productivity|competitiveness|resilience|geopolit"
+    exclude_title_patterns:
+      - "consumer|retail|luxury|beauty|fashion|CEO|leadership|talent|culture|M&A|private equity|banking|insurance|wellness|hospitality|podcast|Podcast|marketing|customer|pricing"
+
+  - name: "JETRO 지역·분석리포트"
+    handler: "listing"
+    list_url: "https://www.jetro.go.jp/biz/areareports/"
+    item_pattern: "/biz/areareports/(?:special/)?\\d{4}/[0-9a-f]{16}\\.html"
+    max_new_per_run: 2
+    skip_older_days: 30
+    include_title_patterns:
+      - "産業|半導体|AI|EV|電池|自動車|製造業|サプライチェーン|輸出管理|関税|通商|貿易|投資|規制|政策|法|制度|エネルギー|脱炭素|水素|データセンター|ロボット|デジタル|スタートアップ|鉱物|レアアース|両用|経済安全保障|工場|技術"
+    exclude_title_patterns:
+      - "みそ|フグ|食品|農産|水産|木材|観光|アンケート|町工場|人材|留学|大学|EC|日本酒|ワイン|酒|菓子|コスメ|美容|アパレル|漫画|アニメ|ゲーム|飲食|外食|住宅|不動産"
+      - "州知事|知事選|選挙|金利|中銀|提携|協業|労働者"   # 2026-11-08: 주지사 선거·기업 제휴 단신
+
+# --- (B) RSS 기반 자동 수집 (권장: 뉴스/기관 소식은 RSS가 가장 안정적) ---
+# 링크가 PDF면 PDF로, HTML 기사면 .html 로 저장 → process.py가 본문 추출·요약.
+rss_sources:
+  # NSF News 는 2026-10-20 사용자 승인으로 수집 중단(재감사 잡음률 50% — 팟캐스트·교육·시상 위주).
+  # 필요 시 복원: feed_url "https://www.nsf.gov/rss/rss_www_news.xml" + include_title_patterns(invest|announces \$|launches)
+  # - name: "NSF News"
+  #   feed_url: "https://www.nsf.gov/rss/rss_www_news.xml"
+  #   max_new_per_run: 8
+
+  - name: "WTO Latest News"
+    feed_url: "http://www.wto.org/library/rss/latest_news_e.xml"  # 세계무역기구 뉴스
+    max_new_per_run: 5
+    # ★ 화이트리스트(2026-10-20): 분쟁·패널·무역구제 통보·세계무역보고서·무역전망만 (잡음률 86% 대응)
+    include_title_patterns:
+      - "dispute|panel|DS\\d|safeguard|anti-?dumping|countervailing|World Trade Report|Trade Report|trade (outlook|forecast|growth|resilien)|tariff|subsid|export restriction|import restriction|accession|MC1\\d|ministerial|agreement|Appellate|arbitrat"
+    exclude_title_patterns:
+      - "Forum|workshop|webinar|blog|Blog|contribut|donat|course|Moot|Day|register|programme|Chair,|appoint|elect|celebrat|anniversar|intern|training|scholarship|Essay|photo|exhibit|barometer"
+
+  - name: "산업통상부 보도자료"
+    # 2025 정부조직개편: 산업통상자원부→산업통상부, motie.go.kr→motir.go.kr
+    # 이 RSS는 POST로만 응답하므로 method: post 필수
+    feed_url: "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/rss"
+    method: "post"
+    max_new_per_run: 5
+    # 언론보도 반박용 '(설명자료)'는 수집 제외 (2026-09-13 사용자 지시)
+    exclude_title_patterns:
+      - "\\(설명자료\\)"
+      - "사실이 아닙니다|사실과 다릅"
+
+  # 사용자 추가(2026-08-31) — 게시판 뷰 페이지의 첨부 PDF 를 2단계 수집
+  # skip_older_days: 이 두 피드는 10년치 과거 게시물이 통째로 실려 있어 필터가 없으면
+  # 매일 옛 자료를 백필하며 껍데기 노트를 양산한다(2026-09-13 실제 52건 발생)
+  - name: "BOK 주력산업 모니터링"
+    feed_url: "https://www.bok.or.kr/portal/bbs/B0000357/news.rss?menuNo=201127"
+    max_new_per_run: 3          # 분기 간행물 — 저빈도
+    skip_older_days: 400        # 최근 1년+ (분기물이라 여유 있게)
+
+  - name: "BOK 국회 업무보고"
+    feed_url: "https://www.bok.or.kr/portal/bbs/P0002432/news.rss?menuNo=200678"
+    max_new_per_run: 3
+    skip_older_days: 400
+
+  # ===== 해외 산업·정책동향 확장 (2026-08-31, 용역사 동향워치 수준 다양화) =====
+  # 영문·일문·중문 기사/보고서는 수집 후 기계번역으로 한글 대략요약됨(koreanize_rough)
+  - name: "METI 경제산업성"
+    feed_url: "https://www.meti.go.jp/ml_index_release_atom.xml"
+    max_new_per_run: 4
+
+  - name: "White House 행정조치"
+    feed_url: "https://www.whitehouse.gov/presidential-actions/feed/"
+    max_new_per_run: 3
+    # ★ 화이트리스트(2026-10-20): 통상·관세·에너지·AI·핵심광물·국방물자생산·반도체·제조·투자 관련 EO/포고/팩트시트만
+    include_title_patterns:
+      - "tariff|trade|import|export|energy|electric|grid|nuclear|AI|artificial intelligence|critical mineral|rare earth|defense production|semiconductor|chip|manufactur|industrial|investment|supply chain|data cent|technology|space|steel|aluminum|copper|auto|vehicle|shipbuilding|drone|quantum|cyber|procurement|Harmonized|Section 232|Section 301|reciprocal"
+    # 기념일 선포·추모·이민 등 산업정책 무관 행정조치 제외 (2026-09-15, 2026-10-20 보강)
+    exclude_title_patterns:
+      - "Honoring|Memory|Anniversary|National .*(Day|Month)|Day, \\d{4}"
+      - "Citizenship|Birth|Immigration|Alien|Veterans|Military Spouse|Visa|Nonimmigrant"
+      - "Nominations|Withdrawals|Hunting|Fishing|Angling|Smithsonian|Pest|Water Quality|Crime|Prosecut|Pardon|Flag|Prayer|Faith|Education|School|Health|Drug|Border|Election|Voter"
+
+  - name: "미 에너지부 DOE"
+    feed_url: "https://www.energy.gov/rss.xml"
+    max_new_per_run: 3
+
+  - name: "CSET 조지타운"
+    feed_url: "https://cset.georgetown.edu/feed/"
+    max_new_per_run: 3
+
+  # 영국 UKRI(잡음률 94% — 블로그·펠로우십·인사)와 DBT(95% — 지침·양식·구제제도·투명성 데이터)는
+  # 2026-10-20 사용자 승인으로 수집 중단. 필요 시 아래 블록 복원 + include_title_patterns 추가.
+  # - name: "영국 UKRI"
+  #   feed_url: "https://www.ukri.org/feed/"
+  #   max_new_per_run: 2
+  # - name: "영국 기업통상부 DBT"
+  #   feed_url: "https://www.gov.uk/government/organisations/department-for-business-and-trade.atom"
+  #   max_new_per_run: 2
+
+  - name: "영국 DSIT"
+    feed_url: "https://www.gov.uk/government/organisations/department-for-science-innovation-and-technology.atom"
+    max_new_per_run: 3
+    # ★ 화이트리스트(2026-10-20): gov.uk 제목은 '유형: 제목' 형식 — 정책·협의·연구·전략 유형이면서(include_title)
+    #   산업기술 주제(include_topic)인 것만. Guidance/Form/Transparency data/Statistics/Notice/News story 제외
+    include_title_patterns:
+      - "^(Policy paper|Consultation outcome|Open consultation|Closed consultation|Research|Research and analysis|Impact assessment|Independent report|Corporate report|Strategy|Statutory guidance|Decision|Press release|Speech)"
+    include_topic_patterns:
+      - "industrial strategy|semiconductor|chip|AI|artificial intelligence|compute|quantum|critical mineral|data cent|telecom|5G|6G|spectrum|cyber|space|satellite|export control|trade|innovation|R&D|research funding|science (and technology|superpower)|life sciences|robot|battery|clean energy|net zero|digital (market|economy|sovereignty|regulation)|online safety act|platform|cloud|sovereign|supply chain|manufactur|regulat|sandbox|standards|patent|intellectual property"
+
+  - name: "CSIS 전략국제연구센터"
+    feed_url: "https://www.csis.org/rss.xml"
+    max_new_per_run: 3
+    skip_older_days: 60         # 피드에 2010년대 행사 페이지가 섞여 유입됨 (2026-09-15)
+    extra_pdf_hosts: ["amazonaws.com"]   # CSIS 보고서 PDF 는 S3 에 있음 (같은 조직 가드 예외)
+
+  - name: "EU 집행위 보도"
+    feed_url: "https://ec.europa.eu/commission/presscorner/api/rss?language=en"
+    max_new_per_run: 3
+
+  - name: "미 의회조사국 CRS"
+    # congress.gov 원본은 봇 차단(403) — 무료 미러 everycrsreport 의 RSS 사용
+    feed_url: "https://www.everycrsreport.com/rss.xml"
+    max_new_per_run: 3
+    # ★ 화이트리스트(2026-10-20): 통상·관세·수출통제·반도체·에너지·핵심광물·방산기반·AI·우주·공급망·제조 주제만 (잡음률 88% 대응)
+    include_title_patterns:
+      - "trade|tariff|export control|semiconductor|chip|CHIPS|energy|electric|nuclear (energy|cooperation|power)|critical mineral|rare earth|defense industrial|defense acquisition|AI|artificial intelligence|space|satellite|launch|supply chain|manufactur|industrial|technology|quantum|steel|aluminum|automotive|vehicle|shipbuilding|maritime|pharma|biotech|telecom|spectrum|broadband|cyber|data cent|Section 232|Section 301|USMCA|WTO|FTA|sanction|investment screening|CFIUS|outbound investment"
+    # 미국 내정 사회정책(사회보장·이민·보훈 등)·입문서·예산 상황표는 산업정책 무관 — 제외 (2026-09-15, 2026-10-20 보강)
+    exclude_title_patterns:
+      - "Social Security|Medicare|Medicaid|Veterans|Immigration|Criminal|Firearm|Primer|Overview of Programs|Fact Sheet|State of Play|Appropriations|Lame Duck|Tribes|Tribal|Marijuana|Hemp|Teen|Court|v\\.|Disaster|Flood|Hurricane"
+      - "^Updated [A-Z][a-z]+ \\d{1,2}, \\d{4}$"
+
+  # ===== 봇차단 우회 확장(2026-11-03): McKinsey — 피드는 열리고 기사 페이지는 Safari 지문으로만 200(settings.impersonate_hosts) =====
+  # 2026-11-04 보류: 첫 탐색 때만 Safari 지문으로 200, 이후 모든 지문(safari/firefox 포함)·무헤더 요청까지 403 —
+  # IP 단위 봇차단으로 판단. 재시도 금지(피드 12건 전부 403 → 새벽마다 헛요청). 필요 시 KDI 경제정책정보 유입에 의존.
+  #- name: "McKinsey"
+  #  feed_url: "https://www.mckinsey.com/insights/rss"
+  #  max_new_per_run: 2
+  #  # 전 분야 피드 → 산업·기술 섹션 경로만(URL 선별) + 산업기술 주제 제목만 + 인터뷰·팟캐스트·서평 제외
+  #  include_url_patterns:
+  #    - "/mgi/our-research/|/industries/(semiconductors|automotive|aerospace|industrials|energy|chemicals|metals|electric-power|advanced-electronics|oil-and-gas)|/capabilities/(tech-and-ai|operations|sustainability|quantumblack)/|/featured-insights/(geopolitics|future-of-asia|china|europe|sustainable)"
+  #  include_title_patterns:
+  #    - "\\bAI\\b|semiconductor|chip|industrial|manufactur|supply chain|energy|battery|electric|automotive|aerospace|defense|robot|automation|quantum|data cent|compute|trade|tariff|geopolit|critical mineral|hydrogen|nuclear|grid|infrastructure|technology|outlook|productivity|competitiveness|reshoring|China|Asia|Europe|economy|growth|investment|adaptation|resilience"
+  #  exclude_title_patterns:
+  #    - "CEO|Author Talks|podcast|Podcast|on winning|interview|Q&A|executive summary|chart of the day|week in charts|Book"
+
+  # Fraunhofer 프레스는 개별 기술 홍보·인사 위주라 2026-09-15 사용자 선별 기준으로 제거
+  # (대기열 검토에서 10/10 건 기준 미달 — 필요 시 이 블록을 복원)
+  # - name: "Fraunhofer 프레스"
+  #   feed_url: "https://www.fraunhofer.de/de/rss/presse.rss"
+  #   max_new_per_run: 2
+
+# --- (B-2) 네이버 카페 수집 (회원 전용, 쿠키 세션) ---
+# 사용법: ① 브라우저에서 네이버 로그인 → F12 → Application → Cookies → naver.com 에서
+#           NID_AUT, NID_SES 값을 복사해 .env 에 NAVER_NID_AUT=, NAVER_NID_SES= 로 추가
+#         ② 아래 cafe_url 을 실제 카페 주소로 바꾸고 enabled: true
+# 쿠키가 만료되면 로그에 '쿠키 만료' 경고 — 재로그인 후 쿠키 값만 갱신하면 됨.
+naver_cafe:
+  enabled: false   # 2026-10-07 사용자 지시: 카페 수집 중단 (기존 노트는 유지)
+  name: "네이버카페"            # 노트의 출처 표기명 (카페 이름으로 바꾸세요)
+  cafe_url: "https://cafe.naver.com/rnd"
+  menus: []                     # 특정 게시판만 수집하려면 menu id 목록(카페 게시판 URL 의 menuid 값). 비우면 전체 최신글
+  max_new_per_run: 10           # 1회 실행당 확인할 최신 글 수
+
+# --- (B-3) KDI 경제정보센터 '경제정책정보' 직접 크롤 ---
+# 회사에서 받는 'KDI 경제정책정보' 묶음 메일(주요 경제정책/국내외 연구자료/산업/환경·자원/
+# 과학기술)은 이 Gmail 로 오지 않음(2026-08-31 확인) → 메일의 원천 사이트를 매일 직접 수집.
+# KDI 는 타 기관 자료를 모아오므로 제목 유사/내용 해시로 중복은 다운로드 전에 차단됨.
+kdi_policy:
+  enabled: true
+  name: "KDI정책정보"
+  lists: [domestic, international, material]   # 국내연구 · 해외연구 · 정책자료
+  max_new_per_run: 20          # 목록당 1회 실행 신규 최대(중복 스킵은 제한에 안 셈)
+                               # 정책자료(부처 보도자료)는 하루 15건+ 올라와 12로는 밀림
+  pages: 2                     # 목록 2페이지까지 훑음 — 산업·과학기술 등 분야 항목이
+                               # 하루 유입량에 밀려 1페이지 밖으로 나가도 놓치지 않게(2026-08-31)
+  # ★ 1차 선별(2026-09-13 사용자 지시): 정책·법령·제도 개선과 무관한 행사·수상·홍보성
+  #   항목과 부처 '설명자료'(언론보도 반박)는 제목 단계에서 수집 제외. 자유롭게 편집 가능.
+  exclude_title_patterns:
+    - "\\(설명자료\\)|사실이 아닙니다|사실과 다릅"
+    - "수상자|수상작|시상식|어워드|경진대회|공모전|품평회|사생대회"
+    - "봉사단|서포터즈|기자단|체험단|홍보대사"
+    - "채용|인사 ?발령|임명장|취임식|이임식"
+    - "주간.{0,10}입찰|입찰 예정|낙찰"
+    - "축제|촌캉스|여행주간|관광 ?캠페인|김장|명절 ?(선물|성수품)"
+    - "기념식|출범식|개소식|시무식|송년|신년회|바자회"
+    - "공보 \\d|의사록|통계\\)?$|조사 결과|실태조사|동향$|현황$|잠정\\)|확정치|발행 계획|입찰|경매"
+    # 2026-11-08: 부처 행사·홍보 보도자료(서밋·페스티벌·현판·한자리에·토론회·위원회 출범·판로 개척)는 다운로드 전 차단
+    - "서밋|페스티벌|현판|한자리에|토론회|공개토론|위원회 ?(공식 )?출범|발족|포럼(,| 개최|을 개최)|해법 찾는다|미래를 (연다|바꾸다)|여성공학인|K-미용|판로 ?(직접|개척|뚫)"
+  # ★ 발행기관 게이트(2026-10-20 사용자 승인 — KDI 잡음률 77%): series(목록 꼬리의 기관명) 기준.
+  #   series_deny → 다운로드 전 차단 / series_allow → 통과 / 그 외·기관 미상 → 제목에 산업기술 복합어 신호
+  #   (settings.industry_signal_patterns)가 있어야 수집하고, process 게이트②에서도 제목·본문 모두 충족해야 노트화.
+  series_allow: "산업통상|산업부|과학기술정보통신|과기정통|중소벤처|중기부|지식재산|특허|국가기술표준|국표원|방위사업|국방부|우주항공청|산업연구원|KIET|대외경제정책|KIEP|과학기술정책연구원|STEPI|과학기술기획평가|KISTEP|지능정보사회진흥|NIA|정보통신정책연구원|KISDI|정보통신기획평가|IITP|에너지경제연구원|산업은행|KDB|무역협회|KITA|KOTRA|코트라|국가과학기술|KAIST|전자통신연구원|ETRI|생산기술연구원|기계연구원|전기연구원|화학연구원|재료연구원|원자력연구원|핵융합|에너지공단|에너지기술연구원|국회미래연구원|국회입법조사처|국회예산정책처|NABO|한국개발연구원|KDI|OECD|IEA|IRENA|ITIF|CSIS|CSET|RAND|Brookings|PIIE|Bruegel|MERICS|Carnegie|Atlantic Council|CFR|Chatham|IFRI|SWP|Hudson|AEI|McKinsey|BCG|Deloitte|PwC|KPMG|Rhodium|ECIPE|CEPS|IISS|JETRO|METI|経済産業省|NEDO|Fraunhofer|WEF|World Economic Forum"
+  #   (부처는 승인 계획대로 '차단'이 아니라 '조건부' — 제목 신호가 있으면 수집. 차단은 학술 WP·통계·범위 밖 연구기관만)
+  series_deny: "NBER|CEPR|IMF|World Bank|세계은행|Federal Reserve|FRB|Fed of|Bank of England|영란은행|ECB|BIS|IZA|SSRN|UNU|WIDER|ADB|통계청|국가데이터처|한국노동연구|보험연구|자본시장연구|금융연구원|조세재정|국토연구원|주택금융|한국교통연구|한국법제|한국행정연구|한국여성|육아정책|청소년정책|보건사회|북한|통일연구|교육개발원|직업능력|농촌경제|해양수산개발|환경연구원|국립공원|기상"
+
+# --- (C) 이메일 메일링 수집 ---
+email:
+  enabled: true           # 앱 비밀번호를 .env에 넣은 뒤 사용
+  imap_server: "imap.gmail.com"
+  # ★ 실제 받은 편지함 분석 결과(2026-08). 이 발신자 메일에서만 수집.
+  from_filters:
+    - "w3@nabo.go.kr"          # 국회예산정책처(NABO) - 본문에 직접 PDF 링크
+    - "newsletter@kiep.go.kr"  # 대외경제정책연구원(KIEP) 뉴스레터
+    - "webzine@kiep.go.kr"     # KIEP 세계경제 포커스/오늘의 세계경제
+    - "pr@kiep.go.kr"          # KIEP 영상/발간 안내
+    - "webmaster@bok.or.kr"    # 한국은행(BOK) 주간/경제연구원 뉴스레터
+    - "newsletter@kdi.re.kr"   # 한국개발연구원(KDI) 왓츠업
+    # 2026-08-31 사용자 추가
+    - "epic@kdi.re.kr"              # KDI 경제정책정보 메일링(산업·과학기술 포함 전 카테고리
+                                    #  → eiec 링크를 ingest_kdi_policy 로 원문 PDF까지 수집)
+    - "europarlpress@ep.europa.eu"  # 유럽의회 프레스(종합)
+    - "deve-press@europarl.europa.eu"   # 유럽의회 개발위원회
+    - "indu-press@europarl.europa.eu"   # 유럽의회 산업·연구·에너지위(ITRE)
+  # 본문 자체가 완결 기사인 발신 도메인 → 메일 본문 HTML 을 raw 로 저장해 노트화
+  body_article_from:
+    "europarl.europa.eu": "유럽의회"
+    "ep.europa.eu": "유럽의회"
+  # 회의 예고·주간 일정·기자회견 안내는 자료가 아님 — 본문 저장 제외 (2026-09-15, 2026-10-20 보강)
+  body_article_exclude:
+    - "The Week Ahead|Newsletter -|press conference|Next in the|to discuss|EP TODAY|Corrigendum|Reminder|Media invitation|Opening:|plenary session|Prize|elect|President Metsola|delegation|visit|inaugurat|antenna office|Court of Auditors|Sakharov|Daphne"
+  # ★ 화이트리스트(2026-10-20 사용자 승인): 유럽의회는 산업 관련 위원회(ITRE·INTA·IMCO·ENVI 기후) 보도와
+  #   본회의 채택·승인 보도 중 산업·통상·에너지·디지털·국방산업 주제만 본문 노트화 (잡음률 78% 대응)
+  body_article_include:
+    - "ITRE|INTA|IMCO|adopt|approv|vote|deal|agreement|regulation|directive|\\bAct\\b|tariff|trade|industr|energy|AI|digital|chips?|semiconductor|defence|defense|raw materials|CBAM|carbon|ETS|emissions|battery|hydrogen|nuclear|steel|automotive|space|cyber|wallet|competitiveness|Made in Europe|Industrial Accelerator|Clean Industrial"
+  # ★ 발신자별 제목 제외(2026-10-20): 한국은행 공보·통계·의사록 메일은 첨부째 수집 안 함(경제전망·지역경제보고서·이슈노트는 유지)
+  mail_subject_exclude:
+    "bok.or.kr":
+      - "공보|통계|의사록|소비자동향|기업경기|경제심리|물가|금리|외환보유|국제수지|투자대조표|수출입물가|통화 및 유동성|가계대출|금융시장 동향|경제일지|실물경제 동향|계절조정|신진작가|공모|채용|기념|행사"
+  # ★ 발신자별 링크 텍스트 제외(2026-11-08): 한국은행 뉴스레터의 직접 PDF 링크는 앵커 텍스트(보고서 제목)로 선별 —
+  #   지역 경제동향·PMI·물가·금리 등 통계성 PDF 는 받지 않는다(첨부 첫 줄이 제목이 돼 "2026.11.3(화)" 같은 노트가 생겼음).
+  #   앵커 텍스트는 저장 시 제목 힌트(title)로도 기록돼 노트 제목이 된다. 지역경제보고서·경제전망·이슈노트는 유지.
+  mail_link_exclude:
+    "bok.or.kr":
+      - "지역 ?경제 ?동향|경제동향|PMI|구매관리자|물가|금리|환율|국제수지|금융시장|경제심리|소비자동향|기업경기|통화 ?(및|·) ?유동성|가계대출|공보"
+  subject_contains: []    # 비우면 위 발신자의 모든 메일 대상
+  since_days: 7           # 최근 며칠 내 메일만
+  harvest_pdfs: true      # 상세 링크를 열어 보고서 PDF까지 2단계 수집
+  harvest_max_links: 20   # 메일 1통당 따라갈 상세 링크 최대 수(과다요청 방지)

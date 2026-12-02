@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘의 브리프 — PolicyWiki</title><style>:root{
+  --bg:#f4f5f7; --surface:#fff; --ink:#111827; --ink2:#4b5563; --ink3:#8792a2; --line:#e4e7ec;
+  --navy:#10284a; --navy2:#1b3a66; --accent:#2457d6; --accent-soft:#edf2ff; --gold:#ffd27a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4,p{margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 30px}
+.sp{flex:1}
+
+/* 머리 */
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;height:62px;gap:26px}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.02em}
+.brand span{color:var(--ink3);font-weight:500;margin-left:7px;font-size:14px}
+.tabs{display:flex;gap:2px;margin-left:6px;height:100%}
+.tabs a{display:flex;align-items:center;padding:0 15px;font-size:15.5px;color:var(--ink2);font-weight:500;border-bottom:3px solid transparent;border-top:3px solid transparent}
+.tabs a.on{color:var(--ink);font-weight:800;border-bottom-color:var(--navy)}
+.search{margin-left:auto;display:flex;gap:8px;align-items:center}
+.search .box{width:240px;height:38px;border:1px solid var(--line);border-radius:10px;background:#f7f8fa;color:var(--ink3);font-size:14px;display:flex;align-items:center;padding:0 13px}
+.search .ai{height:38px;padding:0 15px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px;display:flex;align-items:center}
+
+/* 오늘의 브리프 */
+.hero{background:var(--navy);color:#fff;padding:30px 0 38px}
+.hero-head{display:flex;align-items:baseline;gap:14px;margin-bottom:20px}
+.hero-head h1{font-size:27px;font-weight:800;letter-spacing:-.03em}
+.hero-date{font-size:15.5px;color:#b7c5db}
+.btn-ghost{border:1px solid rgba(255,255,255,.34);border-radius:9px;padding:7px 14px;font-size:14px;color:#fff;font-weight:600}
+.hero-grid{display:grid;grid-template-columns:1.7fr 1fr;gap:18px}
+.pb{background:#fff;color:var(--ink);border-radius:16px;padding:28px 34px 26px}
+.chip{display:inline-block;font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:6px;background:var(--navy);color:#fff;letter-spacing:.01em}
+.chip.soft{background:var(--accent-soft);color:var(--accent)}
+.pb h2{font-size:30px;line-height:1.32;letter-spacing:-.035em;margin:13px 0 8px;font-weight:800}
+.pb .src{font-size:14px;color:var(--ink2);margin-bottom:16px}
+.pb>ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.pb>ul>li{padding:11px 0 11px 22px;border-bottom:1px solid var(--line);font-size:15.5px;line-height:1.65;position:relative;color:#1f2937}
+.pb>ul>li::before{content:"";position:absolute;left:2px;top:20px;width:7px;height:7px;border:2px solid var(--navy)}
+.pb{display:flex;flex-direction:column}
+.pb>.chip{align-self:flex-start}
+.pbtoc{margin-top:16px;display:grid;grid-template-columns:auto 1fr;gap:14px;font-size:13.5px;color:var(--ink2);line-height:1.55}
+.pbtoc span{font-weight:700;color:var(--ink3)}
+.pbtoc ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:3px 22px}
+.pbtoc li b{color:var(--ink3);font-weight:700;margin-right:7px}
+.pbfoot{display:flex;align-items:center;gap:14px;margin-top:auto;padding-top:20px}
+.btn{display:inline-block;background:var(--accent);color:#fff;border-radius:10px;padding:10px 18px;font-weight:700;font-size:15px}
+.btn.wide{display:block;text-align:center}
+.basis{font-size:13px;color:var(--ink3)}
+.watch{display:grid;grid-template-rows:1fr 1fr;gap:18px}
+.w{background:#fff;color:var(--ink);border-radius:16px;padding:22px 24px 18px;display:flex;flex-direction:column}
+.w .k{font-size:12.5px;font-weight:800;color:var(--navy)}
+.w .k span{font-weight:600;color:var(--ink3);margin-left:6px}
+.w h2{font-size:19.5px;line-height:1.4;margin:8px 0 3px;letter-spacing:-.03em;font-weight:800}
+.w .org{font-size:13px;color:var(--ink3);margin-bottom:9px}
+.w p{font-size:14.5px;line-height:1.65;color:#374151}
+.w ul{list-style:none;margin:8px 0 0;padding:0}
+.w li{font-size:13.5px;color:var(--ink2);line-height:1.6;padding-left:13px;position:relative;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.w li::before{content:"";position:absolute;left:1px;top:9px;width:5px;height:5px;border-radius:50%;background:#aab3c0}
+.w li b{font-weight:700;color:var(--navy2)}
+.w .more{margin-top:auto;padding-top:12px;font-size:14px;font-weight:700;color:var(--accent)}
+
+/* 구역 */
+.sec{padding:42px 0 6px}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.sec-head h2{font-size:24px;letter-spacing:-.03em;font-weight:800}
+.sec-head .cnt{color:var(--ink2);font-size:15px}
+.link{color:var(--accent);font-weight:600;font-size:14.5px}
+.digest{display:grid;grid-template-columns:1.7fr 1fr;gap:18px;margin-bottom:18px}
+.digest .txt,.bars{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 24px}
+.digest h3{font-size:13.5px;margin-bottom:8px;color:var(--ink3);font-weight:700}
+.digest p{font-size:15.5px;line-height:1.78;color:#1f2937}
+.bar{display:grid;grid-template-columns:112px 1fr 22px;align-items:center;gap:10px;font-size:13.5px;margin:5px 0;color:var(--ink2)}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--navy2)}
+.bar b{font-weight:700;text-align:right;color:var(--ink)}
+.group{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.group>h3{padding:12px 22px;font-size:15.5px;font-weight:800;background:#fafbfc;border-bottom:1px solid var(--line)}
+.group>h3 span{color:var(--ink3);font-weight:600;font-size:13.5px;margin-left:4px}
+.doc{display:grid;grid-template-columns:1fr auto;gap:18px;padding:14px 22px;border-bottom:1px solid var(--line)}
+.doc:last-child{border-bottom:0}
+.doc .t{font-size:16.5px;font-weight:700;letter-spacing:-.025em;line-height:1.45}
+.doc .m{font-size:13px;color:var(--ink3);margin-top:2px}
+.doc .s{font-size:14.5px;color:var(--ink2);line-height:1.6;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.doc .a{display:flex;gap:6px;align-items:flex-start;white-space:nowrap}
+.doc .a a{font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:5px 10px;color:var(--ink2);font-weight:600}
+.badge{display:inline-block;font-size:12px;font-weight:700;color:#7a5200;background:#fff1cc;border-radius:5px;padding:1px 7px;margin-left:8px;vertical-align:2px;letter-spacing:0}
+.more-row{padding:10px 22px;font-size:14px;color:var(--accent);font-weight:600;background:#fafbfc;border-top:1px solid var(--line)}
+.folds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fold{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 18px;font-size:15px;display:flex;align-items:baseline;gap:8px}
+.fold span{color:var(--ink3);font-size:13.5px}
+.fold i{margin-left:auto;font-style:normal;color:var(--ink3)}
+.past{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.prow{display:grid;grid-template-columns:110px 1.15fr 1.25fr;gap:20px;padding:13px 22px;border-bottom:1px solid var(--line);font-size:15px;align-items:baseline}
+.prow:last-child{border-bottom:0}
+.prow.ph{background:#fafbfc;font-size:13px;color:var(--ink3);font-weight:700;padding:9px 22px}
+.prow .d{color:var(--ink2);font-weight:600;font-size:14px}
+.prow .p{font-weight:700;letter-spacing:-.02em}
+.prow .w2{color:var(--ink2);font-size:14px;line-height:1.6}
+.inds{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.ind{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.ind .n{font-weight:700;font-size:15px;letter-spacing:-.02em}
+.ind .c{font-size:13px;color:var(--ink3);margin-top:1px}
+.ind .c b{color:var(--accent);font-weight:700}
+.foot{margin-top:46px;border-top:1px solid var(--line);background:#fff}
+.foot .wrap{display:flex;gap:22px;padding-top:16px;padding-bottom:18px;font-size:13px;color:var(--ink3)}
+
+/* 본문 페이지 */
+.crumb{font-size:13.5px;color:var(--ink3);padding:22px 0 14px}
+.article{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:36px;align-items:start}
+.article article{background:#fff;border:1px solid var(--line);border-radius:16px;padding:34px 42px 40px}
+.at{font-size:31px;line-height:1.32;letter-spacing:-.035em;font-weight:800;margin:14px 0 10px}
+.orig{font-size:14.5px;color:var(--ink3);margin-bottom:18px}
+.srcbox{font-size:14.5px;color:var(--ink2);border-left:3px solid var(--navy);padding:4px 0 4px 14px;margin-bottom:22px}
+.sumbox{background:#f3f6fb;border:1px solid #dbe3f0;border-radius:14px;padding:18px 24px 20px;margin-bottom:6px}
+.sumbox h3{font-size:13.5px;color:var(--navy);font-weight:800;margin-bottom:4px}
+.sumbox .one{font-size:16.5px;line-height:1.75;font-weight:500}
+.h{display:flex;gap:12px;align-items:center;margin:36px 0 8px;font-size:22px;letter-spacing:-.03em;font-weight:800}
+.h .no{background:var(--navy);color:#fff;font-weight:800;border-radius:7px;padding:1px 9px;font-size:15px;letter-spacing:0}
+.h .no.alt{background:#5b6677}
+.h.sm{font-size:17px;margin-top:30px}
+.h.sm2{font-size:19px;margin-top:30px;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.g{font-size:16px;line-height:1.75}
+.g p{position:relative}
+.g .l1{margin:13px 0 3px;padding-left:23px;font-weight:600;color:#111827}
+.g .l1::before{content:"□";position:absolute;left:0;font-weight:400}
+.g .l2{margin:2px 0;padding-left:45px;color:#1f2937}
+.g .l2::before{content:"ㅇ";position:absolute;left:23px}
+.g .l3{margin:1px 0;padding-left:62px;color:#374151;font-size:15.5px}
+.g .l3::before{content:"–";position:absolute;left:46px}
+.g .l4{margin:1px 0 3px;padding-left:62px;color:#6b7280;font-size:14.5px}
+.g .l4::before{content:"*";position:absolute;left:48px}
+.g .l0{margin:6px 0}
+.g b.lb{font-weight:700;color:var(--navy2)}
+.g .cap{font-weight:700;margin:14px 0 6px;font-size:15px}
+.g .srcnote,.g .ref{font-size:13.5px;color:var(--ink3);margin:4px 0}
+.tb{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0}
+.tb th{background:#f3f6fb;font-weight:700;text-align:left}
+.tb th,.tb td{border:1px solid var(--line);padding:7px 10px;vertical-align:top;line-height:1.55}
+.kws{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.kws span{background:#f0f2f5;border-radius:999px;padding:4px 12px;font-size:13.5px;color:var(--ink2)}
+.side .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.side .card.hl{background:#fff8e6;border-color:#f1dfae}
+.side .card p{font-size:14px;color:var(--ink2);margin-bottom:6px}
+.side h4{font-size:13.5px;color:var(--ink3);font-weight:700;margin-bottom:8px}
+.fname{font-size:12px;color:var(--ink3);margin-top:8px;line-height:1.5}
+.toc{list-style:none;margin:0;padding:0;font-size:14.5px}
+.toc li{padding:5px 0;display:flex;gap:9px;line-height:1.45;color:#1f2937}
+.toc li span{color:var(--ink3);font-weight:700;min-width:26px;font-size:13px;padding-top:1px}
+.toc.plain li{border-bottom:1px solid var(--line);padding:7px 0}
+.toc.plain li:last-child{border-bottom:0}
+.kv{margin:0;font-size:14px;display:grid;grid-template-columns:70px 1fr;gap:7px 10px}
+.kv dt{color:var(--ink3)}
+.kv dd{margin:0;color:#1f2937;line-height:1.5}
+
+.srctag,.aitag{font-size:12px;font-weight:700;border-radius:5px;padding:2px 8px;letter-spacing:0;margin-left:2px}
+.srctag{color:#1b3a66;background:#e6edf8}
+.aitag{color:#7a5200;background:#fff1cc}
+.aibox{margin-top:30px;background:#fbfbfc;border:1px dashed #c3c9d2;border-radius:12px;padding:2px 22px 18px}
+.aibox .h.sm2{margin-top:16px;border-bottom:0;padding-bottom:0}
+.aibox .g{color:#374151}
+</style></head><body>
+<header class="top"><div class="wrap">
+<div class="brand">PolicyWiki<span>산업정책</span></div>
+<nav class="tabs"><a class="on">오늘</a><a class="">브리프</a><a class="">수집 문서</a><a class="">산업별</a><a class="">주간브리핑</a></nav>
+<div class="search"><div class="box">제목·기관·키워드 검색</div><div class="ai">AI 검색</div></div>
+</div></header>
+
+<section class="hero"><div class="wrap">
+<div class="hero-head"><h1>오늘의 브리프</h1><span class="hero-date">2026년 11월 21일 토요일</span><span class="sp"></span>
+<a class="btn-ghost">한글 파일 받기 (.hwpx)</a><a class="btn-ghost">지난 브리프</a></div>
+<div class="hero-grid">
+<article class="pb"><span class="chip">정책브리프</span>
+<h2>미-사우디 원자력협력협정의 주요 쟁점과 시사점</h2><p class="src">원문: 「Saudi Arabia’s Nuclear Energy Program and Proposed U.S.-Saudi Nuclear Cooperation」(CRS, 2026.11.)</p>
+<ul><li>미국과 사우디아라비아가 ’26.7월 서명한 원자력협력협정(123협정)과 양자 안전조치협정이 미 의회 심의 중이며, 심의 기간은 ’26.12월 종료 가능</li><li>협정은 사우디가 미국이 인정한 ‘적격 공급자’와 협력하도록 하는 전례 없는 상업 조항을 담았으며, 사우디 원전 입찰에는 한국전력(KEPCO)도 참여</li><li>협정은 농축 기술 이전을 허용하지 않지만 2년간 공동 농축·변환 연구를 규정하고, 추가의정서 대신 양자 안전조치협정을 택해 ‘골드 스탠더드’ 후퇴 논란</li><li>CRS는 의회의 선택지로 승인, 조건부 승인·거부, 대통령 인증·후속약정 심의 등 감독 입법을 제시하며, 국내는 적격 공급자 조건이 사우디 원전 수주·SMART 협력에 미칠 영향을 점검할 필요</li></ul>
+<div class="pbtoc"><span>차례</span><ol><li><b>01</b>서론</li><li><b>02</b>사우디 원자력 프로그램의 목표와 현황</li><li><b>03</b>협정의 핵심 조항과 적격 공급자 논란</li><li><b>04</b>우라늄 농축 연구와 양자 안전조치</li><li><b>05</b>의회 심의 절차와 비확산·안보 쟁점</li><li><b>06</b>결론 및 시사점</li></ol></div>
+<div class="pbfoot"><a class="btn">전문 읽기 →</a><span class="basis">원문 35쪽 전체를 읽고 작성 · 수치 32개 원문 대조 일치</span></div></article>
+<div class="watch"><article class="w"><div class="k">동향워치 01 <span>산업·기술동향</span></div>
+<h2>미국 AI 전력 확충과 전력설비 공급망 리스크</h2><div class="org">美 RAND, ’26.11.17.</div>
+<p>미국 랜드연구소(RAND)는 AI 데이터센터 전력 공급에 필요한 핵심 전력설비의 공급망 취약성을 평가하고 가용 전력용량에 미칠 영향과 정책 대응 방향을 제시</p><ul><li><b>(배경)</b> 백악관은 행정명령 14421호(’26.8월)로 외국산 전력설비에 따른 대규모 전력망 위협에 국가비상사태를 선포하고 AI 전력수요 증가와 연계</li><li><b>(진단)</b> 계통연계(FTM)·현장설비(BTM)·임시전원(BP)* 설비 220개 품목(FTM 113개·BTM 107개)을 공급자 집중도·교역 변동성 등 복합지표로 평가한 결과 발전 설비가 송전 설비보다 취약</li></ul><div class="more">읽기 →</div></article><article class="w"><div class="k">동향워치 02 <span>정책동향</span></div>
+<h2>미국의 대중국 과학협력 제한 논쟁</h2><div class="org">美 Brookings, ’26.11.17.</div>
+<p>미국 브루킹스연구소(Brookings)는 중국과의 과학 연구협력에 연방 자금 지원을 금지하는 관리예산처(OMB) 규칙안을 두고 개방론과 차단론 전문가의 서면 토론을 소개</p><ul><li><b>(개방론)</b> 중국이 과학 강국으로 부상해 협력은 쌍방향 교류이며, 일괄 금지는 미국을 국제 연구망에서 고립시킬 우려</li><li><b>(차단론)</b> 중국 공산당이 미국 연구 기반을 국방 연구개발에 활용하고 있어 고위험 기관과의 협력 차단 필요</li></ul><div class="more">읽기 →</div></article></div>
+</div></div></section>
+
+<main class="wrap">
+<section class="sec"><div class="sec-head"><h2>수집 문서</h2><span class="cnt">11월 20일 도착 42건</span><span class="sp"></span><a class="link">날짜별로 보기 →</a></div>
+<div class="digest"><div class="txt"><h3>한눈에 보기</h3><p>이날의 중심축은 AI 연산 자원을 둘러싼 통제와 인프라 경쟁이다. 미 상무부 BIS는 첨단 반도체의 원격접근(클라우드) 차단과 동남아·브라질 5개국 우회수출 허가제를 담은 잠정최종규칙을 내놓고 AI 확산 규칙을 공식 폐지했으며, 네덜란드의 반발·미 의회 자문위(USCC) 권고·Megaspeed 조사 보도와 일본총합연구소 분석이 그 파장을 짚었다. 국내에서는 AI 데이터센터 특별법 하위법령 입법예고와 전력계통영향평가 개선이 나왔고, WEF·ITIF·JETRO(텍사스)·Kearney가 일제히 AI 수요와 전력망의 정합을 핵심 과제로 꼽아 'AI=에너지 정책'이라는 등식이 더 굳어졌다. 통상에서는 수출 1조 달러 돌파 속에서 KIEP가 트럼프 2기 관세 위협의 중심이 전기기기에서 자동차·부품으로 옮겨 갔다고 측정했고, 영국의 강제노동 산품 배제 제도와 기업 수출통제 자율준수(CP) 강화가 공급망 규범의 문턱을 높이고 있다. 국회미래연구원의 지역산업정책 보고서(산업단지 1,359개 중 생산·고용이 1960~70년대 거점에 집중)와 브루킹스의 주정부 경제개발 플레이북은 입지 공급형에서 성과·운영 중심 지원으로의 전환을 공통으로 제언했다. 한국은행은 반도체발 원화절상이 내수기업·저소득층에 유리하게 작용해 양극화를 완화할 수 있다고 분석했다.</p></div>
+<div class="bars"><h3>산업별 건수</h3><div class="bar"><span>AI·디지털</span><i style="width:100%"></i><b>12</b></div><div class="bar"><span>통상·무역</span><i style="width:92%"></i><b>11</b></div><div class="bar"><span>에너지·탄소</span><i style="width:33%"></i><b>4</b></div><div class="bar"><span>정책·거버넌스</span><i style="width:33%"></i><b>4</b></div><div class="bar"><span>반도체</span><i style="width:25%"></i><b>3</b></div><div class="bar"><span>항공·방산</span><i style="width:17%"></i><b>2</b></div><div class="bar"><span>과학기술·R&amp;D</span><i style="width:17%"></i><b>2</b></div><div class="bar"><span>바이오·헬스케어</span><i style="width:8%"></i><b>1</b></div><div class="bar"><span>로봇</span><i style="width:8%"></i><b>1</b></div><div class="bar"><span>배터리·이차전지</span><i style="width:8%"></i><b>1</b></div><div class="bar"><span>거시경제·금융</span><i style="width:8%"></i><b>1</b></div></div></div>
+<section class="group"><h3>AI·디지털 <span>12건</span></h3><div class="doc"><div><div class="t">애플 모바일 플랫폼 NFC 접근 행위요건안에 대한 영국 경쟁시장청(CMA) 제출 의견</div>
+<div class="m">ITIF · 영국 · 11.17. 발행 · 4쪽</div><p class="s">ITIF는 영국 CMA가 디지털시장법(DMCC)에 따라 애플에 부과하려는 NFC 접근 행위요건안이 FRAND 수수료로 투자 회수를 막고 HCE·SE 이중기술 지원을 강제해 비례성 원칙에 어긋난다며, 상업적 협상 허용과 이중기술 의무 삭제를 권고했다.</p></div>
+<div class="a"><a>요약</a><a>원문 ↗</a></div></div><div class="doc"><div><div class="t">AI 과세: 대안적 접근법</div>
+<div class="m">미 의회조사국 CRS · 미국 · 11.18. 발행 · 18쪽</div><p class="s">미 의회조사국(CRS)은 119대 의회에 제출된 토큰세·연산량세·디지털광고세·데이터센터 전력세·보너스 감가상각 배제·총수입세 등 AI 과세 제안을 정리하고, 과세 찬반 논거와 함께 개별소비세·소득세·기존 범주 밖 세목별 설계·집행상 난점(과세단위 정의, AI·비AI 용도 구분, 직접세 배분 위헌 소지)을 분석했다.</p></div>
+<div class="a"><a>요약</a><a>원문 ↗</a></div></div><div class="doc"><div><div class="t">위성 직접통신(D2C) 서비스: 등장, 활용 사례와 의회 고려 사항</div>
+<div class="m">미 의회조사국 CRS · 미국 · 11.18. 발행 · 3쪽</div><p class="s">일반 스마트폰을 저궤도(LEO) 위성망에 직접 연결해 음영지역을 해소하는 D2C 서비스가 2025년 통신사·위성사 제휴로 상용화되면서, 주파수 배분·궤도 혼잡·농촌 망 지원사업 재검토 등이 의회 과제로 떠올랐다는 CRS 브리프(2026.4.7. 작성).</p></div>
+<div class="a"><a>요약</a><a>원문 ↗</a></div></div><div class="doc"><div><div class="t">제네시스 미션 성공의 관건, 바이오데이터<span class="badge">11.23. 브리프에 수록</span></div>
+<div class="m">CSET 조지타운 · 미국 · 11.19. 발행 · 웹 본문</div><p class="s">CSET는 미국의 AI 과학 프로젝트 '제네시스 미션'이 바이오 분야 성과를 내려면 데이터의 양·분포·메타데이터 표준·품질 검증·접근성 등 5대 과제를 해결해야 하며, 부처 간 조정과 의회의 전용 예산, 융합 인재 확보가 필요하다고 제언한다.</p></div>
+<div class="a"><a>요약</a><a>원문 ↗</a></div></div><div class="doc"><div><div class="t">AI 시대의 경쟁: 마이크로데이터로 본 초기 증거</div>
+<div class="m">OECD · 국제 · 11.19. 발행 · 75쪽</div><p class="s">OECD는 AI 사용자·개발자, 생성형·비생성형 AI를 나눈 4분면 틀과 프랑스·포르투갈 ICT 조사, 특허, 스타트업 마이크로데이터로 AI와 경쟁의 관계를 분석해, 비생성형 AI 사용은 시장지배력 증가와 뚜렷한 관련이 없지만 AI 특허 집중과 시장 집중의 양(+)의 상관, ICT 부문의 마크업 프리미엄, 생성형 AI 스타트업의 높은 피인수 확률 등 '역동적이지만 고르지 않은' 양상이 나타나 사전 규제보다 지속 모니터링·인수 감시·진입장벽 완화가 필요하다고 결론지었다.</p></div>
+<div class="a"><a>요약</a><a>원문 ↗</a></div></div><div class="more-row">AI·디지털 문서 7건 더 보기 ▾</div></section><section class="group"><h3>에너지·탄소 <span>4건</span></h3><div class="doc"><div><div class="t">데이터센터와 전기요금: 잘못된 진단이 잘못된 정책을 낳는다</div>
+<div class="m">ITIF · 미국 · 11.18. 발행 · 웹 본문</div><p class="s">ITIF는 미국 전기요금 상승의 주원인은 연료비·용량시장·송배전 투자이지 데이터센터가 아니며, 건설 지연·수요관리·자가발전·대규모부하 요금제로 요금 전가를 막을 수 있어 데이터센터 건설 유예 입법은 불필요하다고 주장한다.</p></div>
+<div class="a"><a>요약</a><a>원문 ↗</a></div></div><div class="doc"><div><div class="t">EU 메탄 규정, 에너지 수입업자 보고·모니터링 의무 2년 연기 합의</div>
+<div class="m">유럽의회 · EU · 11.20. 발행 · 웹 본문</div><p class="s">유럽의회와 이사회는 중동 분쟁에 따른 에너지 시장 긴장을 이유로 석유·가스·석탄 수입업자의 메탄 모니터링·보고 의무를 집행위 제안(1년)보다 긴 2년 연기하기로 잠정 합의했다.</p></div>
+<div class="a"><a>요약</a><a>원문 ↗</a></div></div><div class="doc"><div><div class="t">“진정한 에너지 전환은 아직 일어나지 않았다” — ABB CEO 인터뷰</div>
+<div class="m">Kearney · 미국 · 11.20. 발행 · 7쪽</div><p class="s">커니(Kearney)와의 인터뷰에서 ABB CEO 모르텐 비에로드는 재생에너지가 AI 데이터센터·냉방발 수요 급증에 흡수돼 화석연료를 대체하지 못하고 있다며, 모터 효율화·전력망 최적화·800V DC 데이터센터·계통 안정화 등 전기화와 자동화의 결합을 해법으로 제시했다.</p></div>
+<div class="a"><a>요약</a><a>원문 ↗</a></div></div><div class="doc"><div><div class="t">과기정통부-기후부, AI 데이터센터 신속 구축을 위한 전력계통영향평가 제도 개선 추진</div>
+<div class="m">과학기술정보통신부 · 한국 · 11.20. 발행 · 웹 본문</div><p class="s">과기정통부와 기후에너지환경부는 AI 데이터센터(AIDC) 신속 구축을 위해 비수도권 계약전력 50MW 이하 AIDC의 전력계통영향평가를 면제하고 특구·메가프로젝트 AIDC의 평가를 간소화·우선처리하는 제도 개선을 추진한다고 밝혔다.</p></div>
+<div class="a"><a>요약</a><a>원문 ↗</a></div></div></section><div class="folds"><div class="fold"><b>반도체</b> <span>3건</span><i>▸</i></div><div class="fold"><b>항공·방산</b> <span>2건</span><i>▸</i></div><div class="fold"><b>바이오·헬스케어</b> <span>1건</span><i>▸</i></div><div class="fold"><b>로봇</b> <span>1건</span><i>▸</i></div><div class="fold"><b>배터리·이차전지</b> <span>1건</span><i>▸</i></div><div class="fold"><b>통상·무역</b> <span>11건</span><i>▸</i></div><div class="fold"><b>정책·거버넌스</b> <span>4건</span><i>▸</i></div><div class="fold"><b>과학기술·R&amp;D</b> <span>2건</span><i>▸</i></div><div class="fold"><b>거시경제·금융</b> <span>1건</span><i>▸</i></div></div>
+</section>
+
+<section class="sec"><div class="sec-head"><h2>지난 브리프</h2><span class="sp"></span><a class="link">전체 보기 →</a></div>
+<div class="past"><div class="prow ph"><div>날짜</div><div>정책브리프</div><div>동향워치</div></div><div class="prow"><div class="d">11.19. (목)</div>
+<div class="p">AI 데이터센터 구축의 자금조달 구조 변화와 정책적 시사점</div><div class="w2">AI 기반 의료 혁신과 건강수명 연장 전망<br>오스트리아 자동차산업 전동화와 구조 전환</div></div><div class="prow"><div class="d">11.18. (수)</div>
+<div class="p">제품 생애주기별 환경 무역원활화 진단과 정책적 시사점</div><div class="w2">중국 경공업 표준 고도화 실시방안<br>AGI 경제충격 대응 과제와 플레이북</div></div><div class="prow"><div class="d">11.17. (화)</div>
+<div class="p">국회예산정책처 「국가전략기술 육성 재정사업 평가」 주요 내용과 시사점</div><div class="w2">美 AI 우위를 스스로 약화시킬 위험<br>유럽의회 산업위, EU 경쟁력기금 증액</div></div><div class="prow"><div class="d">11.16. (월)</div>
+<div class="p">RAND 「네덜란드·영국 AI 생태계 매핑」 주요 내용과 시사점</div><div class="w2">말레이시아 철강 FDI와 본국 비시장 정책<br>中·대만산 스테인리스 반덤핑 예비판정</div></div><div class="prow"><div class="d">11.15. (일)</div>
+<div class="p">RAND 「연방 토지 AI 데이터센터 입지」 주요 내용과 시사점</div><div class="w2">중국과학원 50개 연구소 국방 연계 평가<br>WTO TBT 위원회 해외 기술규제 대응</div></div></div></section>
+
+<section class="sec"><div class="sec-head"><h2>산업별</h2><span class="cnt">산업을 누르면 흐름 정리와 문서 목록으로 이동</span></div>
+<div class="inds"><div class="ind"><div class="n">반도체</div><div class="c">71건 · <b>이번 주 +6</b></div></div><div class="ind"><div class="n">배터리·이차전지</div><div class="c">9건 · <b>이번 주 +1</b></div></div><div class="ind"><div class="n">AI·디지털</div><div class="c">289건 · <b>이번 주 +37</b></div></div><div class="ind"><div class="n">로봇</div><div class="c">14건 · <b>이번 주 +1</b></div></div><div class="ind"><div class="n">바이오·헬스케어</div><div class="c">34건 · <b>이번 주 +4</b></div></div><div class="ind"><div class="n">자동차</div><div class="c">27건 · <b>이번 주 +1</b></div></div><div class="ind"><div class="n">조선</div><div class="c">7건</div></div><div class="ind"><div class="n">철강</div><div class="c">13건</div></div><div class="ind"><div class="n">양자</div><div class="c">8건</div></div><div class="ind"><div class="n">항공·방산</div><div class="c">47건 · <b>이번 주 +2</b></div></div><div class="ind"><div class="n">통상·무역</div><div class="c">219건 · <b>이번 주 +24</b></div></div><div class="ind"><div class="n">과학기술·R&amp;D</div><div class="c">69건 · <b>이번 주 +6</b></div></div><div class="ind"><div class="n">에너지·탄소</div><div class="c">132건 · <b>이번 주 +12</b></div></div><div class="ind"><div class="n">거시경제·금융</div><div class="c">44건 · <b>이번 주 +4</b></div></div><div class="ind"><div class="n">소재·화학</div><div class="c">26건 · <b>이번 주 +1</b></div></div><div class="ind"><div class="n">정책·거버넌스</div><div class="c">112건 · <b>이번 주 +6</b></div></div></div></section>
+</main>
+
+<footer class="foot"><div class="wrap"><span>마지막 갱신 2026-11-21 03:52</span><span>전체 문서 1,121건</span><span>화면 밝기 전환</span></div></footer>
+</body></html>

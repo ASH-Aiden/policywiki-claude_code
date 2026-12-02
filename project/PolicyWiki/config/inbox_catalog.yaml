@@ -1,0 +1,209 @@
+# =========================================================
+#  받은 편지함 Raw Data 카탈로그 (2026-08 기준)
+#  ★ URL 검증/보강 완료: 대부분 실제 보고서 PDF '직접 다운로드' 링크로 교체.
+#     - NABO : mailing/download.jsp?fCode=...            (직접 PDF)
+#     - KIEP : galleryDownload.es?bid=...&list_no=...&seq=1 (직접 PDF)
+#     - KDI  : /file/download?atch_no=...                 (직접 PDF, 원 보고서 전문)
+#     - BOK  : 첨부가 JS로 렌더링 → 상세페이지 링크(수동 확인 권장)
+#  ingest_catalog.py 가 direct_pdf=true 는 바로 받고, false 는 상세페이지에서 PDF를 따라갑니다.
+# =========================================================
+items:
+# ---------- NABO 국회예산정책처 (본문 직접 PDF) ----------
+- title: 「2026년 세제개편안」의 주요 내용
+  date: '2026-08-06'
+  source: NABO 국회예산정책처
+  series: NABO Focus 제173호
+  url: https://www.nabo.go.kr/mailing/download.jsp?fCode=33319488
+  direct_pdf: true
+  industries:
+  - 거시경제·금융
+  - 정책·거버넌스
+  status: pdf_ready
+- title: 2026 세계경제
+  date: '2026-07-16'
+  source: NABO 국회예산정책처
+  series: 연간보고서
+  url: https://www.nabo.go.kr/mailing/download.jsp?fCode=33319472
+  direct_pdf: true
+  industries:
+  - 거시경제·금융
+  status: pdf_ready
+- title: 해외 주요국의 주택 보유세제 비교 분석
+  date: '2026-07-27'
+  source: NABO 국회예산정책처
+  series: 분석보고서
+  url: https://www.nabo.go.kr/mailing/download.jsp?fCode=33319484
+  direct_pdf: true
+  industries:
+  - 거시경제·금융
+  - 정책·거버넌스
+  status: pdf_ready
+- title: NABO 경제동향 & 이슈(제142호)
+  date: '2026-07-23'
+  source: NABO 국회예산정책처
+  series: 경제동향&이슈 제142호
+  url: https://www.nabo.go.kr/mailing/download.jsp?fCode=33319480
+  direct_pdf: true
+  industries:
+  - 반도체
+  - 통상·무역
+  - 거시경제·금융
+  status: pdf_ready
+- title: 'ESG공시, 누가 왜 하는가: 자발적 공시의 결정요인 분석'
+  date: '2026-07-23'
+  source: NABO 국회예산정책처
+  series: NABO Focus 제172호
+  url: https://www.nabo.go.kr/mailing/download.jsp?fCode=33319477
+  direct_pdf: true
+  industries:
+  - 에너지·탄소
+  status: pdf_ready
+- title: 농산물 유통구조 개선사업 평가
+  date: '2026-07-16'
+  source: NABO 국회예산정책처
+  series: 사업평가
+  url: https://www.nabo.go.kr/mailing/download.jsp?fCode=33319463
+  direct_pdf: true
+  industries:
+  - 미분류
+  status: pdf_ready
+- title: 지역 자율형 연구개발사업의 주요 내용과 향후 과제
+  date: '2026-07-16'
+  source: NABO 국회예산정책처
+  series: NABO Focus 제171호
+  url: https://www.nabo.go.kr/mailing/download.jsp?fCode=33319462
+  direct_pdf: true
+  industries:
+  - 과학기술·R&D
+  - 정책·거버넌스
+  status: pdf_ready
+# ---------- KIEP 영문자료 (galleryDownload 직접 PDF) ----------
+- title: 'Global Tariff Barriers: Economic Effects and Policy Implications'
+  date: '2026-08-07'
+  source: KIEP 대외경제정책연구원
+  series: World Economy Brief 26-20
+  url: https://www.kiep.go.kr/galleryDownload.es?bid=0007&list_no=12547&seq=1
+  landing_url: https://www.kiep.go.kr/gallery.es?mid=a20205010000&bid=0007&act=view&list_no=12547
+  direct_pdf: true
+  industries:
+  - 통상·무역
+  status: pdf_ready
+- title: 'Bridging the AI Divide: The Role of International Cooperation'
+  date: '2026-08-07'
+  source: KIEP 대외경제정책연구원
+  series: KIEP Opinion
+  url: https://www.kiep.go.kr/galleryDownload.es?bid=0008&list_no=12546&seq=1
+  landing_url: https://www.kiep.go.kr/gallery.es?mid=a20205020000&bid=0008&act=view&list_no=12546
+  direct_pdf: true
+  industries:
+  - AI·디지털
+  - 통상·무역
+  status: pdf_ready
+# ---------- KIEP 세계경제 포커스 (bid=0004, galleryDownload 직접 PDF) ----------
+- title: 러시아의 글로벌 사우스 원자력 외교 동향과 시사점
+  date: '2026-08-07'
+  source: KIEP 세계경제 포커스
+  series: Vol.9 No.56
+  url: https://www.kiep.go.kr/galleryDownload.es?bid=0004&list_no=12548&seq=1
+  landing_url: https://www.kiep.go.kr/gallery.es?mid=a10102030000&bid=0004&act=view&list_no=12548
+  direct_pdf: true
+  industries:
+  - 에너지·탄소
+  status: pdf_ready
+- title: '인도의 제조업 육성 동향: 스마트폰, 반도체, 선박을 중심으로'
+  date: '2026-08-03'
+  source: KIEP 세계경제 포커스
+  series: Vol.9 No.55
+  url: https://www.kiep.go.kr/galleryDownload.es?bid=0004&list_no=12544&seq=1
+  landing_url: https://www.kiep.go.kr/gallery.es?mid=a10102030000&bid=0004&act=view&list_no=12544
+  direct_pdf: true
+  industries:
+  - 반도체
+  - 통상·무역
+  status: pdf_ready
+- title: EU 디지털 유로 도입의 주요 내용과 전망
+  date: '2026-07-30'
+  source: KIEP 세계경제 포커스
+  series: Vol.9 No.54
+  url: https://www.kiep.go.kr/galleryDownload.es?bid=0004&list_no=12541&seq=1
+  landing_url: https://www.kiep.go.kr/gallery.es?mid=a10102030000&bid=0004&act=view&list_no=12541
+  direct_pdf: true
+  industries:
+  - 거시경제·금융
+  status: pdf_ready
+- title: 멕시코-EU 무역협정의 주요 내용과 시사점
+  date: '2026-07-22'
+  source: KIEP 세계경제 포커스
+  series: Vol.9 No.52
+  url: https://www.kiep.go.kr/galleryDownload.es?bid=0004&list_no=12529&seq=1
+  landing_url: https://www.kiep.go.kr/gallery.es?mid=a10102030000&bid=0004&act=view&list_no=12529
+  direct_pdf: true
+  industries:
+  - 통상·무역
+  - 정책·거버넌스
+  status: pdf_ready
+- title: '베트남 FDI 정책 전환의 의미와 시사점: 정치국 결의안 제10호'
+  date: '2026-07-22'
+  source: KIEP 세계경제 포커스
+  series: Vol.9 No.50
+  url: https://www.kiep.go.kr/galleryDownload.es?bid=0004&list_no=12527&seq=1
+  landing_url: https://www.kiep.go.kr/gallery.es?mid=a10102030000&bid=0004&act=view&list_no=12527
+  direct_pdf: true
+  industries:
+  - 미분류
+  status: pdf_ready
+# ---------- KIEP 오늘의 세계경제 (bid=0003, galleryDownload 직접 PDF) ----------
+- title: 2026 APEC 통상장관회의 결과와 평가
+  date: '2026-08-03'
+  source: KIEP 오늘의 세계경제
+  series: Vol.26 No.18
+  url: https://www.kiep.go.kr/galleryDownload.es?bid=0003&list_no=12543&seq=1
+  landing_url: https://www.kiep.go.kr/gallery.es?mid=a10102020000&bid=0003&act=view&list_no=12543
+  direct_pdf: true
+  industries:
+  - 통상·무역
+  - 정책·거버넌스
+  status: pdf_ready
+# ---------- KDI 한국개발연구원 (원 보고서 전문 PDF, /file/download) ----------
+- title: 재생에너지 100GW 목표, 보조금만으로는 부족하다
+  date: '2026-08-06'
+  source: KDI 한국개발연구원
+  series: 왓츠업 Vol.79 · KDI FOCUS(재생에너지의 효과적 보급확대를 위한 정책과제)
+  url: https://www.kdi.re.kr/file/download?atch_no=YnHkG8OFAK%2BBJhaKd8BwEw%3D%3D
+  landing_url: https://www.kdi.re.kr/research/focusView?pub_no=19239
+  direct_pdf: true
+  industries:
+  - 에너지·탄소
+  status: pdf_ready
+- title: 일자리부터 성장률까지, AI가 한국경제에 미칠 영향
+  date: '2026-07-23'
+  source: KDI 한국개발연구원
+  series: 왓츠업 Vol.78 · KDI 연구보고서(인공지능으로 인한 노동시장의 변화와 정책방향)
+  url: https://www.kdi.re.kr/file/download?atch_no=kqYIJrz4tuG9n0QLqnSsDQ%3D%3D
+  landing_url: https://www.kdi.re.kr/research/reportView?pub_no=18370
+  direct_pdf: true
+  industries:
+  - AI·디지털
+  - 거시경제·금융
+  status: pdf_ready
+# ---------- BOK 한국은행 (첨부가 JS 렌더링 → 상세페이지 수동 확인 권장) ----------
+- title: 우리나라 주요 제조업 생산 및 공급망 지도(2026)
+  date: '2026-07-31'
+  source: BOK 한국은행
+  series: 기타간행물
+  url: https://www.bok.or.kr/portal/bbs/B0000347/view.do?nttId=11063183&menuNo=201106
+  direct_pdf: false
+  industries:
+  - 통상·무역
+  - 소재·화학
+  - 정책·거버넌스
+  status: needs_landing_hop
+- title: 2026년 6월 이후 국제금융·외환시장 동향
+  date: '2026-07-16'
+  source: BOK 한국은행
+  series: 보도자료
+  url: https://www.bok.or.kr/portal/bbs/B0000502/view.do?nttId=11062851&menuNo=200706
+  direct_pdf: false
+  industries:
+  - 거시경제·금융
+  status: needs_landing_hop

@@ -1,0 +1,221 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>주제 지도 — 위키</title><style>:root{
+  --bg:#f4f5f7; --surface:#fff; --ink:#111827; --ink2:#4b5563; --ink3:#8792a2; --line:#e4e7ec;
+  --navy:#10284a; --navy2:#1b3a66; --accent:#2457d6; --accent-soft:#edf2ff; --gold:#ffd27a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4,p{margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 30px}
+.sp{flex:1}
+
+/* 머리 */
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;height:62px;gap:26px}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.02em}
+.brand span{color:var(--ink3);font-weight:500;margin-left:7px;font-size:14px}
+.tabs{display:flex;gap:2px;margin-left:6px;height:100%}
+.tabs a{display:flex;align-items:center;padding:0 15px;font-size:15.5px;color:var(--ink2);font-weight:500;border-bottom:3px solid transparent;border-top:3px solid transparent}
+.tabs a.on{color:var(--ink);font-weight:800;border-bottom-color:var(--navy)}
+.search{margin-left:auto;display:flex;gap:8px;align-items:center}
+.search .box{width:240px;height:38px;border:1px solid var(--line);border-radius:10px;background:#f7f8fa;color:var(--ink3);font-size:14px;display:flex;align-items:center;padding:0 13px}
+.search .ai{height:38px;padding:0 15px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px;display:flex;align-items:center}
+
+/* 오늘의 브리프 */
+.hero{background:var(--navy);color:#fff;padding:30px 0 38px}
+.hero-head{display:flex;align-items:baseline;gap:14px;margin-bottom:20px}
+.hero-head h1{font-size:27px;font-weight:800;letter-spacing:-.03em}
+.hero-date{font-size:15.5px;color:#b7c5db}
+.btn-ghost{border:1px solid rgba(255,255,255,.34);border-radius:9px;padding:7px 14px;font-size:14px;color:#fff;font-weight:600}
+.hero-grid{display:grid;grid-template-columns:1.7fr 1fr;gap:18px}
+.pb{background:#fff;color:var(--ink);border-radius:16px;padding:28px 34px 26px}
+.chip{display:inline-block;font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:6px;background:var(--navy);color:#fff;letter-spacing:.01em}
+.chip.soft{background:var(--accent-soft);color:var(--accent)}
+.pb h2{font-size:30px;line-height:1.32;letter-spacing:-.035em;margin:13px 0 8px;font-weight:800}
+.pb .src{font-size:14px;color:var(--ink2);margin-bottom:16px}
+.pb>ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.pb>ul>li{padding:11px 0 11px 22px;border-bottom:1px solid var(--line);font-size:15.5px;line-height:1.65;position:relative;color:#1f2937}
+.pb>ul>li::before{content:"";position:absolute;left:2px;top:20px;width:7px;height:7px;border:2px solid var(--navy)}
+.pb{display:flex;flex-direction:column}
+.pb>.chip{align-self:flex-start}
+.pbtoc{margin-top:16px;display:grid;grid-template-columns:auto 1fr;gap:14px;font-size:13.5px;color:var(--ink2);line-height:1.55}
+.pbtoc span{font-weight:700;color:var(--ink3)}
+.pbtoc ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:3px 22px}
+.pbtoc li b{color:var(--ink3);font-weight:700;margin-right:7px}
+.pbfoot{display:flex;align-items:center;gap:14px;margin-top:auto;padding-top:20px}
+.btn{display:inline-block;background:var(--accent);color:#fff;border-radius:10px;padding:10px 18px;font-weight:700;font-size:15px}
+.btn.wide{display:block;text-align:center}
+.basis{font-size:13px;color:var(--ink3)}
+.watch{display:grid;grid-template-rows:1fr 1fr;gap:18px}
+.w{background:#fff;color:var(--ink);border-radius:16px;padding:22px 24px 18px;display:flex;flex-direction:column}
+.w .k{font-size:12.5px;font-weight:800;color:var(--navy)}
+.w .k span{font-weight:600;color:var(--ink3);margin-left:6px}
+.w h2{font-size:19.5px;line-height:1.4;margin:8px 0 3px;letter-spacing:-.03em;font-weight:800}
+.w .org{font-size:13px;color:var(--ink3);margin-bottom:9px}
+.w p{font-size:14.5px;line-height:1.65;color:#374151}
+.w ul{list-style:none;margin:8px 0 0;padding:0}
+.w li{font-size:13.5px;color:var(--ink2);line-height:1.6;padding-left:13px;position:relative;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.w li::before{content:"";position:absolute;left:1px;top:9px;width:5px;height:5px;border-radius:50%;background:#aab3c0}
+.w li b{font-weight:700;color:var(--navy2)}
+.w .more{margin-top:auto;padding-top:12px;font-size:14px;font-weight:700;color:var(--accent)}
+
+/* 구역 */
+.sec{padding:42px 0 6px}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.sec-head h2{font-size:24px;letter-spacing:-.03em;font-weight:800}
+.sec-head .cnt{color:var(--ink2);font-size:15px}
+.link{color:var(--accent);font-weight:600;font-size:14.5px}
+.digest{display:grid;grid-template-columns:1.7fr 1fr;gap:18px;margin-bottom:18px}
+.digest .txt,.bars{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 24px}
+.digest h3{font-size:13.5px;margin-bottom:8px;color:var(--ink3);font-weight:700}
+.digest p{font-size:15.5px;line-height:1.78;color:#1f2937}
+.bar{display:grid;grid-template-columns:112px 1fr 22px;align-items:center;gap:10px;font-size:13.5px;margin:5px 0;color:var(--ink2)}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--navy2)}
+.bar b{font-weight:700;text-align:right;color:var(--ink)}
+.group{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.group>h3{padding:12px 22px;font-size:15.5px;font-weight:800;background:#fafbfc;border-bottom:1px solid var(--line)}
+.group>h3 span{color:var(--ink3);font-weight:600;font-size:13.5px;margin-left:4px}
+.doc{display:grid;grid-template-columns:1fr auto;gap:18px;padding:14px 22px;border-bottom:1px solid var(--line)}
+.doc:last-child{border-bottom:0}
+.doc .t{font-size:16.5px;font-weight:700;letter-spacing:-.025em;line-height:1.45}
+.doc .m{font-size:13px;color:var(--ink3);margin-top:2px}
+.doc .s{font-size:14.5px;color:var(--ink2);line-height:1.6;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.doc .a{display:flex;gap:6px;align-items:flex-start;white-space:nowrap}
+.doc .a a{font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:5px 10px;color:var(--ink2);font-weight:600}
+.badge{display:inline-block;font-size:12px;font-weight:700;color:#7a5200;background:#fff1cc;border-radius:5px;padding:1px 7px;margin-left:8px;vertical-align:2px;letter-spacing:0}
+.more-row{padding:10px 22px;font-size:14px;color:var(--accent);font-weight:600;background:#fafbfc;border-top:1px solid var(--line)}
+.folds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fold{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 18px;font-size:15px;display:flex;align-items:baseline;gap:8px}
+.fold span{color:var(--ink3);font-size:13.5px}
+.fold i{margin-left:auto;font-style:normal;color:var(--ink3)}
+.past{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.prow{display:grid;grid-template-columns:110px 1.15fr 1.25fr;gap:20px;padding:13px 22px;border-bottom:1px solid var(--line);font-size:15px;align-items:baseline}
+.prow:last-child{border-bottom:0}
+.prow.ph{background:#fafbfc;font-size:13px;color:var(--ink3);font-weight:700;padding:9px 22px}
+.prow .d{color:var(--ink2);font-weight:600;font-size:14px}
+.prow .p{font-weight:700;letter-spacing:-.02em}
+.prow .w2{color:var(--ink2);font-size:14px;line-height:1.6}
+.inds{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.ind{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.ind .n{font-weight:700;font-size:15px;letter-spacing:-.02em}
+.ind .c{font-size:13px;color:var(--ink3);margin-top:1px}
+.ind .c b{color:var(--accent);font-weight:700}
+.foot{margin-top:46px;border-top:1px solid var(--line);background:#fff}
+.foot .wrap{display:flex;gap:22px;padding-top:16px;padding-bottom:18px;font-size:13px;color:var(--ink3)}
+
+/* 본문 페이지 */
+.crumb{font-size:13.5px;color:var(--ink3);padding:22px 0 14px}
+.article{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:36px;align-items:start}
+.article article{background:#fff;border:1px solid var(--line);border-radius:16px;padding:34px 42px 40px}
+.at{font-size:31px;line-height:1.32;letter-spacing:-.035em;font-weight:800;margin:14px 0 10px}
+.orig{font-size:14.5px;color:var(--ink3);margin-bottom:18px}
+.srcbox{font-size:14.5px;color:var(--ink2);border-left:3px solid var(--navy);padding:4px 0 4px 14px;margin-bottom:22px}
+.sumbox{background:#f3f6fb;border:1px solid #dbe3f0;border-radius:14px;padding:18px 24px 20px;margin-bottom:6px}
+.sumbox h3{font-size:13.5px;color:var(--navy);font-weight:800;margin-bottom:4px}
+.sumbox .one{font-size:16.5px;line-height:1.75;font-weight:500}
+.h{display:flex;gap:12px;align-items:center;margin:36px 0 8px;font-size:22px;letter-spacing:-.03em;font-weight:800}
+.h .no{background:var(--navy);color:#fff;font-weight:800;border-radius:7px;padding:1px 9px;font-size:15px;letter-spacing:0}
+.h .no.alt{background:#5b6677}
+.h.sm{font-size:17px;margin-top:30px}
+.h.sm2{font-size:19px;margin-top:30px;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.g{font-size:16px;line-height:1.75}
+.g p{position:relative}
+.g .l1{margin:13px 0 3px;padding-left:23px;font-weight:600;color:#111827}
+.g .l1::before{content:"□";position:absolute;left:0;font-weight:400}
+.g .l2{margin:2px 0;padding-left:45px;color:#1f2937}
+.g .l2::before{content:"ㅇ";position:absolute;left:23px}
+.g .l3{margin:1px 0;padding-left:62px;color:#374151;font-size:15.5px}
+.g .l3::before{content:"–";position:absolute;left:46px}
+.g .l4{margin:1px 0 3px;padding-left:62px;color:#6b7280;font-size:14.5px}
+.g .l4::before{content:"*";position:absolute;left:48px}
+.g .l0{margin:6px 0}
+.g b.lb{font-weight:700;color:var(--navy2)}
+.g .cap{font-weight:700;margin:14px 0 6px;font-size:15px}
+.g .srcnote,.g .ref{font-size:13.5px;color:var(--ink3);margin:4px 0}
+.tb{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0}
+.tb th{background:#f3f6fb;font-weight:700;text-align:left}
+.tb th,.tb td{border:1px solid var(--line);padding:7px 10px;vertical-align:top;line-height:1.55}
+.kws{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.kws span{background:#f0f2f5;border-radius:999px;padding:4px 12px;font-size:13.5px;color:var(--ink2)}
+.side .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.side .card.hl{background:#fff8e6;border-color:#f1dfae}
+.side .card p{font-size:14px;color:var(--ink2);margin-bottom:6px}
+.side h4{font-size:13.5px;color:var(--ink3);font-weight:700;margin-bottom:8px}
+.fname{font-size:12px;color:var(--ink3);margin-top:8px;line-height:1.5}
+.toc{list-style:none;margin:0;padding:0;font-size:14.5px}
+.toc li{padding:5px 0;display:flex;gap:9px;line-height:1.45;color:#1f2937}
+.toc li span{color:var(--ink3);font-weight:700;min-width:26px;font-size:13px;padding-top:1px}
+.toc.plain li{border-bottom:1px solid var(--line);padding:7px 0}
+.toc.plain li:last-child{border-bottom:0}
+.kv{margin:0;font-size:14px;display:grid;grid-template-columns:70px 1fr;gap:7px 10px}
+.kv dt{color:var(--ink3)}
+.kv dd{margin:0;color:#1f2937;line-height:1.5}
+
+.srctag,.aitag{font-size:12px;font-weight:700;border-radius:5px;padding:2px 8px;letter-spacing:0;margin-left:2px}
+.srctag{color:#1b3a66;background:#e6edf8}
+.aitag{color:#7a5200;background:#fff1cc}
+.aibox{margin-top:30px;background:#fbfbfc;border:1px dashed #c3c9d2;border-radius:12px;padding:2px 22px 18px}
+.aibox .h.sm2{margin-top:16px;border-bottom:0;padding-bottom:0}
+.aibox .g{color:#374151}
+
+.maphead{display:flex;gap:10px;align-items:center;margin:0 0 12px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg a{padding:7px 14px;font-size:14px;color:var(--ink2);font-weight:600}
+.seg a.on{background:var(--ink);color:#fff}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.map{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.map svg{display:block;width:100%;height:auto}
+.legend{font-size:13px;color:var(--ink3);padding:10px 18px;border-top:1px solid var(--line);display:flex;gap:18px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:36px;align-items:start}
+.tmain{background:#fff;border:1px solid var(--line);border-radius:16px;padding:30px 38px 34px}
+.stat{display:flex;gap:26px;margin:14px 0 20px;font-size:14px;color:var(--ink2)}
+.stat b{display:block;font-size:22px;color:var(--ink);font-weight:800;letter-spacing:-.02em}
+.flow{border:1px dashed #c3c9d2;border-radius:12px;padding:14px 18px;background:#fbfbfc;color:var(--ink3);font-size:14.5px;margin-bottom:22px}
+.flow b{color:#7a5200;background:#fff1cc;border-radius:5px;padding:2px 8px;font-size:12px;margin-right:8px}
+.yr{font-size:13.5px;font-weight:800;color:var(--ink3);margin:18px 0 6px}
+.trow{display:grid;grid-template-columns:62px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.trow .d{font-size:13.5px;color:var(--ink3);padding-top:2px}
+.trow .t{font-size:16px;font-weight:700;letter-spacing:-.02em;line-height:1.45}
+.trow .m{font-size:13px;color:var(--ink3)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips span{background:#f0f2f5;border-radius:999px;padding:4px 11px;font-size:13.5px;color:var(--ink2)}
+.chips span b{color:var(--ink3);font-weight:600;margin-left:4px;font-size:12.5px}
+</style></head><body>
+<header class="top"><div class="wrap"><div class="brand">PolicyWiki<span>산업정책</span></div><nav class="tabs"><a class="">오늘</a><a class="">브리프</a><a class="">수집 문서</a><a class="on">위키</a><a class="">주간브리핑</a></nav>
+<div class="search"><div class="box">제목·기관·키워드 검색</div><div class="ai">AI 검색</div></div></div></header>
+<main class="wrap"><div class="crumb">위키 › 주제 지도</div>
+<div class="maphead"><h2 style="font-size:24px;font-weight:800;letter-spacing:-.03em">주제 지도</h2>
+<span style="color:var(--ink2);font-size:15px">산업 16개 · 주제 61개 · 문서 439건 연결</span><span class="sp"></span>
+<div class="seg"><a class="on">주제</a><a>기관</a><a>국가</a></div></div>
+<div class="mapwrap"><div class="map"><svg id="g" viewBox="0 0 1000 760"></svg>
+<div class="legend"><span><i style="background:#10284a"></i>산업</span><span><i style="background:#5b8def"></i>주제(원이 클수록 문서가 많음)</span><span><i style="background:#f0b429"></i>선택한 주제</span><span>점을 누르면 오른쪽에 문서가 나옵니다</span></div></div>
+<aside class="side"><div class="card hl"><h4>선택한 주제</h4><div style="font-size:21px;font-weight:800;letter-spacing:-.02em">데이터센터</div>
+<p style="margin-top:4px">문서 42건</p><a class="link">주제 쪽 열기 →</a></div>
+<div class="card"><h4>최근 문서</h4><ul class="toc plain"><li>“진정한 에너지 전환은 아직 일어나지 않았다” — ABB CEO 인터뷰</li><li>미국, AI 반도체 우회수출과 클라우드 이용 규제 강화 ―일본 기업 영향과 규제</li><li>과기정통부-기후부, AI 데이터센터 신속 구축을 위한 전력계통영향평가 제도 개선</li><li>(참고자료)대한민국 수출 1조 달러 돌파, 기업이 뛰고 국민이 함께 이룬 성과</li><li>AI 과세: 대안적 접근법</li><li>데이터센터와 전기요금: 잘못된 진단이 잘못된 정책을 낳는다</li></ul></div>
+<div class="card"><h4>함께 나오는 주제</h4><div class="chips"><span>피지컬 AI<b>5</b></span><span>3대메가프로젝트<b>3</b></span><span>수출통제<b>2</b></span><span>반도체<b>2</b></span><span>전고체배터리<b>1</b></span><span>반도체 수출<b>1</b></span><span>AI 반도체<b>1</b></span><span>제조 AX<b>1</b></span></div></div></aside></div></main>
+<script>
+const N=[{"id": "I:반도체", "label": "반도체", "kind": "ind", "n": 71}, {"id": "I:배터리·이차전지", "label": "배터리·이차전지", "kind": "ind", "n": 9}, {"id": "I:AI·디지털", "label": "AI·디지털", "kind": "ind", "n": 289}, {"id": "I:로봇", "label": "로봇", "kind": "ind", "n": 14}, {"id": "I:바이오·헬스케어", "label": "바이오·헬스케어", "kind": "ind", "n": 34}, {"id": "I:자동차", "label": "자동차", "kind": "ind", "n": 27}, {"id": "I:조선", "label": "조선", "kind": "ind", "n": 7}, {"id": "I:철강", "label": "철강", "kind": "ind", "n": 13}, {"id": "I:양자", "label": "양자", "kind": "ind", "n": 8}, {"id": "I:항공·방산", "label": "항공·방산", "kind": "ind", "n": 47}, {"id": "I:통상·무역", "label": "통상·무역", "kind": "ind", "n": 219}, {"id": "I:과학기술·R&D", "label": "과학기술·R&D", "kind": "ind", "n": 69}, {"id": "I:에너지·탄소", "label": "에너지·탄소", "kind": "ind", "n": 132}, {"id": "I:거시경제·금융", "label": "거시경제·금융", "kind": "ind", "n": 44}, {"id": "I:소재·화학", "label": "소재·화학", "kind": "ind", "n": 26}, {"id": "I:정책·거버넌스", "label": "정책·거버넌스", "kind": "ind", "n": 112}, {"id": "T:데이터센터", "label": "데이터센터", "kind": "topic", "n": 42}, {"id": "T:핵심광물", "label": "핵심광물", "kind": "topic", "n": 35}, {"id": "T:피지컬ai", "label": "피지컬 AI", "kind": "topic", "n": 28}, {"id": "T:수출통제", "label": "수출통제", "kind": "topic", "n": 26}, {"id": "T:232조", "label": "232조", "kind": "topic", "n": 19}, {"id": "T:생성형ai", "label": "생성형AI", "kind": "topic", "n": 19}, {"id": "T:경제안보", "label": "경제안보", "kind": "topic", "n": 18}, {"id": "T:미래대응기금", "label": "미래대응기금", "kind": "topic", "n": 16}, {"id": "T:3대메가프로젝트", "label": "3대메가프로젝트", "kind": "topic", "n": 15}, {"id": "T:ai안전", "label": "AI 안전", "kind": "topic", "n": 14}, {"id": "T:호르무즈해협", "label": "호르무즈 해협", "kind": "topic", "n": 13}, {"id": "T:공급망", "label": "공급망", "kind": "topic", "n": 13}, {"id": "T:5극3특", "label": "5극3특", "kind": "topic", "n": 12}, {"id": "T:에너지안보", "label": "에너지안보", "kind": "topic", "n": 12}, {"id": "T:cbam", "label": "CBAM", "kind": "topic", "n": 12}, {"id": "T:ai노출도", "label": "AI 노출도", "kind": "topic", "n": 11}, {"id": "T:ai에이전트", "label": "AI 에이전트", "kind": "topic", "n": 11}, {"id": "T:ai거버넌스", "label": "AI 거버넌스", "kind": "topic", "n": 11}, {"id": "T:희토류", "label": "희토류", "kind": "topic", "n": 11}, {"id": "T:2027년예산안", "label": "2027년 예산안", "kind": "topic", "n": 11}, {"id": "T:공급망다변화", "label": "공급망 다변화", "kind": "topic", "n": 10}, {"id": "T:m.ax", "label": "M.AX", "kind": "topic", "n": 10}, {"id": "T:7대seed", "label": "7대 SEED", "kind": "topic", "n": 10}, {"id": "T:에이전틱ai", "label": "에이전틱 AI", "kind": "topic", "n": 10}, {"id": "T:cptpp", "label": "CPTPP", "kind": "topic", "n": 10}, {"id": "T:미중ai경쟁", "label": "미중 AI 경쟁", "kind": "topic", "n": 10}, {"id": "T:반도체수출", "label": "반도체 수출", "kind": "topic", "n": 9}, {"id": "T:hbm", "label": "HBM", "kind": "topic", "n": 9}, {"id": "T:상호운용성", "label": "상호운용성", "kind": "topic", "n": 9}, {"id": "T:원전수출", "label": "원전 수출", "kind": "topic", "n": 9}, {"id": "T:ai반도체", "label": "AI 반도체", "kind": "topic", "n": 8}, {"id": "T:반도체", "label": "반도체", "kind": "topic", "n": 8}, {"id": "T:엔비디아", "label": "엔비디아", "kind": "topic", "n": 8}, {"id": "T:k소비재", "label": "K-소비재", "kind": "topic", "n": 8}, {"id": "T:제조ax", "label": "제조 AX", "kind": "topic", "n": 8}, {"id": "T:석유최고가격제", "label": "석유 최고가격제", "kind": "topic", "n": 8}, {"id": "T:규제샌드박스", "label": "규제 샌드박스", "kind": "topic", "n": 8}, {"id": "T:모태펀드", "label": "모태펀드", "kind": "topic", "n": 7}, {"id": "T:bis", "label": "BIS", "kind": "topic", "n": 7}, {"id": "T:설비투자", "label": "설비투자", "kind": "topic", "n": 6}, {"id": "T:연구보안", "label": "연구보안", "kind": "topic", "n": 6}, {"id": "T:딥테크창업", "label": "딥테크 창업", "kind": "topic", "n": 6}, {"id": "T:휴머노이드", "label": "휴머노이드", "kind": "topic", "n": 6}, {"id": "T:자동차수출", "label": "자동차 수출", "kind": "topic", "n": 5}, {"id": "T:친환경차", "label": "친환경차", "kind": "topic", "n": 4}, {"id": "T:전기차", "label": "전기차", "kind": "topic", "n": 4}, {"id": "T:폴리실리콘", "label": "폴리실리콘", "kind": "topic", "n": 4}, {"id": "T:영구자석", "label": "영구자석", "kind": "topic", "n": 4}, {"id": "T:국방ai", "label": "국방 AI", "kind": "topic", "n": 4}, {"id": "T:스테이블코인", "label": "스테이블코인", "kind": "topic", "n": 4}, {"id": "T:양자센싱", "label": "양자센싱", "kind": "topic", "n": 4}, {"id": "T:식약처", "label": "식약처", "kind": "topic", "n": 4}, {"id": "T:의료ai", "label": "의료 AI", "kind": "topic", "n": 4}, {"id": "T:휴머노이드로봇", "label": "휴머노이드 로봇", "kind": "topic", "n": 4}, {"id": "T:재사용로켓", "label": "재사용 로켓", "kind": "topic", "n": 3}, {"id": "T:방위산업", "label": "방위산업", "kind": "topic", "n": 3}, {"id": "T:양자컴퓨팅", "label": "양자컴퓨팅", "kind": "topic", "n": 3}, {"id": "T:양자내성암호(pqc)", "label": "양자내성암호(PQC)", "kind": "topic", "n": 3}, {"id": "T:바이오제조", "label": "바이오 제조", "kind": "topic", "n": 3}, {"id": "T:전고체배터리", "label": "전고체배터리", "kind": "topic", "n": 3}, {"id": "T:친환경선박", "label": "친환경선박", "kind": "topic", "n": 3}],E=[{"s": "T:데이터센터", "t": "I:AI·디지털", "w": 28}, {"s": "T:핵심광물", "t": "I:통상·무역", "w": 18}, {"s": "T:피지컬ai", "t": "I:AI·디지털", "w": 12}, {"s": "T:수출통제", "t": "I:통상·무역", "w": 9}, {"s": "T:232조", "t": "I:통상·무역", "w": 11}, {"s": "T:생성형ai", "t": "I:AI·디지털", "w": 18}, {"s": "T:경제안보", "t": "I:통상·무역", "w": 10}, {"s": "T:미래대응기금", "t": "I:정책·거버넌스", "w": 6}, {"s": "T:미래대응기금", "t": "I:거시경제·금융", "w": 5}, {"s": "T:3대메가프로젝트", "t": "I:정책·거버넌스", "w": 5}, {"s": "T:ai안전", "t": "I:AI·디지털", "w": 13}, {"s": "T:호르무즈해협", "t": "I:에너지·탄소", "w": 8}, {"s": "T:공급망", "t": "I:정책·거버넌스", "w": 3}, {"s": "T:5극3특", "t": "I:정책·거버넌스", "w": 7}, {"s": "T:에너지안보", "t": "I:에너지·탄소", "w": 10}, {"s": "T:cbam", "t": "I:통상·무역", "w": 6}, {"s": "T:cbam", "t": "I:에너지·탄소", "w": 4}, {"s": "T:ai노출도", "t": "I:AI·디지털", "w": 11}, {"s": "T:ai에이전트", "t": "I:AI·디지털", "w": 9}, {"s": "T:ai거버넌스", "t": "I:AI·디지털", "w": 11}, {"s": "T:희토류", "t": "I:소재·화학", "w": 6}, {"s": "T:희토류", "t": "I:통상·무역", "w": 4}, {"s": "T:2027년예산안", "t": "I:정책·거버넌스", "w": 6}, {"s": "T:공급망다변화", "t": "I:통상·무역", "w": 7}, {"s": "T:m.ax", "t": "I:AI·디지털", "w": 5}, {"s": "T:m.ax", "t": "I:정책·거버넌스", "w": 3}, {"s": "T:7대seed", "t": "I:과학기술·R&D", "w": 6}, {"s": "T:에이전틱ai", "t": "I:AI·디지털", "w": 9}, {"s": "T:cptpp", "t": "I:통상·무역", "w": 10}, {"s": "T:미중ai경쟁", "t": "I:AI·디지털", "w": 10}, {"s": "T:반도체수출", "t": "I:거시경제·금융", "w": 5}, {"s": "T:hbm", "t": "I:반도체", "w": 6}, {"s": "T:상호운용성", "t": "I:AI·디지털", "w": 7}, {"s": "T:원전수출", "t": "I:에너지·탄소", "w": 9}, {"s": "T:ai반도체", "t": "I:반도체", "w": 4}, {"s": "T:반도체", "t": "I:통상·무역", "w": 3}, {"s": "T:엔비디아", "t": "I:반도체", "w": 5}, {"s": "T:엔비디아", "t": "I:AI·디지털", "w": 3}, {"s": "T:k소비재", "t": "I:통상·무역", "w": 6}, {"s": "T:제조ax", "t": "I:AI·디지털", "w": 4}, {"s": "T:석유최고가격제", "t": "I:에너지·탄소", "w": 5}, {"s": "T:규제샌드박스", "t": "I:AI·디지털", "w": 7}, {"s": "T:모태펀드", "t": "I:정책·거버넌스", "w": 6}, {"s": "T:bis", "t": "I:반도체", "w": 5}, {"s": "T:설비투자", "t": "I:거시경제·금융", "w": 6}, {"s": "T:연구보안", "t": "I:과학기술·R&D", "w": 5}, {"s": "T:딥테크창업", "t": "I:과학기술·R&D", "w": 4}, {"s": "T:휴머노이드", "t": "I:로봇", "w": 4}, {"s": "T:자동차수출", "t": "I:자동차", "w": 4}, {"s": "T:친환경차", "t": "I:자동차", "w": 3}, {"s": "T:전기차", "t": "I:자동차", "w": 3}, {"s": "T:폴리실리콘", "t": "I:소재·화학", "w": 4}, {"s": "T:영구자석", "t": "I:소재·화학", "w": 3}, {"s": "T:국방ai", "t": "I:항공·방산", "w": 3}, {"s": "T:스테이블코인", "t": "I:거시경제·금융", "w": 4}, {"s": "T:양자센싱", "t": "I:양자", "w": 4}, {"s": "T:식약처", "t": "I:바이오·헬스케어", "w": 4}, {"s": "T:의료ai", "t": "I:바이오·헬스케어", "w": 4}, {"s": "T:휴머노이드로봇", "t": "I:로봇", "w": 2}, {"s": "T:재사용로켓", "t": "I:항공·방산", "w": 3}, {"s": "T:방위산업", "t": "I:항공·방산", "w": 3}, {"s": "T:양자컴퓨팅", "t": "I:양자", "w": 3}, {"s": "T:양자내성암호(pqc)", "t": "I:양자", "w": 3}, {"s": "T:바이오제조", "t": "I:바이오·헬스케어", "w": 3}, {"s": "T:전고체배터리", "t": "I:배터리·이차전지", "w": 3}, {"s": "T:친환경선박", "t": "I:조선", "w": 3}, {"s": "T:핵심광물", "t": "T:공급망다변화", "w": 6, "tt": 1}, {"s": "T:핵심광물", "t": "T:희토류", "w": 5, "tt": 1}, {"s": "T:수출통제", "t": "T:엔비디아", "w": 6, "tt": 1}, {"s": "T:데이터센터", "t": "T:피지컬ai", "w": 5, "tt": 1}, {"s": "T:232조", "t": "T:폴리실리콘", "w": 4, "tt": 1}, {"s": "T:3대메가프로젝트", "t": "T:피지컬ai", "w": 5, "tt": 1}, {"s": "T:3대메가프로젝트", "t": "T:미래대응기금", "w": 4, "tt": 1}, {"s": "T:피지컬ai", "t": "T:휴머노이드", "w": 4, "tt": 1}, {"s": "T:ai노출도", "t": "T:생성형ai", "w": 4, "tt": 1}, {"s": "T:2027년예산안", "t": "T:미래대응기금", "w": 5, "tt": 1}],FOCUS="T:데이터센터";
+const W=1000,H=760,idx={};let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const I=N.filter(n=>n.kind=="ind");
+N.forEach((n,i)=>{idx[n.id]=n;n.r=n.kind=="ind"?13+Math.sqrt(n.n)*0.9:5+Math.sqrt(n.n)*1.5;
+  if(n.kind=="ind"){const a=2*Math.PI*I.indexOf(n)/I.length-Math.PI/2;n.x=W/2+Math.cos(a)*330;n.y=H/2+Math.sin(a)*275;}
+  else{n.x=W/2+(rnd()-.5)*500;n.y=H/2+(rnd()-.5)*400;}n.vx=0;n.vy=0;});
+for(let it=0;it<700;it++){const al=1-it/700;
+  for(let a=0;a<N.length;a++)for(let b=a+1;b<N.length;b++){const p=N[a],q=N[b];let dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1;
+    const min=p.r+q.r+26,f=(d<min?(min-d)*0.5:0)+2400/(d*d);dx/=d;dy/=d;p.vx-=dx*f;p.vy-=dy*f;q.vx+=dx*f;q.vy+=dy*f;}
+  E.forEach(e=>{const p=idx[e.s],q=idx[e.t];let dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1;const L=e.tt?120:105,f=(d-L)*0.012*Math.min(3,Math.sqrt(e.w));
+    dx/=d;dy/=d;p.vx+=dx*f;p.vy+=dy*f;q.vx-=dx*f;q.vy-=dy*f;});
+  N.forEach(n=>{const k=n.kind=="ind"?0.25:1;n.vx+=(W/2-n.x)*0.002;n.vy+=(H/2-n.y)*0.003;n.x+=n.vx*al*k;n.y+=n.vy*al*k;n.vx*=.6;n.vy*=.6;
+    n.x=Math.max(60,Math.min(W-60,n.x));n.y=Math.max(34,Math.min(H-34,n.y));});}
+const svg=document.getElementById("g"),NS="http://www.w3.org/2000/svg";
+const el=(t,a)=>{const x=document.createElementNS(NS,t);for(const k in a)x.setAttribute(k,a[k]);svg.appendChild(x);return x;};
+E.forEach(e=>{const p=idx[e.s],q=idx[e.t],hot=(e.s==FOCUS||e.t==FOCUS);
+  el("line",{x1:p.x,y1:p.y,x2:q.x,y2:q.y,stroke:hot?"#f0b429":(e.tt?"#c9d6f2":"#d5dae2"),"stroke-width":hot?2.2:Math.min(3,0.6+e.w*0.12),"stroke-opacity":hot?1:.85});});
+N.forEach(n=>{const hot=n.id==FOCUS;
+  el("circle",{cx:n.x,cy:n.y,r:n.r,fill:n.kind=="ind"?"#10284a":(hot?"#f0b429":"#5b8def"),"fill-opacity":n.kind=="ind"?1:.9,stroke:"#fff","stroke-width":1.5});
+  const t=el("text",{x:n.x,y:n.y+n.r+13,"text-anchor":"middle","font-size":n.kind=="ind"?14:11.5,"font-weight":n.kind=="ind"||hot?800:500,fill:n.kind=="ind"?"#10284a":"#374151","paint-order":"stroke",stroke:"#fff","stroke-width":3});
+  t.textContent=n.label;});
+</script>
+<footer class="foot"><div class="wrap"><span>전체 문서 1,121건</span><span>주제·기관·국가 연결은 문서의 키워드에서 자동으로 만든 것입니다</span></div></footer>
+</body></html>

@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "policywiki-site",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8787", "--directory", "D:\\Claude\\LLM 위키\\산업정책\\PolicyWiki\\.site\\out"],
+      "port": 8787
+    },
+    {
+      "name": "policywiki-mockup",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8788", "--directory", "D:\\Claude\\LLM 위키\\산업정책\\PolicyWiki\\.site\\mockup"],
+      "port": 8788
+    },
+    {
+      "name": "policywiki-preview",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8790", "--directory", "D:\\Claude\\LLM 위키\\산업정책\\PolicyWiki\\.site\\out_preview"],
+      "port": 8790
+    }
+  ]
+}

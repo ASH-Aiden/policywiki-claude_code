@@ -1,0 +1,4 @@
+KIAT Policy Brief 한글 양식이 쓰는 글꼴 5개입니다(KoPub돋움체 Light·Medium·Bold, 페이퍼로지 7 Bold·8 ExtraBold).
+KoPub 서체(한국출판인회의)와 페이퍼로지는 무료로 배포되는 글꼴입니다. 쓰던 PC 에 설치돼 있던 파일을 개인 PC 이전용으로 담았습니다.
+남에게 다시 배포할 때는 각 글꼴의 배포 조건을 확인하세요.
+설치: python install.py --fonts (사용자 글꼴 폴더에 복사하고 등록) 또는 파일을 더블클릭해 '설치'.

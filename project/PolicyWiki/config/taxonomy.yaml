@@ -1,0 +1,97 @@
+# =========================================================
+#  산업 분류 체계 (당신이 원하는 방식으로 산업을 "묶는" 곳)
+#  - key: 산업 그룹 이름(=Obsidian 태그/MOC 파일명)
+#  - keywords: 점수제 분류(common.classify_rule) — 제목 적중 3점 · 첫 단락(600자) 2점 · 본문 1점
+#    (영문·숫자 키워드는 단어 경계로 매칭되어 오분류 방지)
+#  - negatives: 이 단어가 '제목'에 있으면 그 산업은 0점 (조선시대→조선, 양자면담→양자 같은 동음이의 오분류 방지)
+#  ★ 2026-10-20 전면 복합어화(사용자 승인): 2글자 한자어 단독 키워드('조선','양자','항공','요소','소재')는
+#    쓰지 않는다. 1·2위 동점이면 '정책·거버넌스', 어떤 산업도 0점이면 미분류 → process 가 수집하지 않는다.
+#  2026-11-03: 중국어(간체) 키워드 추가 — MIIT 공업정보화부 정책문서(분류는 번역 전에 하므로 원어 키워드 필수)
+#  2026-08-08 확장: 배터리·이차전지/로봇/바이오·헬스케어/조선/철강/자동차/양자 세분화,
+#                   이동수단→항공·방산으로 재편(자동차·조선 독립).
+# =========================================================
+
+industries:
+  반도체:
+    keywords: [반도체, 파운드리, 웨이퍼, HBM, 시스템반도체, 팹리스, 소부장, DRAM, 낸드, 후공정, 첨단패키징, 패키징, 반도체설계, 디스플레이, OLED, 칩플레이션,
+               chip, chips, chipmaking, semiconductor, foundry, CHIPS Act, memory chips, 半導体, 半导体, 集成电路, 芯片]
+    negatives: []
+
+  배터리·이차전지:
+    keywords: [이차전지, 배터리 산업, 배터리 공급망, 배터리 로드맵, 배터리 소재, 배터리 셀, K-배터리, 사용후배터리, 사용후 배터리, 폐배터리, 양극재, 음극재, 전해질, 분리막, 리튬, LFP, NCM, 전고체, ESS,
+               battery, batteries, cathode, anode, lithium, 蓄電池, リチウムイオン電池, 新型电池, 锂电池, 动力电池, 固态电池, 储能电池]
+    negatives: [소방훈련, 화재 대비, 화재 예방]
+
+  AI·디지털:
+    keywords: [인공지능, AI, 생성형, 거대언어, LLM, AGI, AI 에이전트, 에이전틱, 피지컬 AI, 데이터센터, 클라우드, 소프트웨어, 디지털전환, 디지털 전환, 디지털 주권, 디지털 경제, 플랫폼 규제, 플랫폼 책임, 플랫폼 경제,
+               사이버보안, 사이버 보안, 사이버 복원력, 통신인프라, 통신망, 통신시장, 5G, 6G, 광대역, 기가비트, 데이터 경제, 데이터기본법, 공공데이터, 데이터 표준, GPU, 컴퓨팅, 반도체설계,
+               artificial intelligence, machine learning, data center, data centre, cloud computing, generative, cybersecurity, telecom, broadband, digital sovereignty, digital trade, platform, 人工知能, データセンター, デジタル, サイバー, 人工智能, 算力, 数据中心, 工业互联网, 数字化转型, 网络安全, 云计算, 5G应用]
+    negatives: [개인정보 보호 생활, 스팸, 민원, 행정서비스, 제출서류]
+
+  로봇:
+    keywords: [로봇, 로보틱스, 휴머노이드, 협동로봇, 서비스로봇, 임바디드 AI, 스마트제조, 스마트공장, 스마트팩토리, 공작기계, 자동화설비, 제조 AX, Made Smarter,
+               robot, robotics, humanoid, automation, embodied AI, ロボット, 机器人, 智能制造, 工业母机]
+    negatives: []
+
+  바이오·헬스케어:
+    keywords: [바이오산업, 바이오 산업, 바이오헬스, 제약, 제약산업, 의료기기, 헬스케어 산업, 신약, 임상, 백신, 디지털헬스, 바이오시밀러, CDMO, 바이오소재, 생물소재, 바이오안보, 생물보안, 의약품,
+               bio, biotech, biosecurity, pharma, pharmaceutical, vaccine, healthcare industry, medical device, バイオ, 医薬, 生物医药, 医药工业, 医疗装备, 医疗器械]
+    negatives: [건강검진, 추석 선물, 식중독, 비대면진료, 의료비, 진료비, 간병, 요양, WHO]
+
+  자동차:
+    keywords: [자동차, 전기차, EV, 수소차, 자율주행, 모빌리티, 완성차, 내연기관, 부품사, 미래차, M.AX, 타이어, 커넥티드카,
+               automotive, vehicle, automaker, electric vehicle, 電気自動車, 自動運転, 自動車, 新能源汽车, 智能网联, 汽车产业]
+    negatives: [충전요금 할인, 유류세, 통행료, 자동차보험, 시세하락손해, 고속도로]
+
+  조선:
+    keywords: [조선업, 조선소, 조선산업, 조선해양, 조선사, 조선업계, K-조선, 첨단조선, 선박, 해운, 함정, LNG운반선, 크루즈, 친환경선박, 선박건조, 녹색해운, 해양플랜트,
+               shipbuilding, shipyard, vessel, maritime, 造船, 船舶工业]
+    negatives: [조선시대, 조선왕조, 조선후기, 조선전기, 북한, 조선중앙, 조선일보, 조선족, 한글날, 기록원]
+
+  철강:
+    keywords: [철강, 제철, 고로, 전기로, 후판, 열연, 냉연, 특수강, 포스코, K-스틸, 스테인리스, 철강산업, 철강수요, 저탄소 제철, steel, steelmaking, 鉄鋼, 钢铁]
+    negatives: []
+
+  양자:
+    keywords: [양자컴퓨팅, 양자컴퓨터, 양자기술, 양자암호, 양자센서, 양자통신, 양자정보, 양자과학, 양자산업, 양자클러스터, 큐비트, 퀀텀, quantum, qubit, QKD, 量子]
+    negatives: [양자면담, 양자회담, 양자협력, 양자 협력, 양자간, 양자 간, 양자 관계, 양자·다자]
+
+  항공·방산:
+    keywords: [항공우주, 항공기, 항공산업, 항공엔진, 항공제조, 우주산업, 우주개발, 우주경제, 우주안보, 우주정책, 우주시스템, 뉴스페이스, 위성, 발사체, 누리호, 로켓, 방산, 방위산업, K-방산, 국방혁신, 국방기술, 국방산업, 군수산업, 무기체계, 국방 AI, 군사 AI,
+               UAM, 드론, 무인기, 무인항공기, 국방물자생산법, aerospace, defense, defence, satellite, drone, military, space policy, space industry, 宇宙, 防衛, 航空航天, 商业航天, 低空经济, 无人机, 卫星]
+    negatives: [항공권, 항공요금, 항공운임, 항공서비스, 소비자피해, 운수권, 공항 이용]
+
+  통상·무역:
+    keywords: [통상, 무역, 관세, 수출, 수입, 공급망, FTA, CEPA, CPTPP, USMCA, WTO, 세이프가드, 반덤핑, 상계관세, 수출통제, 수출규제, 전략물자, 경제안보, 투자협정, 원산지, 통관,
+               tariff, tariffs, trade, export, import, supply chain, dispute, subsidy, safeguard, anti-dumping, export control, 関税, 通商, 輸出管理, 出口管制, 两用物项, 关税, 贸易, 供应链]
+    negatives: [수출입물가, 운송비용, 무역통계, 수출입 현황, 취업자수]
+
+  과학기술·R&D:
+    keywords: [연구개발, 기초연구, 과학기술, 국가전략기술, 딥테크, 기술이전, 기술사업화, 연구인프라, 출연연, 인력양성, 메가프로젝트, 7대 SEED, 국가연구개발, 연구행정, 과학외교,
+               R&D, NSF, research funding, research and development, science policy, innovation policy, technology transfer, Bayh-Dole, 研究開発, 科技创新, 研发, 科技部]
+    negatives: [대학입학, 수능, 장학금, 올림피아드, 경진대회, 과학관, 팟캐스트, podcast]
+
+  에너지·탄소:
+    keywords: [에너지, 재생에너지, 태양광, 풍력, 해상풍력, 원전, 원자력, SMR, 수소, 그린수소, 연료전지, 탄소중립, 탄소국경, CBAM, 배출권, 온실가스, 탈탄소, 넷제로, K-GX, 녹색전환, CCUS, RE100,
+               전력, 전력망, 송전망, 전력계통, 송전, ESS, 에너지저장, LNG, 원유, 석유, 가스, 전기요금, 기후테크, 녹색산업, 기후산업,
+               energy, nuclear, renewable, solar, wind power, hydrogen, power grid, transmission, carbon border, emissions trading, decarbonization, LNG, 水素, 原子力, 再生可能エネルギー, 脱炭素, 氢能, 光伏, 风电, 核电, 碳排放, 双碳, 绿色工厂, 新能源, 储能]
+    negatives: [다회용, 일회용, 국립공원, 탐방로, 하수, 상수도, 정수, 수질, 폐기물, 생활폐기물, 미세먼지, 악취, 소음, 가뭄, 홍수, 물산업, 재이용, 기후시민, 기후행동, 온실가스감축인지 결산, 제재, 선거, 주지사, 우주 자유]
+
+  거시경제·금융:
+    keywords: [세계경제, 경제전망, 경제동향, 국제금융, 외환, 환율, 통화, 금리, 물가, 경기, 성장률, GDP, 재정, 자본시장, 부동산, 주택, 세제, 중국경제, 예산안,
+               world economy, macroeconomic, inflation, monetary, fiscal, 経済見通し, 宏观经济]
+    negatives: []
+
+  소재·화학:
+    keywords: [소재산업, 첨단소재, 핵심소재, 소재·부품, 소재부품, 소부장, 화학산업, 석유화학, 정밀화학, 나노기술, 나노팹, 세라믹, 복합재, 탄소섬유, 희토류, 핵심광물, 중요광물, 광물, 요소수, 불화수소, 폴리실리콘, 구리, 리튬,
+               critical minerals, critical mineral, rare earth, rare earths, petrochemical, advanced materials, 重要鉱物, レアアース, 素材, 稀土, 关键矿产, 新材料, 石化]
+    negatives: [생활화학제품, 화학물질 노출, 유해물질, 안전성조사]
+
+  정책·거버넌스:   # 특정 산업이 아닌 범부처/제도 문서
+    keywords: [규제혁신, 규제개선, 규제 샌드박스, 규제특례, 네거티브 규제, 세액공제, 예산안, R&D, 지원사업, 육성전략, 기본계획, 로드맵, 거버넌스, 산업정책, 산업전략, 산업단지, 산단, 클러스터, 경제자유구역, 특화단지,
+               중견기업, 중소기업, 스타트업, 벤처, 성장펀드, 사업재편, 투자유치, 투자애로, 국가계약, 공공조달, 혁신조달, 지식재산, 특허, 표준, KS인증, 국제표준, 산업안보, 경제정책, 성장전략, 국정과제,
+               industrial policy, industrial strategy, regulatory, competition policy, procurement, intellectual property, patent, standards, 産業政策, 規制改革, 产业政策, 产业集群, 产业基础, 专精特新, 中小企业, 创新型产业]
+    negatives: []
+
+# 어느 키워드에도 안 걸리면 이 그룹으로 (2026-10-20부터 process 는 미분류 문서를 노트화하지 않는다)
+default_industry: "미분류"

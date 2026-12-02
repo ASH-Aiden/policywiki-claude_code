@@ -1,0 +1,720 @@
+{
+ "name": "PolicyWiki_이식키트",
+ "made": "2026-12-02",
+ "old_root": "D:/Claude/LLM 위키/산업정책",
+ "old_home": "C:/Users/coxc2",
+ "python": "3.14.0",
+ "node": "v24.20.0",
+ "notes": 1249,
+ "raws": 3267,
+ "counts": {
+  "scripts": 36,
+  "config": 8,
+  "templates": 1,
+  "site": 45,
+  "kit_tools": 10,
+  "memory": 17
+ },
+ "files": [
+  {
+   "path": "00_먼저_읽기.md",
+   "bytes": 14705,
+   "sha256": "ac1da190c3deae9f"
+  },
+  {
+   "path": "claude/memory/bash-tool-long-heredoc.md",
+   "bytes": 1237,
+   "sha256": "5c349f00f5c169a5"
+  },
+  {
+   "path": "claude/memory/bok-rss-no-attachment.md",
+   "bytes": 993,
+   "sha256": "f7f8b9956873f22d"
+  },
+  {
+   "path": "claude/memory/design-not-ai-looking.md",
+   "bytes": 1614,
+   "sha256": "febd8dc08c850fb8"
+  },
+  {
+   "path": "claude/memory/kiat-eval-protocol.md",
+   "bytes": 2883,
+   "sha256": "24e56366bc9df85d"
+  },
+  {
+   "path": "claude/memory/mail-always-site-link.md",
+   "bytes": 1744,
+   "sha256": "192bd4d533406613"
+  },
+  {
+   "path": "claude/memory/MEMORY.md",
+   "bytes": 6934,
+   "sha256": "5104186883aed842"
+  },
+  {
+   "path": "claude/memory/policywiki-daily-timing.md",
+   "bytes": 1592,
+   "sha256": "aa591dee09f883b7"
+  },
+  {
+   "path": "claude/memory/policywiki-frontmatter-scan.md",
+   "bytes": 1261,
+   "sha256": "84d867287bdf5ebc"
+  },
+  {
+   "path": "claude/memory/policywiki-night-job-failures.md",
+   "bytes": 4240,
+   "sha256": "79876d90a6274bbc"
+  },
+  {
+   "path": "claude/memory/policywiki-output-rules.md",
+   "bytes": 7932,
+   "sha256": "9288b2bf832ed755"
+  },
+  {
+   "path": "claude/memory/policywiki-portable-kit.md",
+   "bytes": 2240,
+   "sha256": "a9bbe7d905d3e5c3"
+  },
+  {
+   "path": "claude/memory/policywiki-project.md",
+   "bytes": 59123,
+   "sha256": "4bb0605c15ae051a"
+  },
+  {
+   "path": "claude/memory/policywiki-site-redesign.md",
+   "bytes": 19855,
+   "sha256": "e227a250a60857a3"
+  },
+  {
+   "path": "claude/memory/shell-output-30kb-limit.md",
+   "bytes": 1807,
+   "sha256": "91fb66b8408e87ab"
+  },
+  {
+   "path": "claude/memory/subagent-results-to-file-first.md",
+   "bytes": 1094,
+   "sha256": "63a938fdc85ce4e9"
+  },
+  {
+   "path": "claude/memory/usage-limit-pacing.md",
+   "bytes": 4283,
+   "sha256": "64c695c88a9999e6"
+  },
+  {
+   "path": "claude/memory/work-env-vdi.md",
+   "bytes": 1972,
+   "sha256": "db9b777d5ee62caa"
+  },
+  {
+   "path": "claude/scheduled-tasks/policywiki-daily-detailed/SKILL.md",
+   "bytes": 17249,
+   "sha256": "d297f67567715045"
+  },
+  {
+   "path": "claude/scheduled-tasks/policywiki-kiat-brief/SKILL.md",
+   "bytes": 40533,
+   "sha256": "f921680974d32202"
+  },
+  {
+   "path": "claude/scheduled-tasks/policywiki-weekly-briefing/SKILL.md",
+   "bytes": 3181,
+   "sha256": "f938088b9ad46169"
+  },
+  {
+   "path": "claude/scheduled-tasks/policywiki-weekly-domestic/SKILL.md",
+   "bytes": 30568,
+   "sha256": "eafa1984aef1f161"
+  },
+  {
+   "path": "fonts/fonts.json",
+   "bytes": 306,
+   "sha256": "cf0e10ab5d40d541"
+  },
+  {
+   "path": "fonts/KoPub Dotum Bold.ttf",
+   "bytes": 2968028,
+   "sha256": "967efe18063dd971"
+  },
+  {
+   "path": "fonts/KoPub Dotum Light.ttf",
+   "bytes": 2994860,
+   "sha256": "018a0f18613a98d4"
+  },
+  {
+   "path": "fonts/KoPub Dotum Medium.ttf",
+   "bytes": 2975032,
+   "sha256": "d0adfdcb40b7e733"
+  },
+  {
+   "path": "fonts/Paperlogy-7Bold.ttf",
+   "bytes": 1307936,
+   "sha256": "7effb892621474e9"
+  },
+  {
+   "path": "fonts/Paperlogy-8ExtraBold.ttf",
+   "bytes": 1304560,
+   "sha256": "fb0324f8ac057e50"
+  },
+  {
+   "path": "fonts/글꼴_안내.txt",
+   "bytes": 527,
+   "sha256": "a4ef2daf902442c6"
+  },
+  {
+   "path": "install.py",
+   "bytes": 25323,
+   "sha256": "2e686666f4b36c08"
+  },
+  {
+   "path": "project/.claude/launch.json",
+   "bytes": 766,
+   "sha256": "e97fb77ef39dc7d8"
+  },
+  {
+   "path": "project/CLAUDE.md",
+   "bytes": 133844,
+   "sha256": "17860e328c5a8f3f"
+  },
+  {
+   "path": "project/GPT에이전트_KIAT브리프_프롬프트.md",
+   "bytes": 17501,
+   "sha256": "f0e7a4ad44b26d5c"
+  },
+  {
+   "path": "project/PolicyWiki/.site/ai_search.js",
+   "bytes": 5627,
+   "sha256": "bec8443d39870ac1"
+  },
+  {
+   "path": "project/PolicyWiki/.site/design_v2/issue_evidence.py",
+   "bytes": 2188,
+   "sha256": "6cb0bc1971971a08"
+  },
+  {
+   "path": "project/PolicyWiki/.site/design_v2/issue_proto.json",
+   "bytes": 858591,
+   "sha256": "eac3ea79cb383ffd"
+  },
+  {
+   "path": "project/PolicyWiki/.site/design_v2/issue_proto.py",
+   "bytes": 8280,
+   "sha256": "6fc19f508d70304e"
+  },
+  {
+   "path": "project/PolicyWiki/.site/design_v2/make_issue_mock.py",
+   "bytes": 14742,
+   "sha256": "95f412dcda9adc32"
+  },
+  {
+   "path": "project/PolicyWiki/.site/design_v2/make_mock.py",
+   "bytes": 19053,
+   "sha256": "f7f5b9c183dbdbc9"
+  },
+  {
+   "path": "project/PolicyWiki/.site/design_v2/make_mock_v2.py",
+   "bytes": 18886,
+   "sha256": "839171ad8c3a7564"
+  },
+  {
+   "path": "project/PolicyWiki/.site/design_v2/mock.css",
+   "bytes": 11723,
+   "sha256": "ebf74f5ba823cfe2"
+  },
+  {
+   "path": "project/PolicyWiki/.site/design_v2/mock2.css",
+   "bytes": 10532,
+   "sha256": "681918da60602018"
+  },
+  {
+   "path": "project/PolicyWiki/.site/functions/api/ask.js",
+   "bytes": 6814,
+   "sha256": "74a41a9e0b5430b7"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mkdocs.yml",
+   "bytes": 10204,
+   "sha256": "6fe45353e12f85ee"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mkdocs_preview.yml",
+   "bytes": 9661,
+   "sha256": "3ef7b556fa0d26f2"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/brief.html",
+   "bytes": 33740,
+   "sha256": "31c73fc19670b361"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/doc.html",
+   "bytes": 16920,
+   "sha256": "5a946bfdb7995ffe"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/home.html",
+   "bytes": 29446,
+   "sha256": "d7ecea47e00d8680"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/issue_map.html",
+   "bytes": 34827,
+   "sha256": "88e523647b2ce7d1"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/issue_page.html",
+   "bytes": 21283,
+   "sha256": "a6e8f59e7b72910b"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/v2_brief.html",
+   "bytes": 32431,
+   "sha256": "b79e6062d8f88169"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/v2_home.html",
+   "bytes": 24754,
+   "sha256": "67653f3df310e5fc"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/v2_issue.html",
+   "bytes": 17214,
+   "sha256": "ba491691ce25c8f4"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/v2_issue_map.html",
+   "bytes": 30394,
+   "sha256": "7486a20ec8396f05"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/wiki_map.html",
+   "bytes": 29314,
+   "sha256": "81b9b46b7a3286cc"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/wiki_topic.html",
+   "bytes": 18945,
+   "sha256": "96b3cd189ce33f43"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/시안1_홈_윗부분.png",
+   "bytes": 480264,
+   "sha256": "eb13762218317f31"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/시안2_홈_전체.png",
+   "bytes": 1166753,
+   "sha256": "5825cdae4e5e4f69"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/시안2판_1_홈.jpg",
+   "bytes": 500760,
+   "sha256": "486d3b9030bfdd3d"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/시안2판_2_브리프.jpg",
+   "bytes": 349264,
+   "sha256": "34780a86fb2d27ee"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/시안2판_3_이슈지도.jpg",
+   "bytes": 118286,
+   "sha256": "c7d334ac1bbc0e1b"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/시안2판_3b_이슈지도_확대.jpg",
+   "bytes": 81841,
+   "sha256": "e6aa0e947d8854b6"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/시안2판_4_이슈쪽.jpg",
+   "bytes": 236117,
+   "sha256": "f5dc122fc35085f3"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/시안3_브리프_전문.png",
+   "bytes": 749395,
+   "sha256": "4e776faf955e893f"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/시안4_문서_요약.png",
+   "bytes": 358658,
+   "sha256": "56340ae11fec1f52"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/시안4b_문서_요약_AI해석표시.png",
+   "bytes": 373059,
+   "sha256": "134e983239d985e9"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/시안5_위키_주제지도.png",
+   "bytes": 345069,
+   "sha256": "d1cc4590226182d6"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/시안6_위키_주제쪽.png",
+   "bytes": 282856,
+   "sha256": "3ac8c5f75608dc66"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/시안7_이슈지도_화면.jpg",
+   "bytes": 108150,
+   "sha256": "b7a758531bdcd518"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/시안7b_이슈지도_확대.jpg",
+   "bytes": 79375,
+   "sha256": "65b01e2b13e50a9e"
+  },
+  {
+   "path": "project/PolicyWiki/.site/mockup/시안8_이슈쪽_데이터센터.jpg",
+   "bytes": 198378,
+   "sha256": "d7d6a5471125aa66"
+  },
+  {
+   "path": "project/PolicyWiki/.site/package-lock.json",
+   "bytes": 48226,
+   "sha256": "30f894926fadbd84"
+  },
+  {
+   "path": "project/PolicyWiki/.site/package.json",
+   "bytes": 80,
+   "sha256": "3c16015b12f39050"
+  },
+  {
+   "path": "project/PolicyWiki/.site/project.txt",
+   "bytes": 17,
+   "sha256": "46501794c285225b"
+  },
+  {
+   "path": "project/PolicyWiki/.site/pw.js",
+   "bytes": 2200,
+   "sha256": "3d7f1da3c3a10f96"
+  },
+  {
+   "path": "project/PolicyWiki/.site/pw_extra.css",
+   "bytes": 14791,
+   "sha256": "88c5da9608c78af9"
+  },
+  {
+   "path": "project/PolicyWiki/.site/pw_search.js",
+   "bytes": 21088,
+   "sha256": "da05fb912ce33bfc"
+  },
+  {
+   "path": "project/PolicyWiki/.site/wrangler.toml",
+   "bytes": 396,
+   "sha256": "63ed98e0d6c3874d"
+  },
+  {
+   "path": "project/PolicyWiki/90_Templates/policy-note.md",
+   "bytes": 311,
+   "sha256": "1dadf7415c762ee6"
+  },
+  {
+   "path": "project/PolicyWiki/config/inbox_catalog.yaml",
+   "bytes": 8343,
+   "sha256": "370824e4b65112e8"
+  },
+  {
+   "path": "project/PolicyWiki/config/issue_trends/AI-데이터센터-전력.md",
+   "bytes": 1963,
+   "sha256": "c105f0f902d9c690"
+  },
+  {
+   "path": "project/PolicyWiki/config/issues.yaml",
+   "bytes": 9446,
+   "sha256": "02055c67e9a96515"
+  },
+  {
+   "path": "project/PolicyWiki/config/KIAT_PolicyBrief_template.hwpx",
+   "bytes": 2383571,
+   "sha256": "57db2b381b16d59e"
+  },
+  {
+   "path": "project/PolicyWiki/config/KIAT_브리프_작성규칙.md",
+   "bytes": 63262,
+   "sha256": "847761fca24006b3"
+  },
+  {
+   "path": "project/PolicyWiki/config/settings.yaml",
+   "bytes": 23340,
+   "sha256": "a527834de859d5d0"
+  },
+  {
+   "path": "project/PolicyWiki/config/sources.yaml",
+   "bytes": 35381,
+   "sha256": "767d4c8fa4f39c2c"
+  },
+  {
+   "path": "project/PolicyWiki/config/taxonomy.yaml",
+   "bytes": 10543,
+   "sha256": "b18efecaa243b344"
+  },
+  {
+   "path": "project/PolicyWiki/README_구축가이드.md",
+   "bytes": 16448,
+   "sha256": "56ad084208caccc7"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/build_ai_index.py",
+   "bytes": 7030,
+   "sha256": "bdf29d4922c6393a"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/build_daily_brief.py",
+   "bytes": 6692,
+   "sha256": "d67700f196a742c2"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/build_kiat_hwpx.py",
+   "bytes": 52075,
+   "sha256": "f1f857c5dd06c5e4"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/build_kiat_pdf.py",
+   "bytes": 21995,
+   "sha256": "abd44f575afc360e"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/build_report.py",
+   "bytes": 3717,
+   "sha256": "bb1cda80b4450677"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/build_watch_md.py",
+   "bytes": 27274,
+   "sha256": "c547062b645d1714"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/build_watch_xlsx.py",
+   "bytes": 15201,
+   "sha256": "5d24deac9ecbe0a2"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/check_integrity.py",
+   "bytes": 7350,
+   "sha256": "3f12724afe8e9657"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/collect_status.py",
+   "bytes": 6268,
+   "sha256": "14fe8a8b7568ca3a"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/common.py",
+   "bytes": 23415,
+   "sha256": "bb42cf54ee1e5612"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/daily.py",
+   "bytes": 2124,
+   "sha256": "82e79de1fbe68e45"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/drop_note.py",
+   "bytes": 4586,
+   "sha256": "1088c4624983ccec"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/gpt_brief.py",
+   "bytes": 18652,
+   "sha256": "3d313af77a38de78"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/hwpx2pdf.py",
+   "bytes": 165191,
+   "sha256": "1d481cda42a0c62a"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/hwpx_verify/capture.ps1",
+   "bytes": 7215,
+   "sha256": "5239e320ed230b25"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/hwpx_verify/probe.ps1",
+   "bytes": 4543,
+   "sha256": "1f38e4c9ff98e9d9"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/ingest_catalog.py",
+   "bytes": 1080,
+   "sha256": "a7c95d1995518113"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/ingest_email.py",
+   "bytes": 14063,
+   "sha256": "709b310078f76ea0"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/ingest_kdi_policy.py",
+   "bytes": 12548,
+   "sha256": "b18e05fa9ca7ed8a"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/ingest_navercafe.py",
+   "bytes": 11830,
+   "sha256": "fe73e61697bafcf5"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/ingest_rss.py",
+   "bytes": 9080,
+   "sha256": "7d7ebcdabf48d323"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/ingest_web.py",
+   "bytes": 47158,
+   "sha256": "204d2863e053334e"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/kiat_domestic.py",
+   "bytes": 40357,
+   "sha256": "809bdaa4d0b64045"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/kiat_eval.py",
+   "bytes": 33075,
+   "sha256": "647221d6a4bab73d"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/kiat_source_tool.py",
+   "bytes": 41391,
+   "sha256": "92f9629ab7626cc1"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/koreanize_backlog.py",
+   "bytes": 3887,
+   "sha256": "9a2a371f276d1e56"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/process.py",
+   "bytes": 18355,
+   "sha256": "44cd4b747e47b890"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/publish_site.py",
+   "bytes": 25564,
+   "sha256": "7b8a708d392b09cc"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/read_source.py",
+   "bytes": 20229,
+   "sha256": "0b259ed8f8df502d"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/refresh_wiki.py",
+   "bytes": 10719,
+   "sha256": "fe39c9074e33eab7"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/retro_filter.py",
+   "bytes": 8658,
+   "sha256": "5a19cf62a738fc1d"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/safe_write_note.py",
+   "bytes": 890,
+   "sha256": "41943f8cddc045e4"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/send_brief_mail.py",
+   "bytes": 39256,
+   "sha256": "87fdb502af34f8dc"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/site_issues.py",
+   "bytes": 5490,
+   "sha256": "bb8a17bae1bf5866"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/site_pages.py",
+   "bytes": 71403,
+   "sha256": "bb640f0448c49a72"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/usage_note.py",
+   "bytes": 7274,
+   "sha256": "41996b255edc49a1"
+  },
+  {
+   "path": "project/PolicyWiki_채팅운영_마스터프롬프트.md",
+   "bytes": 140551,
+   "sha256": "ac1a1d3d1c574799"
+  },
+  {
+   "path": "project/이식키트/만들기/make_data_zip.py",
+   "bytes": 3590,
+   "sha256": "c3919978113e539d"
+  },
+  {
+   "path": "project/이식키트/만들기/make_kit.py",
+   "bytes": 8630,
+   "sha256": "b986ced15b7da210"
+  },
+  {
+   "path": "project/이식키트/만들기/src/00_먼저_읽기.md",
+   "bytes": 12066,
+   "sha256": "3fd86831ed0fde69"
+  },
+  {
+   "path": "project/이식키트/만들기/src/env.example",
+   "bytes": 954,
+   "sha256": "afb52516d26359d7"
+  },
+  {
+   "path": "project/이식키트/만들기/src/install.py",
+   "bytes": 25323,
+   "sha256": "2e686666f4b36c08"
+  },
+  {
+   "path": "project/이식키트/만들기/src/README_github.md",
+   "bytes": 2767,
+   "sha256": "bf50c1e6c3299568"
+  },
+  {
+   "path": "project/이식키트/만들기/src/requirements.txt",
+   "bytes": 1086,
+   "sha256": "eae655776d9e9625"
+  },
+  {
+   "path": "project/이식키트/만들기/src/시험결과.md",
+   "bytes": 2599,
+   "sha256": "ccd1f9521fd12c5c"
+  },
+  {
+   "path": "project/이식키트/만들기/src/예약작업.json",
+   "bytes": 1601,
+   "sha256": "907d2516223721f5"
+  },
+  {
+   "path": "project/이식키트/만들기/sync_repo.py",
+   "bytes": 3378,
+   "sha256": "fcfb39623d8aea25"
+  },
+  {
+   "path": "설치/Claude_설정_참고/settings.json",
+   "bytes": 198,
+   "sha256": "102f5348a710754f"
+  },
+  {
+   "path": "설치/Claude_설정_참고/settings.local.json",
+   "bytes": 546,
+   "sha256": "15c0f244a2fa5f17"
+  },
+  {
+   "path": "설치/env.example",
+   "bytes": 954,
+   "sha256": "afb52516d26359d7"
+  },
+  {
+   "path": "설치/requirements.txt",
+   "bytes": 1086,
+   "sha256": "eae655776d9e9625"
+  },
+  {
+   "path": "설치/예약작업.json",
+   "bytes": 1601,
+   "sha256": "907d2516223721f5"
+  }
+ ]
+}
