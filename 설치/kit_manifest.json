@@ -73,8 +73,8 @@
   },
   {
    "path": "claude/memory/policywiki-portable-kit.md",
-   "bytes": 2862,
-   "sha256": "91e08b2f851c6344"
+   "bytes": 3373,
+   "sha256": "4f30522f5561b58a"
   },
   {
    "path": "claude/memory/policywiki-project.md",
@@ -668,8 +668,8 @@
   },
   {
    "path": "project/이식키트/만들기/src/README_github.md",
-   "bytes": 2767,
-   "sha256": "bf50c1e6c3299568"
+   "bytes": 10970,
+   "sha256": "4d47d1f0cf5dc79e"
   },
   {
    "path": "project/이식키트/만들기/src/requirements.txt",
