@@ -17,6 +17,8 @@ send_brief_mail.py - 데일리/주간 브리핑을 이메일로 발송 (SMTP, LL
 - 수신자: config/settings.yaml 의 briefing_mail.to
 - 발신 계정: .env 의 GMAIL_ADDRESS / GMAIL_APP_PASSWORD (이메일 수집과 동일 계정)
 - **재발송 방지**: 한 번 보낸 파일은 99_Logs/mail_log.json 에 기록되어 다시 보내지 않는다.
+- GPT 발행분은 날짜로 짝을 맞춘다(2026-12-03): 발행분의 자료 기준일이 브리핑 날짜보다 뒤면 그 메일에는 싣지 않는다 — 밀린 메일이
+  그날 새로 온 발행분을 가져가지 않게(gpt_brief.issue_for_mail). 그런 발행분이 있으면 그 사실을 한 줄로 적는다.
 
 사용법:
   python scripts/send_brief_mail.py all              # 미발송 전부(오늘자 포함) — PC 끄기 전 발송용
@@ -25,6 +27,7 @@ send_brief_mail.py - 데일리/주간 브리핑을 이메일로 발송 (SMTP, LL
   python scripts/send_brief_mail.py weekly           # 오늘 작성된 주간브리핑만
   python scripts/send_brief_mail.py file <md> --force --test   # 테스트 발송: 제목 [테스트] + 이력 미기록(2026-11-12)
   python scripts/send_brief_mail.py file <md경로>    # 특정 파일 발송
+  python scripts/send_brief_mail.py file <md> --force --gpt=<run_id>   # 다시 보낼 때 그 메일에 실을 GPT 발행분을 지정(2026-12-03)
   옵션 --dry : 실제 발송 없이 대상만 출력
   옵션 --force : 이미 보낸 파일이어도 다시 발송
 
@@ -211,7 +214,13 @@ def daily_context(path: pathlib.Path) -> dict:
         if not _GPT_SYNCED:
             GB.sync()
             _GPT_SYNCED = True
-        ctx["gpt"], ctx["gpt_status"] = GB.issue_for_mail(str(path.relative_to(vault())).replace("\\", "/"))
+        gkey = str(path.relative_to(vault())).replace("\\", "/")
+        ctx["gpt"], ctx["gpt_status"] = GB.issue_for_mail(gkey, _GPT_PICK)
+        # 2026-12-03: 이 브리핑보다 뒤 날짜의 자료를 다룬 새 발행분은 이 메일에 싣지 않는다(밀린 메일이 그날 온 발행분을 가져가던 문제)
+        held = GB.later_issues(gkey) if ctx["gpt_status"] == "none" else []
+        if held:
+            ctx["gpt_later"] = GB.label_of(held[0])
+            print(f"[GPT브리프] {held[0]['run_id']}({ctx['gpt_later']})은 이 브리핑({path.stem[:8]})보다 뒤 날짜의 자료라 싣지 않음 — 그 날짜의 메일이 싣는다")
     except Exception as ex:
         print(f"  ! GPT 발행분 확인 실패(발송은 계속): {ex}")
     # 주간 국내 산업기술정책 동향(2026-11-22 밤 사용자 지시 "매주 월요일에는 이거까지 같이 메일로 보내"):
@@ -237,6 +246,7 @@ def daily_context(path: pathlib.Path) -> dict:
 
 
 _GPT_SYNCED = False
+_GPT_PICK = None            # --gpt=<run_id>: 이 실행(file 모드 한 통)에 실을 GPT 발행분 지정 — 다시 보낼 때 짝을 바로잡는 용도(2026-12-03)
 
 
 def model_label(mid: str) -> str:
@@ -270,6 +280,10 @@ def _gpt_section(ctx: dict) -> list:
     except Exception:
         return []
     g, stat = ctx.get("gpt"), ctx.get("gpt_status") or "none"
+    later = ctx.get("gpt_later")        # 이 브리핑보다 뒤 날짜의 자료를 다룬 새 발행분의 이름(이 메일에는 싣지 않는다 — 2026-12-03)
+    if stat == "none" and later:
+        return [f"2. GPT(모델명: {(g or {}).get('model') or GB.MODEL})",
+                f"이 메일에 실을 GPT 발행분은 없습니다. 새로 받은 발행분({later})은 이 브리핑보다 뒤 날짜의 자료를 다룬 것이라 싣지 않았습니다."]
     if not g:
         return [f"2. GPT(모델명: {GB.MODEL})", "받아 둔 GPT 발행분이 없습니다."]
     P = [f"2. GPT(모델명: {g.get('model') or GB.MODEL})"]
@@ -668,11 +682,19 @@ def run_catchup(dry: bool, force: bool, skip_today: bool = True):
 
 
 def main():
+    global _GPT_PICK
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     dry = "--dry" in sys.argv
     force = "--force" in sys.argv
     test = "--test" in sys.argv                # 제목에 [테스트], mail_log 미기록 (file 모드)
     mode = args[0] if args else "catchup"
+    pick = next((a.split("=", 1)[1].strip() for a in sys.argv[1:] if a.startswith("--gpt=")), None)
+    if pick is not None:                       # 2026-12-03: 다시 보낼 때 그 메일에 실을 GPT 발행분을 지정한다(file 모드 한 통에만)
+        import gpt_brief as GB
+        if mode != "file" or pick not in {m["run_id"] for m in GB.issues()}:
+            print(f"[메일] --gpt= 는 file 모드에서, 받아 둔 발행분의 run_id 로만 쓴다: {pick or '(빈 값)'} — 보내지 않음")
+            sys.exit(2)
+        _GPT_PICK = pick
     if mode == "daily":
         send_one(current_daily(), dry, force)
     elif mode == "weekly":

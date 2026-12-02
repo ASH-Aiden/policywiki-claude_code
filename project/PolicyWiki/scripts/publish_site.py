@@ -312,8 +312,10 @@ def write_mkdocs_yml_new(mds, site):
     def sect(prefix, reverse=True):
         return [{pathlib.PurePosixPath(m).stem: m}
                 for m in sorted([x for x in mds if x.startswith(prefix) and "/첨부/" not in x], reverse=reverse)]
+    # GPT 발행분 폴더의 md(원고·선정목록)는 차림에 넣지 않는다 — 브리프 쪽(brief/gpt-*.html)의 링크로만 연다(2026-12-03: 빠져 있어
+    # '수집 문서 → 보고서'에 파일 이름으로 나열되고 있었다)
     other = [d for d in sect("40_Reports/")
-             if not any(k in list(d.values())[0] for k in ("/데일리브리핑/", "/주간브리핑/", "/KIAT브리프/"))]
+             if not any(k in list(d.values())[0] for k in ("/데일리브리핑/", "/주간브리핑/", "/KIAT브리프/", "/GPT브리프/"))]
     docs = ["docs/index.md", {"산업별": sect("30_Industries/", reverse=False)},
             {"날짜별": [{t: p} for t, p in site.pages["docs"][:60]]}]
     if other:

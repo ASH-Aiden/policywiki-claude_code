@@ -18,10 +18,14 @@ GPT 발행분이 오는 길: GPT 에이전트가 사용자의 Gmail 계정으로
   - 받아 온 파일은 고치지 않는다. 겹치는 원문은 사이트에서 Claude 쪽을 우선한다(site_pages 가 판정).
   - 2026-12-03 사용자 지시 "걔가 선정한 주제들은 빼고 주제를 선정해 보고서를 작성": GPT 호가 실은 자료(선정목록 '이번 호 채택')를
     adopted_recent()·match_adopted() 로 읽어 Claude 쪽 후보 도구(kiat_source_tool.py·kiat_domestic.py 의 candidates)가 같은 문서를 후보에서 뺀다.
+  - 2026-12-03 아침 사용자 지적 "지피티에서 작성해서 보냈는데 왜 메일에는 지피티꺼 안왔다고 하는거야": 메일에 실을 발행분은 **날짜로 짝을 맞춘다**
+    (issue_for_mail). 발행분의 자료 기준일(제목의 'M월 D일' — data_day)이 브리핑 날짜보다 뒤면 그 메일에는 싣지 않는다. 그날 새벽 03:39 에 나간
+    밀린 메일(26_12_01)이 01:55 에 온 12월 2일 발행분을 '아직 안 실은 최신 1건'이라며 먼저 가져가, 정작 03:51 의 26_12_02 메일이
+    "새로 받은 GPT 발행분이 없습니다"로 나갔다. 이미 실은 발행분보다 앞선 발행분을 뒤늦게 싣지도 않는다.
 
 사용법:
   python scripts/gpt_brief.py sync [--days 14]     # 메일함에서 새 발행분 받기
-  python scripts/gpt_brief.py list                 # 받아 둔 발행분 목록
+  python scripts/gpt_brief.py list                 # 받아 둔 발행분 목록(자료 기준일·어느 메일에 실었는지)
 """
 import datetime
 import email
@@ -520,18 +524,84 @@ def load_log() -> dict:
         return {}
 
 
-def issue_for_mail(key: str):
-    """이 메일(key = 브리핑 md 의 볼트 경로)에 실을 GPT 발행분: 이 메일에 이미 실었던 것(재발송) → 아직 어느 메일에도 안 실은 것 중 최신.
-    (발행분, 상태) — 상태 'new' | 'same' | 'none'(새 발행분 없음: 발행분은 가장 최근 것 또는 None)"""
+def data_day(meta: dict):
+    """발행분이 다룬 자료의 날짜(자료 기준일) — 제목의 'M월 D일(요일)'(GPT 프롬프트 §8: 그날 자료를 중심으로 쓴 호).
+    해는 발행일(run_id 앞 8자리)의 해로 보고, 그러면 발행일보다 뒤가 되는 경우(1월 초에 낸 12월 자료)는 전해로 본다.
+    제목에서 못 읽거나 발행일과 열흘 넘게 벌어지면 발행일 하루 전(정기 발행분은 전날 자료를 다룬다). 발행일도 모르면 None."""
+    try:
+        run = datetime.date.fromisoformat(str(meta.get("date", ""))[:10])
+    except ValueError:
+        return None
+    m = re.search(r"\]\s*(.+?)\s*(?:\||\(\d{8}-)", meta.get("subject", ""))
+    md = re.search(r"(\d{1,2})\s*월\s*(\d{1,2})\s*일", m.group(1)) if m else None
+    if md:
+        for y in (run.year, run.year - 1):
+            try:
+                d = datetime.date(y, int(md.group(1)), int(md.group(2)))
+            except ValueError:
+                break
+            if d <= run + datetime.timedelta(days=1) and (run - d).days <= 10:
+                return d
+    return run - datetime.timedelta(days=1)
+
+
+def brief_day(key: str):
+    """브리핑 md 경로('…/26_12_02 데일리브리핑.md')의 날짜. 데일리브리핑 이름이 아니면 None."""
+    m = re.search(r"(\d\d)_(\d\d)_(\d\d) 데일리브리핑", str(key))
+    try:
+        return datetime.date(2000 + int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
+    except ValueError:
+        return None
+
+
+def _order(meta: dict):
+    return (meta.get("date", ""), meta.get("sent", ""))          # issues() 의 순서와 같다(발행일 → 보낸 때)
+
+
+def fits(meta: dict, bday) -> bool:
+    """이 발행분을 그 날짜의 브리핑 메일에 실어도 되는가 — 발행분의 자료 기준일이 브리핑 날짜보다 뒤면 안 된다
+    (뒤 날짜의 발행분은 그 날짜의 브리핑 메일이 싣는다). 날짜를 알 수 없으면 막지 않는다."""
+    d = data_day(meta)
+    return bday is None or d is None or d <= bday
+
+
+def issue_for_mail(key: str, pick: str | None = None):
+    """이 메일(key = 브리핑 md 의 볼트 경로)에 실을 GPT 발행분과 상태 — (발행분, 'same' | 'new' | 'none').
+      same: 이 메일에 이미 실었던 발행분(재발송)
+      new : 아직 어느 메일에도 싣지 않은 발행분 중 최신 1건. 단
+            ① 자료 기준일이 이 브리핑 날짜보다 뒤인 것은 싣지 않는다 — 밀린 메일(지난 브리핑)이 그날 새로 온 발행분을 가져가지 않게
+               (2026-12-03: 03:39 의 밀린 26_12_01 메일이 12월 2일 발행분을 가져가 03:51 의 26_12_02 메일은 '없습니다'로 나갔다)
+            ② 이미 실은 발행분보다 앞선 것은 뒤늦게 싣지 않는다(늦게 와서 밀린 호가 며칠 뒤 '새 발행분'으로 나가지 않게)
+      none: 새로 실을 것이 없다 — 발행분은 이 브리핑 날짜까지의 것 중 가장 최근에 실은 것(없으면 None)
+    pick(run_id)을 주면 위 규칙과 관계없이 그 발행분을 돌려준다 — 다시 보낼 때 짝을 바로잡는 용도(send_brief_mail.py --gpt=…)."""
     log = load_log().get("mailed", {})
     allv = issues()
+    if pick:
+        for m in allv:
+            if m["run_id"] == pick:
+                return m, ("same" if log.get(pick) == key else "new")
+        raise KeyError(f"받아 둔 GPT 발행분에 {pick} 이 없다")
     for m in allv:
         if log.get(m["run_id"]) == key:
             return m, "same"
-    for m in allv:
-        if m["run_id"] not in log:
+    bday = brief_day(key)
+    ok = [m for m in allv if fits(m, bday)]
+    last = max((_order(m) for m in allv if m["run_id"] in log), default=("", ""))
+    for m in ok:
+        if m["run_id"] not in log and _order(m) > last:
             return m, "new"
-    return (allv[0] if allv else None), "none"
+    for m in ok:
+        if m["run_id"] in log:
+            return m, "none"
+    return None, "none"
+
+
+def later_issues(key: str) -> list[dict]:
+    """이 브리핑 날짜보다 뒤의 자료를 다룬, 아직 어느 메일에도 싣지 않은 발행분(최근 것부터) — 이 메일에는 싣지 않는다.
+    메일의 한 줄과 실행 기록에 그 사실을 적는 데 쓴다."""
+    log = load_log().get("mailed", {})
+    bday = brief_day(key)
+    return [m for m in issues() if m["run_id"] not in log and not fits(m, bday)]
 
 
 def mark_mailed(run_id: str, key: str):
@@ -552,10 +622,13 @@ def main():
         days = int(sys.argv[sys.argv.index("--days") + 1]) if "--days" in sys.argv else None
         sync(days)
     mailed = load_log().get("mailed", {})
-    for m in issues():
+    allv = issues()
+    last = max((_order(x) for x in allv if x["run_id"] in mailed), default=("", ""))
+    for m in allv:
         bt, wt = titles(m)
-        print(f"{m['run_id']} | {label_of(m)} | 보낸 때 {m.get('sent', '')[:16]} | 첨부 {', '.join(m.get('files', []))[:90]}")
-        print(f"   정책브리프: {bt} / 동향워치: {' · '.join(wt)} / 메일 수록: {mailed.get(m['run_id'], '아직')}")
+        where = mailed.get(m["run_id"]) or ("싣지 않음(더 뒤의 발행분을 먼저 실었다)" if _order(m) < last else "아직")
+        print(f"{m['run_id']} | {label_of(m)} | 자료 기준일 {data_day(m)} | 보낸 때 {m.get('sent', '')[:16]} | 첨부 {', '.join(m.get('files', []))[:90]}")
+        print(f"   정책브리프: {bt} / 동향워치: {' · '.join(wt)} / 메일 수록: {where}")
 
 
 if __name__ == "__main__":

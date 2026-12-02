@@ -5,8 +5,8 @@
  "old_home": "C:/Users/coxc2",
  "python": "3.14.0",
  "node": "v24.20.0",
- "notes": 1249,
- "raws": 3267,
+ "notes": 1267,
+ "raws": 3314,
  "counts": {
   "scripts": 37,
   "config": 8,
@@ -19,7 +19,7 @@
   {
    "path": "00_먼저_읽기.md",
    "bytes": 14705,
-   "sha256": "9adf581c7d34b377"
+   "sha256": "0150f9fcbdbd1ec6"
   },
   {
    "path": "claude/memory/always-sync-github.md",
@@ -178,8 +178,8 @@
   },
   {
    "path": "project/CLAUDE.md",
-   "bytes": 146731,
-   "sha256": "203b45f48517f16b"
+   "bytes": 152657,
+   "sha256": "21b4ac4e85d6a859"
   },
   {
    "path": "project/GPT에이전트_KIAT브리프_프롬프트.md",
@@ -238,8 +238,8 @@
   },
   {
    "path": "project/PolicyWiki/.site/mkdocs.yml",
-   "bytes": 10204,
-   "sha256": "6fe45353e12f85ee"
+   "bytes": 10263,
+   "sha256": "125b0bffd49db624"
   },
   {
    "path": "project/PolicyWiki/.site/mkdocs_preview.yml",
@@ -523,8 +523,8 @@
   },
   {
    "path": "project/PolicyWiki/scripts/gpt_brief.py",
-   "bytes": 27759,
-   "sha256": "1a9626e39113521c"
+   "bytes": 32494,
+   "sha256": "8b42f10b043cc7b2"
   },
   {
    "path": "project/PolicyWiki/scripts/hwpx2pdf.py",
@@ -598,8 +598,8 @@
   },
   {
    "path": "project/PolicyWiki/scripts/publish_site.py",
-   "bytes": 27472,
-   "sha256": "49f252162fec0ede"
+   "bytes": 27743,
+   "sha256": "bac4d3bb22e42508"
   },
   {
    "path": "project/PolicyWiki/scripts/read_source.py",
@@ -628,8 +628,8 @@
   },
   {
    "path": "project/PolicyWiki/scripts/send_brief_mail.py",
-   "bytes": 39256,
-   "sha256": "87fdb502af34f8dc"
+   "bytes": 41503,
+   "sha256": "4dd1e3ccb755c4bf"
   },
   {
    "path": "project/PolicyWiki/scripts/site_issues.py",
@@ -648,8 +648,8 @@
   },
   {
    "path": "project/PolicyWiki_채팅운영_마스터프롬프트.md",
-   "bytes": 142887,
-   "sha256": "2a2216fe7aec357c"
+   "bytes": 143655,
+   "sha256": "593a6228a75a65a0"
   },
   {
    "path": "project/이식키트/만들기/make_data_zip.py",
