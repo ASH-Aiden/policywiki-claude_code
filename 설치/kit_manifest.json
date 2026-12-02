@@ -23,8 +23,8 @@
   },
   {
    "path": "claude/memory/always-sync-github.md",
-   "bytes": 2120,
-   "sha256": "094e5ed8608ce3fa"
+   "bytes": 2569,
+   "sha256": "9c054395d816a1ff"
   },
   {
    "path": "claude/memory/bash-tool-long-heredoc.md",
@@ -78,8 +78,8 @@
   },
   {
    "path": "claude/memory/policywiki-portable-kit.md",
-   "bytes": 3467,
-   "sha256": "39e809cae3250cc2"
+   "bytes": 3682,
+   "sha256": "61096dfbf32686e6"
   },
   {
    "path": "claude/memory/policywiki-project.md",
@@ -178,8 +178,8 @@
   },
   {
    "path": "project/CLAUDE.md",
-   "bytes": 145723,
-   "sha256": "0f7d70cd7ddba51d"
+   "bytes": 146731,
+   "sha256": "203b45f48517f16b"
   },
   {
    "path": "project/GPT에이전트_KIAT브리프_프롬프트.md",
@@ -678,8 +678,8 @@
   },
   {
    "path": "project/이식키트/만들기/src/README_github.md",
-   "bytes": 10868,
-   "sha256": "d1a8419287b3ce5b"
+   "bytes": 10892,
+   "sha256": "854d9b76e68e61b1"
   },
   {
    "path": "project/이식키트/만들기/src/requirements.txt",
@@ -698,8 +698,8 @@
   },
   {
    "path": "project/이식키트/만들기/sync_repo.py",
-   "bytes": 3378,
-   "sha256": "fcfb39623d8aea25"
+   "bytes": 5207,
+   "sha256": "7be3b52a0c7de091"
   },
   {
    "path": "설치/Claude_설정_참고/settings.json",

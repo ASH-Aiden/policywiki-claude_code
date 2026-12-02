@@ -5,6 +5,9 @@
 # GitHub 화면용 README.md 와 .gitattributes(줄바꿈을 바꾸지 않게)·.gitignore(.env 차단)를 함께 쓴다.
 # 올리기는 따로 한다: repo 폴더에서 git add -A → git commit → git push
 # 비밀값(.env)과 모아 둔 자료(원본 PDF·노트)는 키트에 없으므로 저장소에도 올라가지 않는다.
+# 맞추기 전에 원격 저장소를 본다(2026-12-03): GitHub 화면에서 직접 고친 커밋이 원격에만 있으면 멈춘다 — 그대로 맞추면 그 수정을
+# 덮어쓰게 되고 올리기도 거절된다. 그 내용을 원본(README 는 src/README_github.md, 그 밖은 운영 파일)에 옮기고
+# repo 폴더에서 `git rebase origin/main` 을 한 뒤 다시 실행한다. 강제로 올리지(push --force) 않는다.
 import datetime
 import os
 import pathlib
@@ -22,6 +25,34 @@ NAME = "PolicyWiki_이식키트"
 DAY = sys.argv[1] if len(sys.argv) > 1 else datetime.date.today().isoformat()
 REPO = ROOT / "이식키트" / "repo"
 OWN = {"README.md", ".gitattributes", ".gitignore"}
+
+
+def _git(*a):
+    return subprocess.run(["git", "-C", str(REPO), *a], capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+
+def remote_only() -> list:
+    """원격에만 있는 커밋(GitHub 화면에서 직접 고친 것) 목록. 저장소가 아직 없거나 원격을 못 보면 빈 목록."""
+    if not (REPO / ".git").is_dir():
+        return []
+    try:
+        if _git("fetch", "-q", "origin").returncode != 0:
+            print("참고: 원격 저장소를 확인하지 못했다(연결·인증) — 올릴 때 거절되면 원격에만 있는 커밋부터 본다")
+            return []
+        out = _git("log", "--format=%h | %ad | %s", "--date=format:%m-%d %H:%M", "HEAD..origin/main").stdout
+    except OSError:
+        return []
+    return [ln for ln in out.splitlines() if ln.strip()]
+
+
+ahead = remote_only()
+if ahead:
+    print(f"✖ 원격 저장소에만 있는 커밋 {len(ahead)}개 — GitHub 에서 직접 고친 것이다. 저장소 폴더는 그대로 둔다.")
+    for ln in ahead:
+        print("   ", ln)
+    print("   바뀐 파일:", ", ".join(_git("diff", "--name-only", "HEAD...origin/main").stdout.split()) or "(없음)")
+    print("   → 그 내용을 원본(README 는 만들기/src/README_github.md, 그 밖은 운영 파일)에 옮기고, repo 폴더에서 `git rebase origin/main` 을 한 뒤 다시 실행한다.")
+    sys.exit(2)
 
 r = subprocess.run([sys.executable, str(HERE / "make_kit.py"), DAY])
 if r.returncode != 0:
