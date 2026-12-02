@@ -15,4 +15,5 @@ PolicyWiki 를 다른 컴퓨터로 옮기는 묶음은 `D:/Claude/LLM 위키/산
 - zip 을 볼트(PolicyWiki 폴더) 안에 두지 않는다(사이트에 올라간다). `.env` 는 넣지 않는다. Claude 권한 설정은 설치 도구가 쓰지 않는다(사용자가 직접).
 - 시험은 임시 폴더에 풀어 다른 경로로 설치한다(`install.py --root … --no-pip`, Claude 쪽은 `--claude-home <가짜 폴더>` — 실제 `~/.claude` 를 덮어쓰지 않게). 데이터 복원 시험은 짧은 경로에서(260자 한도).
 - 메일로는 그대로 못 보낸다(2026-12-01 실측): Gmail 커넥터의 첨부 한도가 10MB 인데 키트는 13.2MB 다. 또 Gmail 은 `.js`·`.ps1` 이 든 압축 파일을 막는다(키트에 사이트 소스 .js 4개, 한글 확인 도구 .ps1 2개). 한도나 걸러내기를 다른 길로 돌아가지 않는다 — 사용자에게 알리고 고르게 한다.
+- GitHub 비공개 저장소 `ASH-Aiden/policywiki-claude_code`(2026-12-02 사용자 지시)에 키트 내용을 그대로 올려 둔다. 고칠 때: `python 이식키트/만들기/sync_repo.py` → `이식키트/repo` 에서 `git add -A && git commit && git push`(푸시 인증은 Git Credential Manager — 첫 푸시 때 사용자가 직접 승인했다). `.env`·데이터(2.4GB)는 올리지 않고, 공개로 바꾸지 않는다. GitHub 화면을 다뤄야 하면 사용자의 Edge(Claude 브라우저 확장 연결 — 앱 안 브라우저에는 GitHub 로그인이 없다)를 사용자가 고른 경우에 쓴다.
 - Claude 앱의 예약 등록은 파일로 옮겨지지 않는다 — 새 컴퓨터에서 `create_scheduled_task` 로 만든 뒤 `install.py --claude` 가 지시문을 덮어쓴다. 관련: [[policywiki-project]], [[work-env-vdi]]

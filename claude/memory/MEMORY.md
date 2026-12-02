@@ -12,5 +12,5 @@
 - [AI 티 나는 디자인 금지](design-not-ai-looking.md) — 시안 겉모양은 둥근 카드·짙은 띠·알약 표지·파란 단추를 피하고 그 문서 세계의 관습(간행물·신문 지면)을 따른다(2026-11-22 지적).
 - [사용량 한도 관리](usage-limit-pacing.md) — 대화 세션과 새벽 예약작업은 같은 한도(2026-11-24 새벽 작업 실패). 큰 작업 전후 `get_usage` 확인, 밤 22시 이후 큰 작업 금지, 한도 빠듯하면 요약·평가·검증 에이전트는 Opus, 끊길 것 같으면 CronCreate 로 이어하기. 11-27~30 은 주간 한도 소진으로 나흘 중단(월 04시 초기화) — 주간 60% 넘으면 숫자로 알리고, 문맥이 커진 대화 대신 새 대화에서 큰 작업. 11-30 밤 조기 경고 구축(새벽 작업이 `usage_note.py record` → 주간 80% 이상이면 아침 메일 맨 위 한 줄), 23시대 시작한 5시간 창은 새벽 작업과 겹친다.
 - [메일 끝 홈페이지 링크](mail-always-site-link.md) — 모든 PolicyWiki 메일의 맨 끝에 홈페이지 안내 문장과 사이트 주소를 항상 붙인다(2026-11-23 지시). 문구는 settings.yaml `briefing_mail.site_note`.
-- [이식 키트](policywiki-portable-kit.md) — 다른 컴퓨터에 세우는 zip 2개(`이식키트/` — 키트 13MB + 데이터 백업 2.4GB). `이식키트/만들기/make_kit.py`·`make_data_zip.py` 로 다시 만들고, 스크립트·예약작업을 더하면 목록도 고친다. zip 은 볼트 밖에.
+- [이식 키트](policywiki-portable-kit.md) — 다른 컴퓨터에 세우는 zip 2개(`이식키트/` — 키트 13MB + 데이터 백업 2.4GB). `이식키트/만들기/make_kit.py`·`make_data_zip.py` 로 다시 만들고, 스크립트·예약작업을 더하면 목록도 고친다. zip 은 볼트 밖에. GitHub 비공개 저장소 `ASH-Aiden/policywiki-claude_code` 에도 올려 둠(`sync_repo.py` → `이식키트/repo` 에서 commit·push).
 - [KIAT 편집 평가 단계](kiat-eval-protocol.md) — 작성 뒤·검증 앞에 '편집 평가 → 보완'(2026-11-23 지시). `kiat_eval.py`, 규칙 §10, 평가자는 원고를 쓰지 않은 쪽·후하게 주지 않는다. 이미 보낸 보고서를 고쳐 다시 올릴지는 사용자가 정한다.

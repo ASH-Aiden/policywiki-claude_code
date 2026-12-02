@@ -48,8 +48,8 @@
   },
   {
    "path": "claude/memory/MEMORY.md",
-   "bytes": 6934,
-   "sha256": "5104186883aed842"
+   "bytes": 7075,
+   "sha256": "32a1cc607888cbab"
   },
   {
    "path": "claude/memory/policywiki-daily-timing.md",
@@ -73,8 +73,8 @@
   },
   {
    "path": "claude/memory/policywiki-portable-kit.md",
-   "bytes": 2240,
-   "sha256": "a9bbe7d905d3e5c3"
+   "bytes": 2862,
+   "sha256": "91e08b2f851c6344"
   },
   {
    "path": "claude/memory/policywiki-project.md",
@@ -173,8 +173,8 @@
   },
   {
    "path": "project/CLAUDE.md",
-   "bytes": 133844,
-   "sha256": "17860e328c5a8f3f"
+   "bytes": 135801,
+   "sha256": "b0b2f375f57379a4"
   },
   {
    "path": "project/GPT에이전트_KIAT브리프_프롬프트.md",
@@ -638,8 +638,8 @@
   },
   {
    "path": "project/PolicyWiki_채팅운영_마스터프롬프트.md",
-   "bytes": 140551,
-   "sha256": "ac1a1d3d1c574799"
+   "bytes": 141077,
+   "sha256": "82192892c91429ba"
   },
   {
    "path": "project/이식키트/만들기/make_data_zip.py",
