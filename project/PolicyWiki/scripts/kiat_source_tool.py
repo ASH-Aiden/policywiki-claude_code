@@ -232,10 +232,39 @@ def _note_info(note: pathlib.Path, ref: "datetime.date") -> dict:
     return info
 
 
+def _gpt_adopted(R, no_sync: bool):
+    """GPT 에이전트가 이미 실은 자료(2026-12-03 사용자 지시 "걔가 선정한 주제들은 빼고 주제를 선정해 보고서를 작성") —
+    (gpt_brief 모듈 또는 None, 채택 항목들, 안내 줄들). 먼저 메일함에서 새 발행분을 받아 온다(03:02 실행은 메일·사이트 작업보다
+    앞이라 여기서 받지 않으면 그날 온 발행분을 모른다). 어떤 실패도 후보 나열을 막지 않는다."""
+    notes = []
+    try:
+        import contextlib
+        import io
+        import gpt_brief as GB
+    except Exception as e:
+        return None, [], [f"# ! GPT 발행분 확인 실패({type(e).__name__}: {e}) — GPT 가 실은 주제와 대조하지 못하고 나열한다"]
+    if not no_sync:
+        buf = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf):
+                GB.sync()
+        except Exception as e:
+            buf.write(f"\n[GPT브리프] 새 발행분 받기 실패: {type(e).__name__}")
+        notes += [f"# {ln.strip()}" for ln in buf.getvalue().splitlines() if ln.strip()]
+    try:
+        items = GB.adopted_recent(ref=R)
+    except Exception as e:
+        return GB, [], notes + [f"# ! GPT 채택 자료 읽기 실패({type(e).__name__}) — 대조하지 못하고 나열한다"]
+    return GB, items, notes
+
+
 def cmd_candidates(a):
-    """R-2 … R-(1+days) 데일리브리핑 수록 노트 중 아직 KIAT 브리프에 쓰지 않은 것을 원문 실측치와 함께 나열(선정은 Claude 가 §2 로 판단)"""
+    """R-2 … R-(1+days) 데일리브리핑 수록 노트 중 아직 KIAT 브리프에 쓰지 않은 것을 원문 실측치와 함께 나열(선정은 Claude 가 §2 로 판단).
+    GPT 에이전트가 이미 실은 자료와 같은 문서는 후보에서 빼고, GPT 가 최근에 실은 주제를 끝에 보여 준다(2026-12-03)."""
     import datetime, json
     R = datetime.date.fromisoformat(a.date) if a.date else datetime.date.today()
+    GB, gpt_items, gpt_notes = _gpt_adopted(R, getattr(a, "no_gpt_sync", False))
+    gpt_out = []
     used = set()
     logf = ROOT / "99_Logs" / "kiat_brief_log.json"
     recent = []
@@ -262,13 +291,49 @@ def cmd_candidates(a):
                 continue
             info = _note_info(note, R); info["brief"] = f"{d:%m-%d}"; info["lag"] = k
             info["score"] += 1 if k == 2 else 0                  # 가장 최근 수집분 우선
+            hit = None
+            if gpt_items:                                        # GPT 가 이미 실은 자료와 같은 문서 — 후보에서 뺀다
+                try:
+                    hit = GB.match_adopted(info["url"], info["title"], info["date"], gpt_items)
+                except Exception:
+                    hit = None
+            if hit:
+                gpt_out.append((info, hit[0], hit[1])); continue
             rows.append(info)
     rows.sort(key=lambda r: (-r["score"], r["lag"], -r["pages"]))
-    print(f"# KIAT 브리프 소재 후보 — 실행일 R={R}, 대상 브리핑 R-2~R-{1 + a.days}, 후보 {len(rows)}건(이미 쓴 노트 {nused}건 제외)")
+    print(f"# KIAT 브리프 소재 후보 — 실행일 R={R}, 대상 브리핑 R-2~R-{1 + a.days}, 후보 {len(rows)}건(이미 쓴 노트 {nused}건"
+          f"{f' · GPT 가 실은 자료와 같은 문서 {len(gpt_out)}건' if gpt_out else ''} 제외)")
     print("# 점수는 원문 분량·발행 시점·해외 여부만 본 기초 점수다. 주제 적합성·한국 관련성·문서 성격은 규칙 §2 로 직접 판단한다.")
     for r in rows[: a.top]:
         print(f"[{r['score']:>2}] {r['brief']} | {r['pages']:>3}쪽 {r['chars']:>7,}자 | 발행 {r['date'][:10]} | {r['src'][:18]} | {r['ind']}"
               f"{(' | ' + '·'.join(r['flags'])) if r['flags'] else ''}\n     노트: {r['stem']}\n     {r['one']}")
+    # GPT 에이전트가 이미 실은 주제(2026-12-03 사용자 지시) — 같은 문서는 위에서 뺐고, 같은 사안을 다룬 다른 자료는 선정할 때 직접 뺀다
+    for ln in gpt_notes:
+        print(ln)
+    if GB is not None:
+        try:
+            if gpt_out:
+                print(f"# GPT 가 이미 실은 자료와 같은 문서라 후보에서 뺀 것 {len(gpt_out)}건 — 고르지 않는다:")
+                for info, it, how in gpt_out:
+                    print(f"#   노트: {info['stem']}\n#      ← {GB.adopted_line(it)} ({it['run_id']} {it['id']}) · {how}")
+            lo = (R - datetime.timedelta(days=GB.TOPIC_DAYS)).isoformat()
+            topics = [it for it in gpt_items if it["date"] >= lo]
+            if topics:
+                print(f"# GPT 가 최근 {GB.TOPIC_DAYS}일 호에 실은 주제 {len(topics)}건 — 같은 사안을 다룬 다른 자료도 고르지 않는다(규칙 §2.2 — 같은 발표·법령·보고서를 "
+                      "다룬 다른 기관의 글, 같은 연재의 다른 편, 다른 언어판·요약본. 애매하면 다른 후보를 고른다):")
+                for it in topics[:30]:
+                    print(f"#   {it['date'][5:]} 호 {it['id']} | {it['title']}" + (f" | {it['org'][:40]}" if it["org"] else ""))
+                    extra = " | ".join(x for x in ((f"원제: {it['orig'][:90]}" if it["orig"] else ""), it["url"]) if x)
+                    if extra:
+                        print(f"#        {extra}")
+            else:
+                last = gpt_items[0]["date"] if gpt_items else ""
+                print(f"# GPT 가 최근 {GB.TOPIC_DAYS}일 호에 실은 주제: 없음"
+                      + (f"(받아 둔 가장 최근 호 {last})" if last else f"(최근 {GB.SAME_DOC_DAYS}일 안에 받은 발행분 없음)"))
+            GB.save_overlap("daily", R.isoformat(), [{"note": info["stem"], "title": info["title"], "gpt": f"{it['run_id']}/{it['id']}",
+                                                      "label": GB.adopted_line(it), "how": how} for info, it, how in gpt_out])
+        except Exception as e:
+            print(f"# ! GPT 채택 주제 안내 실패({type(e).__name__}: {e}) — 위 후보 목록은 그대로 쓴다")
     if recent:
         print("# 최근 사용(주제·기관 중복 회피용):")
         for d, b, w in recent[-5:]:
@@ -757,7 +822,7 @@ def main(argv=None):
     c.add_argument("--item", type=int, default=None); c.set_defaults(fn=cmd_check)
     f = sub.add_parser("fit"); f.add_argument("manuscript"); f.set_defaults(fn=cmd_fit)
     k = sub.add_parser("candidates"); k.add_argument("--date", default=None); k.add_argument("--days", type=int, default=7)
-    k.add_argument("--top", type=int, default=30); k.set_defaults(fn=cmd_candidates)
+    k.add_argument("--top", type=int, default=30); k.add_argument("--no-gpt-sync", action="store_true"); k.set_defaults(fn=cmd_candidates)
     vp = sub.add_parser("verify-prep"); vp.add_argument("manuscript"); vp.add_argument("--note", action="append", default=[], required=True)
     vp.add_argument("--out", required=True); vp.add_argument("--force", action="store_true")
     vp.add_argument("--items", default=None, help="동향워치 원고의 항목 범위만(예: 1-5) — --note 도 그 범위의 항목 수만큼")

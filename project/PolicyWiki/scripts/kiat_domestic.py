@@ -10,6 +10,8 @@
       이번에 만들 주(월~일)와 파일 이름, 이미 만들었는지를 알려 준다. 기준일(기본 오늘) 이전의 가장 가까운 일요일로 끝나는 7일.
   python scripts/kiat_domestic.py candidates [--date …]
       그 주에 수집해 정리를 마친 국내 자료를 부처·기관별로 나열하고, 그 주 GPT 선정목록의 국내 항목을 덧붙인다.
+      GPT 가 자기 보고서에 이미 실은 주제('이번 호 채택')는 목록에서 빼고 끝에 따로 보여 준다 — 고르지 않는다(2026-12-03 사용자 지시).
+      시작할 때 메일함에서 GPT 발행분을 새로 받는다(--no-gpt-sync 는 받아 둔 것으로만 대조 — 시험용).
   python scripts/kiat_domestic.py fetch "<노트 파일명 | 원문 주소>" [--also <주소> …] [--with-page] [--title … --org … --date …] [--force]
       원 기관 쪽과 **그 안의 첨부(보도자료·보고서 PDF)**를 받아 99_Logs/kiat_fulltext/src-<열쇠>.pdf 와 '원문 카드' src-<열쇠>.md 를 만든다.
       국내 보도자료는 볼트 원본이 400~1,400자 요약 본문뿐인 경우가 많아(KDI 정책정보 경유분) 원문 전체를 따로 받아야 쓸 수 있다.
@@ -193,11 +195,29 @@ def cmd_candidates(a):
     import site_issues as SI
     s, e = _period_args(a)
     dom, total = window_notes(s, e)
+    # GPT 에이전트가 자기 보고서에 이미 실은 주제는 고르지 않는다(2026-12-03 사용자 지시 "걔가 선정한 주제들은 빼고 주제를 선정해
+    # 보고서를 작성") — 같은 문서는 후보에서 빼고 따로 보여 준다. GPT 선정목록에 후보·보조자료로만 오른(실리지 않은) 국내 항목은
+    # 종전대로 후보다(2026-11-22 지시 "gpt 선정목록도 같이 참고"). 메일함에서 새 발행분을 먼저 받아 온다(실패해도 계속).
+    _, gpt_items, gpt_notes = K._gpt_adopted(max(e, datetime.date.today()), getattr(a, "no_gpt_sync", False))
+    gone = []
+    if gpt_items:
+        keep = []
+        for n in dom:
+            try:
+                hit = GB.match_adopted(n.get("url", ""), n["ko"] + (f" ({n['orig']})" if n.get("orig") else ""), n.get("date", ""), gpt_items)
+            except Exception:
+                hit = None
+            if hit:
+                gone.append((n, hit[0], hit[1]))
+            else:
+                keep.append(n)
+        dom = keep
     by = {}
     for n in dom:
         by.setdefault(pub_name(n["pub"]), []).append(n)
     order = sorted(by, key=lambda k: (0 if MINISTRY_RX.search(k) else 1, -len(by[k]), k))
-    print(f"# 주간 국내 자료 — {s}({WD[s.weekday()]}) ~ {e}({WD[e.weekday()]}) 수집·정리분 {len(dom)}건(그 주 전체 {total}건 중) · 열쇠 {period_key(s, e)}")
+    print(f"# 주간 국내 자료 — {s}({WD[s.weekday()]}) ~ {e}({WD[e.weekday()]}) 수집·정리분 {len(dom)}건(그 주 전체 {total}건 중"
+          f"{f' · GPT 가 실은 자료와 같은 문서 {len(gone)}건 제외' if gone else ''}) · 열쇠 {period_key(s, e)}")
     print("# 부처(앞)·기관(뒤) 순. '요약본'은 볼트 원본이 요약 본문뿐 — 어느 자료든 고르면 `fetch` 로 원문 전체(첨부 PDF)를 받아 전 구간을 읽는다. 선정 기준은 규칙 문서 §9.")
     for pub in order:
         print(f"\n[{pub}] {len(by[pub])}건")
@@ -216,6 +236,7 @@ def cmd_candidates(a):
         if not lf:
             continue
         rows = []
+        took = {it["id"] for it in gpt_items if it["run_id"] == g.get("run_id")}       # 그 호가 자기 보고서에 실은 항목(B01·W01 …)
         for ln in lf.read_text(encoding="utf-8").splitlines():
             cells = [c.strip() for c in ln.strip().strip("|").split("|")]
             if len(cells) < 5 or not re.fullmatch(r"[BWS]\d\d", cells[0]):
@@ -223,6 +244,13 @@ def cmd_candidates(a):
             m = re.search(r"\((https?://[^)\s]+)\)", cells[4])
             if not m or not is_kr(m.group(1)):
                 continue
+            if cells[0] in took:
+                continue                                                               # GPT 가 실은 주제 — 아래에 따로 보여 준다(고르지 않는다)
+            try:
+                if gpt_items and GB.match_adopted(m.group(1), "", g.get("date", ""), gpt_items):
+                    continue                                                           # 다른 호가 실은 자료와 같은 문서
+            except Exception:
+                pass
             rows.append((cells[0], GB._strip_md(cells[1]), GB._strip_md(cells[2]), m.group(1)))
         if rows:
             print(f"\n[GPT 선정목록 {g['run_id']} 의 국내 항목] {len(rows)}건 — 여기 있는 주제를 고르면 그 '원문' 주소를 "
@@ -232,7 +260,28 @@ def cmd_candidates(a):
                 print(f"  {rid} | {title}\n     {gist[:150]}\n     원문: {url}" + (f"\n     (볼트의 같은 주소: {hit}.md)" if hit else ""))
             shown += len(rows)
     if not shown:
-        print("\n[GPT 선정목록] 그 주의 발행분에 국내 항목이 없거나 받아 둔 발행분이 없다")
+        print("\n[GPT 선정목록] 그 주의 발행분에 (GPT 가 싣지 않은) 국내 항목이 없거나 받아 둔 발행분이 없다")
+    # GPT 가 자기 보고서에 실은 국내 주제 — 고르지 않는다(2026-12-03 사용자 지시)
+    try:
+        lo, hi = (s - datetime.timedelta(days=1)).isoformat(), (e + datetime.timedelta(days=1)).isoformat()
+        week = [it for it in gpt_items if lo <= it["date"] <= hi and (not it["url"] or is_kr(it["url"]))]
+        if week or gone:
+            print(f"\n[GPT 가 자기 보고서에 이미 실은 국내 주제 — 고르지 않는다] 그 주 호 {len(week)}건"
+                  + (f" · 볼트의 같은 문서 {len(gone)}건은 위 목록에서 뺐다" if gone else ""))
+            for it in week:
+                print(f"  {it['date'][5:]} 호 {it['id']} | {it['title']}" + (f" | {it['org'][:40]}" if it["org"] else "")
+                      + (f"\n     원문: {it['url']}" if it["url"] else "\n     (주소 없음 — 국내 주제인지는 제목으로 판단한다)"))
+            for n, it, how in gone:
+                print(f"  뺀 노트: {n['stem']}.md ← {GB.adopted_line(it)} ({it['run_id']} {it['id']}) · {how}")
+            print("  같은 사안을 다룬 다른 자료(같은 발표의 다른 부처 보도자료 등)도 고르지 않는다 — 규칙 §9.2")
+        else:
+            print("\n[GPT 가 자기 보고서에 이미 실은 국내 주제] 그 주 호에는 없다")
+        for ln in gpt_notes:
+            print(ln)
+        GB.save_overlap("domestic", period_key(s, e), [{"note": n["stem"], "title": n["ko"], "gpt": f"{it['run_id']}/{it['id']}",
+                                                        "label": GB.adopted_line(it), "how": how} for n, it, how in gone])
+    except Exception as ex:
+        print(f"# ! GPT 채택 주제 안내 실패({type(ex).__name__}: {ex}) — 위 후보 목록은 그대로 쓴다")
     print(f"\n# 최대 {MAX_ITEMS}건 — 채울 만한 것이 모자라면 적게 싣는다. 지난 호가 이미 검토한 자료는 위 목록에서 빠져 있다.")
 
 
@@ -719,6 +768,8 @@ def main(argv=None):
         p.add_argument("--date", default=None)
         p.add_argument("--start", default=None)
         p.add_argument("--end", default=None)
+        if name == "candidates":
+            p.add_argument("--no-gpt-sync", action="store_true")      # 메일함에서 GPT 발행분을 새로 받지 않고 받아 둔 것으로만 대조(시험용)
         p.set_defaults(fn=fn)
     f = sub.add_parser("fetch")
     f.add_argument("target")

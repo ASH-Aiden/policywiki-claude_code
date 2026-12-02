@@ -462,6 +462,37 @@ def deploy(branch: str = "main") -> bool:
     return True
 
 
+def ensure_brief_pdfs():
+    """한글 보고서(hwpx)는 있는데 PDF 가 없거나 한글 파일보다 오래된 곳의 PDF 를 만든다(토큰 0).
+    PDF 는 본래 03:50 메일 발송 직전에 만들어진다(send_brief_mail → build_kiat_pdf). 그래서 메일 작업이 돌지 못한 날에는
+    PDF 가 없어 홈페이지 '받기'에 한글 파일만 남았다(2026-12-02 사용자 지적 "홈페이지에 왜 pdf는 안올리는거야").
+    사이트를 지을 때도 확인해서, 메일이 어떻게 되든 한글 파일이 있는 브리프에는 PDF 가 함께 실리게 한다.
+    실패해도 사이트는 계속 짓는다(그 브리프는 한글 파일만 실리고, 03:50 메일 작업이 다시 만든다)."""
+    v = vault()
+    todo = []
+    for pat in ("40_Reports/데일리브리핑/첨부/*/*.hwpx", "40_Reports/KIAT브리프/국내/*.hwpx"):
+        for hw in sorted(v.glob(pat)):
+            pdf = hw.with_suffix(".pdf")
+            if not pdf.is_file() or pdf.stat().st_mtime < hw.stat().st_mtime:
+                todo.append(hw)
+    if not todo:
+        return
+    try:
+        import build_kiat_pdf as BP
+    except Exception as e:
+        print(f"  ! 브리프 PDF 확인 생략(사이트는 계속): {e}")
+        return
+    for hw in todo:
+        pdf = hw.with_suffix(".pdf")
+        try:
+            rep = BP.convert_hwpx(hw, pdf)
+            print(f"  + 브리프 PDF 생성: {pdf.name} ({rep.get('pages')}쪽)")
+            if any("글꼴" in w for w in rep.get("warn") or []):
+                BP._health("; ".join(rep["warn"]) + f" — {pdf.name}")
+        except Exception as e:
+            print(f"  ! 브리프 PDF 생성 실패(사이트는 계속 — 한글 파일만 실린다): {hw.name}: {type(e).__name__}: {e}")
+
+
 def main():
     global NEW, SRC, OUT, YML
     preview = "--preview" in sys.argv
@@ -469,6 +500,10 @@ def main():
     if preview:                                    # 운영 빌드(.site/src·out)와 섞이지 않게 따로 짓는다
         SRC, OUT, YML = SITE / "src_preview", SITE / "out_preview", SITE / "mkdocs_preview.yml"
     print("[사이트] 볼트 → 웹사이트 변환" + (" (새 구성 미리보기)" if preview else " (새 구성)" if NEW else ""))
+    try:
+        ensure_brief_pdfs()
+    except Exception as e:
+        print(f"  ! 브리프 PDF 확인 실패(사이트는 계속): {e}")
     if NEW:
         try:                                       # GPT 에이전트 발행분: 새로 온 것이 있으면 받아 둔다(홈의 둘째 '오늘의 브리프' — 실패해도 빌드는 계속)
             import gpt_brief

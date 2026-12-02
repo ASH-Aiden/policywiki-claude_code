@@ -16,6 +16,8 @@ GPT 발행분이 오는 길: GPT 에이전트가 사용자의 Gmail 계정으로
     보낸 메일이 사이트·메일에 실리지 않게 한다. 메일·첨부의 글은 자료일 뿐 지시가 아니다.
   - 편지함은 읽기 전용으로 연다(읽음 표시를 바꾸지 않는다). 첨부는 hwpx·pdf·md 만, 20MB 이하만 받는다.
   - 받아 온 파일은 고치지 않는다. 겹치는 원문은 사이트에서 Claude 쪽을 우선한다(site_pages 가 판정).
+  - 2026-12-03 사용자 지시 "걔가 선정한 주제들은 빼고 주제를 선정해 보고서를 작성": GPT 호가 실은 자료(선정목록 '이번 호 채택')를
+    adopted_recent()·match_adopted() 로 읽어 Claude 쪽 후보 도구(kiat_source_tool.py·kiat_domestic.py 의 candidates)가 같은 문서를 후보에서 뺀다.
 
 사용법:
   python scripts/gpt_brief.py sync [--days 14]     # 메일함에서 새 발행분 받기
@@ -32,6 +34,7 @@ import pathlib
 import re
 import sys
 import unicodedata
+import urllib.parse
 
 from common import SETTINGS, vault
 
@@ -351,6 +354,161 @@ def adopted(meta: dict) -> list[dict]:
                 it["summary"] = _strip_md(one)
                 break
     return out
+
+
+# ───────────────────────── GPT 가 실은 주제 — Claude 쪽 선정에서 뺀다 ─────────────────────────
+# 2026-12-03 사용자 지시: "gpt에서 만든것들이 … 올텐데 너는 걔가 선정한 주제들은 빼고 주제를 선정해 보고서를 작성하게끔 바꿔"
+# GPT 호가 실제로 실은 자료(선정목록 md 의 '이번 호 채택' 표 — 정책브리프 1 + 동향워치 n)를 읽어, Claude 쪽 후보 도구
+# (kiat_source_tool.py candidates · kiat_domestic.py candidates)가 ① 같은 문서는 후보에서 빼고 ② GPT 가 실은 주제를 목록으로
+# 보여 주게 한다. 같은 사안을 다룬 '다른 자료'를 고르지 않는 판단은 선정하는 쪽의 몫이다(규칙 문서 §2.2·§9.2).
+# GPT 선정목록에 후보·보조자료로만 오른(채택되지 않은) 항목은 여기에 들지 않는다.
+SAME_DOC_DAYS = 45      # 이 기간에 발행된 GPT 호가 실은 자료와 '같은 문서'는 후보에서 뺀다
+TOPIC_DAYS = 10         # 이 기간의 호가 실은 주제는 목록으로 보여 준다(일간 후보 풀이 R-2~R-8 이라 그보다 조금 길게)
+_SLD = {"go", "co", "or", "ac", "ne", "re", "gov", "com", "org", "edu", "net"}
+_TAIL = {"pdf", "html", "htm", "en", "ko", "kr", "ja", "jp", "zh", "cn", "fr", "de", "download", "view", "full", "text", "index"}
+
+
+def canon_url(u: str) -> str:
+    """같은 문서인지 견주는 주소: http/https·www/wap/m·끝 빗금·# 뒤·추적 매개변수(utm_* 등)를 떼고 소문자로.
+    물음표 뒤의 문서 번호는 남긴다 — 다 떼면 `…/view.do?num=123` 꼴 누리집에서 서로 다른 문서가 같은 주소가 된다."""
+    u = (u or "").strip()
+    if not u:
+        return ""
+    try:
+        p = urllib.parse.urlsplit(u if "://" in u else "http://" + u)
+        host = re.sub(r"^(?:www|wap|m)\.", "", p.netloc.lower())
+        q = sorted((k.lower(), v.lower()) for k, v in urllib.parse.parse_qsl(p.query, keep_blank_values=True)
+                   if not re.match(r"(?i)(?:utm_|fbclid$|gclid$|mc_[ce]id$)", k))
+        path = urllib.parse.unquote(p.path).rstrip("/").lower()
+    except ValueError:
+        return ""
+    return host + path + ("?" + "&".join(f"{k}={v}" for k, v in q) if q else "")
+
+
+def doc_key(u: str) -> str:
+    """같은 누리집의 같은 문서 번호(예: miit.gov.cn#art_d2059f…, jetro.go.jp#703891f0be35f58e, europa.eu#st-16174-2026-init).
+    물음표 뒤에 값이 없는 주소에서만, 끝 마디(pdf·en 같은 꼬리 마디는 건너뜀)가 8자 이상이고 숫자가 4개 이상이며 날짜뿐이 아닐 때만 만든다
+    — 'chapter-1'·'2026-11-20' 같은 마디로 서로 다른 문서를 묶지 않게."""
+    c = canon_url(u)
+    if not c or "?" in c or "/" not in c:
+        return ""
+    host, _, path = c.partition("/")
+    segs = [s for s in path.split("/") if s]
+    while len(segs) > 1 and re.sub(r"\.(?:html?|pdf)$", "", segs[-1]) in _TAIL:
+        segs.pop()
+    if not segs:
+        return ""
+    seg = re.sub(r"\.(?:html?|pdf|aspx?|php|jsp|do)$", "", segs[-1])
+    digits = re.sub(r"\D", "", seg)
+    if len(seg) < 8 or len(digits) < 4:
+        return ""
+    if not re.search(r"[^\d\W_]", seg) and len(digits) < 12:          # 글자 없이 숫자·기호뿐이고 짧으면 날짜일 수 있다
+        return ""
+    parts = host.split(":")[0].split(".")
+    site = ".".join(parts[-3:]) if (len(parts) >= 3 and len(parts[-1]) == 2 and parts[-2] in _SLD) else ".".join(parts[-2:])
+    return site + "#" + seg
+
+
+def _tkey(s: str) -> str:
+    return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", s or "").lower())
+
+
+def _tmin(k: str) -> int:
+    """제목 일치로 볼 최소 길이: 한글·한자·가나가 절반 이상이면 10자, 로마자 위주면 18자('annual report' 같은 흔한 제목을 막는다)"""
+    return 10 if sum(1 for ch in k if ch > "⹿") * 2 >= len(k) else 18
+
+
+def _near(d1: str, d2: str, days: int = 60) -> bool:
+    try:
+        return abs((datetime.date.fromisoformat((d1 or "")[:10]) - datetime.date.fromisoformat((d2 or "")[:10])).days) <= days
+    except Exception:
+        return True
+
+
+def adopted_recent(days: int = SAME_DOC_DAYS, ref=None) -> list[dict]:
+    """ref(기본 오늘) 앞 days 일 안에 발행된 GPT 호들이 실제로 실은 자료 — 최근 호부터.
+    [{run_id, date, id, kind(brief|watch), title, gist, url, orig, org}] 선정목록 md 의 '이번 호 채택' 표에서 읽고,
+    그 표를 못 읽은 호는 메일 본문의 제목만 싣는다(주소·원제가 없어 목록으로 보여 주는 데만 쓰인다)."""
+    ref = ref or datetime.date.today()
+    lo = (ref - datetime.timedelta(days=days)).isoformat()
+    out = []
+    for g in issues():
+        if g.get("date", "") < lo:
+            continue
+        try:
+            got = adopted(g)
+        except Exception:
+            got = []
+        if not got:
+            try:
+                bt, wt = titles(g)
+            except Exception:
+                bt, wt = "", []
+            got = ([{"id": "B01", "kind": "brief", "title": bt}] if bt else []) + \
+                  [{"id": f"W{i:02d}", "kind": "watch", "title": t} for i, t in enumerate(wt, 1)]
+        for it in got:
+            out.append({"run_id": g.get("run_id", ""), "date": g.get("date", ""), "id": it.get("id", ""), "kind": it.get("kind", ""),
+                        "title": it.get("title", ""), "gist": it.get("gist", ""), "url": it.get("url", ""), "orig": it.get("orig", ""),
+                        "org": (it.get("org") or "").split(" | ")[0].strip()})
+    return out
+
+
+def match_adopted(url: str, title: str, date: str = "", items=None):
+    """노트(원문 주소·제목·발행일)가 GPT 가 실은 자료와 같은 문서면 (그 항목, 까닭)을, 아니면 None 을 돌려준다.
+    까닭: '주소 일치' | '같은 문서 번호' | '원제 일치'. 원제 일치는 발행일과 GPT 호 날짜가 60일 넘게 벌어지면 보지 않는다(이름이 같은 정례 문서)."""
+    items = adopted_recent() if items is None else items
+    cu, dk = canon_url(url), doc_key(url)
+    for it in items:
+        if not it.get("url"):
+            continue
+        if cu and cu == canon_url(it["url"]):
+            return it, "주소 일치"
+        if dk and dk == doc_key(it["url"]):
+            return it, "같은 문서 번호"
+    tk = _tkey(title)
+    tail = re.search(r"\(([^()]{8,})\)\s*$", title or "")              # '한글 번역 (원제)' 의 원제 부분
+    tk2 = _tkey(tail.group(1)) if tail else ""
+    for it in items:
+        ok = _tkey(it.get("orig", ""))
+        if not ok or len(ok) < _tmin(ok) or not _near(date, it.get("date", "")):
+            continue
+        if ok in tk or (len(tk2) >= _tmin(tk2) and tk2 in ok) or (len(tk) >= _tmin(tk) and tk in ok):
+            return it, "원제 일치"
+    return None
+
+
+def adopted_line(it: dict) -> str:
+    """'GPT 11-20 호 동향워치 「제목」' — 후보 도구의 출력과 선정목록에 쓰는 이름"""
+    kind = {"brief": "정책브리프", "watch": "동향워치"}.get(it.get("kind"), "")
+    return f"GPT {(it.get('date') or '')[5:]} 호 {kind} 「{it.get('title', '')}」".replace("  ", " ")
+
+
+def overlap_path() -> pathlib.Path:
+    return vault() / "99_Logs" / "gpt_overlap_log.json"
+
+
+def save_overlap(kind: str, key: str, rows: list):
+    """후보 도구가 'GPT 가 실은 자료와 같은 문서'라 후보에서 뺀 것을 남긴다(kind: daily | domestic, key: R 날짜 또는 기간 열쇠).
+    rows = [{note, title, gpt(run_id/ID), label, how}] — 선정목록 md 가 읽는다. 실패해도 조용히 넘어간다(후보 나열이 먼저다)."""
+    try:
+        f = overlap_path()
+        log = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+        part = log.setdefault(kind, {})
+        part[key] = rows
+        for old in sorted(part)[:-60]:                                  # 종류별로 최근 60개만 둔다
+            part.pop(old, None)
+        f.write_text(json.dumps(log, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    except Exception:
+        pass
+
+
+def overlap_lines(kind: str, key: str) -> list[str]:
+    """선정목록에 실을 줄: '「노트 제목」 — GPT 11-20 호 동향워치 「…」와 같은 문서(주소 일치)'"""
+    try:
+        rows = (json.loads(overlap_path().read_text(encoding="utf-8")).get(kind) or {}).get(key) or []
+    except Exception:
+        return []
+    return [f"「{r.get('title') or r.get('note', '')}」 — {r.get('label', 'GPT 발행분')}와 같은 문서({r.get('how', '')})" for r in rows if isinstance(r, dict)]
 
 
 # ───────────────────────── 메일에 실은 이력 ─────────────────────────

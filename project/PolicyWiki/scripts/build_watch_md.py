@@ -297,6 +297,15 @@ def domestic_lines(dom: dict, no: int) -> list[str]:
                  f"{link(KD.clean_org(it.get('org', '')) or '원문', it.get('url', ''))} ({it.get('pages') or '?'}쪽) | {cell(it.get('read', ''))} | "
                  f"{cell(it.get('gpt') or '-')} | {cell(it.get('reason', ''))} |")
     L.append("")
+    try:                                        # GPT 가 자기 보고서에 이미 실은 자료와 같은 문서라 후보에서 뺀 것(2026-12-03)
+        import gpt_brief as GB
+        ov = [cell(o) for o in GB.overlap_lines("domestic", str(dom.get("period", "")))]
+        if ov:
+            L.append("- GPT 발행분이 이미 다룬 자료라 후보에서 뺀 것")
+            L += [f"  - {o}" for o in ov[:8]]
+            L.append("")
+    except Exception:
+        pass
     try:                                        # 편집 평가 결과(항목별 점수·판정)
         import kiat_eval as KE
         L += KE.table_lines(f"국내_{dom.get('period')}")
@@ -425,6 +434,14 @@ def build(brief: pathlib.Path, out: pathlib.Path | None = None) -> pathlib.Path 
         if rej:
             L.append("- 선정하지 않은 후보")
             L += [f"  - {r}" for r in rej[:12]]
+        try:                                    # GPT 에이전트가 이미 실은 자료와 같은 문서라 후보 도구가 뺀 것(2026-12-03 — kiat_source_tool.py candidates 가 남긴 기록)
+            import gpt_brief as GB
+            ov = [cell(o) for o in GB.overlap_lines("daily", str(e.get("date", "")))]
+        except Exception:
+            ov = []
+        if ov:
+            L.append("- GPT 발행분이 이미 다룬 자료라 후보에서 뺀 것")
+            L += [f"  - {o}" for o in ov[:8]]
         if e.get("out"):
             L.append(f"- 한글 파일: {pathlib.PurePosixPath(str(e['out'])).name}")
         L.append("")

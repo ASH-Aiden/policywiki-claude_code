@@ -141,13 +141,15 @@ if not exist "%PYEXE%" set "PYEXE=python"
 """
 BAT_MAIL = """@echo off
 REM PolicyWiki briefing mail + site deploy - called by Windows Task Scheduler at 03:50 (written by install.py for this PC)
+REM scripts\\run_mail.py waits for the 03:05 collection run to finish, then sends the mail and redeploys the site.
+REM It appends to 99_Logs\\daily_run.log by itself. Do not redirect output in this file: while the collection run
+REM holds that log, cmd cannot open it and skips the whole command without a trace (2026-12-02).
 cd /d "%~dp0"
 if exist ".venv\\Scripts\\activate.bat" call ".venv\\Scripts\\activate.bat"
 set "APPDATA={appdata}"
 set "PYEXE={pyexe}"
 if not exist "%PYEXE%" set "PYEXE=python"
-"%PYEXE%" scripts\\send_brief_mail.py all >> "99_Logs\\daily_run.log" 2>&1
-"%PYEXE%" scripts\\publish_site.py >> "99_Logs\\daily_run.log" 2>&1
+"%PYEXE%" scripts\\run_mail.py %*
 """
 
 
