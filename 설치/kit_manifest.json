@@ -1,12 +1,12 @@
 {
  "name": "PolicyWiki_이식키트",
- "made": "2026-12-07",
+ "made": "2026-12-08",
  "old_root": "D:/Claude/LLM 위키/산업정책",
  "old_home": "C:/Users/coxc2",
  "python": "3.14.0",
  "node": "v24.20.0",
- "notes": 1319,
- "raws": 3461,
+ "notes": 1323,
+ "raws": 3474,
  "counts": {
   "scripts": 38,
   "config": 8,
@@ -19,7 +19,7 @@
   {
    "path": "00_먼저_읽기.md",
    "bytes": 14705,
-   "sha256": "3979db1f1689cd91"
+   "sha256": "484f44201eae9f40"
   },
   {
    "path": "claude/memory/always-sync-github.md",
@@ -83,8 +83,8 @@
   },
   {
    "path": "claude/memory/policywiki-project.md",
-   "bytes": 59123,
-   "sha256": "4bb0605c15ae051a"
+   "bytes": 59310,
+   "sha256": "9d621f1acb99c80f"
   },
   {
    "path": "claude/memory/policywiki-site-redesign.md",
@@ -178,8 +178,8 @@
   },
   {
    "path": "project/CLAUDE.md",
-   "bytes": 159847,
-   "sha256": "50e89f3460b8af25"
+   "bytes": 161488,
+   "sha256": "f2208a87b6a8ffa1"
   },
   {
    "path": "project/GPT에이전트_KIAT브리프_프롬프트.md",
@@ -238,8 +238,8 @@
   },
   {
    "path": "project/PolicyWiki/.site/mkdocs.yml",
-   "bytes": 10751,
-   "sha256": "d810c5bb1d2f800a"
+   "bytes": 10855,
+   "sha256": "9ce107d1e5c5a22a"
   },
   {
    "path": "project/PolicyWiki/.site/mkdocs_preview.yml",
