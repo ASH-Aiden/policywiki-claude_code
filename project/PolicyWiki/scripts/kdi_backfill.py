@@ -12,7 +12,8 @@
   python scripts/kdi_backfill.py run <kind> <첫 쪽> <끝 쪽> <YYYY-MM-DD> [신규 상한=40]
       kind: domestic(국내연구자료) | international(해외연구자료) | material(정책자료)
 
-돌린 뒤에는 process.py → build_daily_brief.py <브리핑 날짜> → refresh_wiki.py → check_integrity.py 순서로 잇는다.
+돌린 뒤에는 process.py → build_daily_brief.py(인자 없이 — 날짜를 주면 이미 있는 브리핑의 수록 목록을 그대로 둬
+같은 날 나중에 생긴 노트가 실리지 않는다) → refresh_wiki.py → check_integrity.py 순서로 잇는다.
 노트를 지우는 작업(새벽 정밀요약의 drop_note)이나 다른 수집·처리 작업이 도는 동안에는 돌리지 않는다
 (색인 파일을 서로 덮어쓴다).
 """
