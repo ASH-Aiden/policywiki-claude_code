@@ -170,4 +170,4 @@ python install.py --data "PolicyWiki_데이터백업_날짜.zip"
 
 여기 있는 파일은 직접 고치지 않습니다. 운영 중인 컴퓨터에서 `이식키트/만들기/sync_repo.py`를 실행하면 키트를 다시 만들어 저장소 폴더에 맞춰 놓고, 그 폴더에서 `git add -A`, `git commit`, `git push`로 올립니다.
 
-만든 날 2026-12-03
+만든 날 2026-12-07

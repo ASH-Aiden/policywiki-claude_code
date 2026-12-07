@@ -4,7 +4,7 @@
 - [새벽 daily.py 타이밍](policywiki-daily-timing.md) — (2026-12-02) 수집이 03:50 을 넘기면 메일 작업이 흔적 없이 건너뛰어졌다 → `run_mail.py` 가 기다렸다 실행, PDF 는 사이트 빌드 때도 생성. daily.py 는 03:32경 완료(03:17 예약 Claude 보다 늦음). 로그 블록버퍼링이라 진행은 index.json mtime 으로 확인, 대기 중엔 백로그 정밀요약 선행.
 - [회사 VDI 제약](work-env-vdi.md) — 공기업 외부망 VDI(파일 일일삭제·클라우드 차단, GitHub 차단·Cloudflare만 열림). 해법 구축·배포완료: publish_site.py→Cloudflare Pages(policywiki-d95ba8.pages.dev 라이브). 남은 것: VDI에서 열리는지 확인만.
 - [노트 frontmatter 스캔](policywiki-frontmatter-scan.md) — 메일 출처 노트는 source 따옴표 중첩으로 YAML 파싱 실패 → 정밀요약 대상 스캔은 정규식으로(안 그러면 대형 보고서 누락).
-- [새벽 예약작업 사망 원인](policywiki-night-job-failures.md) — (2026-11-07 진단) 파일명 `~` → Write 승인 대기로 세션 정지(6밤 실측), 앱 로그인 ~30일 만료 → 세션 시작 실패인데 앱은 실행한 것으로 기록. 아침 ⚠ 2일 연속이면 로그인부터 의심. 11-08 대책 전부 적용(slugify·safe_write_note·night_failure_hint·필터), 12월 초 재로그인 필요.
+- [새벽 예약작업 사망 원인](policywiki-night-job-failures.md) — (2026-11-07 진단) 파일명 `~` → Write 승인 대기로 세션 정지(6밤 실측), 앱 로그인 ~30일 만료 → 세션 시작 실패인데 앱은 실행한 것으로 기록. 아침 ⚠ 2일 연속이면 로그인부터 의심. 11-08 대책 전부 적용(slugify·safe_write_note·night_failure_hint·필터), 12-04~07 은 컴퓨터가 새벽에 켜지지 않아 나흘 중단(메인보드 예약 전원 — Windows 기록에 원인 없음) + 12-07 로그인 만료·재로그인(다음 만료 2027-01-06 저녁), 시작 못 한 실행은 `run_scheduled_task` 로 손수, 보충 수집은 `kdi_backfill.py`.
 - [분석 에이전트 결과는 파일 먼저](subagent-results-to-file-first.md) — 사용량 한도로 죽어도 남게 파일을 먼저 쓰게 하고, 대형 분석 에이전트는 동시에 2개 이하.
 - [Bash 도구 긴 heredoc 실패](bash-tool-long-heredoc.md) — 약 8KB 넘는 파이썬 heredoc 은 깨진다. Write 로 파일을 만들어 실행, `python -I` 에는 `-X utf8`.
 - [셸 도구 출력 한도 30KB](shell-output-30kb-limit.md) — 출력이 약 30KB(바이트)를 넘으면 2KB 미리보기만 온다. 한글 본문은 약 6천 자씩 끊어 출력. 표준출력은 파이프가 아니라 임시 파일로 잡힌다(S_ISREG 판정 금지), 도구는 지시문의 명령 형태 그대로 시험.
