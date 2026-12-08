@@ -275,9 +275,27 @@ def cmd_candidates(a):
                     used.add(s)
             recent.append((e.get("date", ""), e.get("brief_note", "")[:50], [w[:40] for w in e.get("watch_notes", [])]))
     rows, seen, nused = [], set(), 0
+    bdir = ROOT / "40_Reports" / "데일리브리핑"
+    plan = []                                                    # (브리핑 파일, 표시, 며칠 전 수집분인가, 보충 풀인가)
     for k in range(2, 2 + a.days):
         d = R - datetime.timedelta(days=k)
-        bf = ROOT / "40_Reports" / "데일리브리핑" / f"{d:%y_%m_%d} 데일리브리핑.md"
+        plan.append((bdir / f"{d:%y_%m_%d} 데일리브리핑.md", f"{d:%m-%d}", k, False))
+    # 보충 호(--backfill, 2026-12-08 사용자 지시 "필요해 만들어" — 컴퓨터가 꺼져 있던 날의 호를 뒤늦게 만들 때):
+    # R-2 뒤에 만들어진 브리핑에 실렸더라도 발행일이 R-2 이하인 노트는 후보에 넣는다(그때 켜져 있었다면 R-2 까지 수집됐을 자료).
+    cut = R - datetime.timedelta(days=2)
+    nlate = 0
+    if getattr(a, "backfill", False):
+        for bf in sorted(bdir.glob("*데일리브리핑.md")):
+            m = re.match(r"(\d\d)_(\d\d)_(\d\d) ", bf.name)
+            if not m:
+                continue
+            try:
+                bd = datetime.date(2000 + int(m.group(1)), int(m.group(2)), int(m.group(3)))
+            except ValueError:
+                continue
+            if bd > cut:
+                plan.append((bf, f"{bd:%m-%d}+", 2, True))
+    for bf, label, k, late in plan:
         if not bf.exists():
             continue
         for stem in re.findall(r"\[\[([^\]|]+)(?:\|[^\]]*)?\]\]", bf.read_text(encoding="utf-8")):
@@ -289,7 +307,15 @@ def cmd_candidates(a):
             note = ROOT / "20_Notes" / (stem + ".md")
             if not note.exists():
                 continue
-            info = _note_info(note, R); info["brief"] = f"{d:%m-%d}"; info["lag"] = k
+            info = _note_info(note, R); info["brief"] = label; info["lag"] = k
+            if late:                                             # 보충 풀: 발행일이 R-2 이하이고 정밀요약을 마친 노트만
+                try:
+                    pub = datetime.date.fromisoformat(info["date"][:10])
+                except ValueError:
+                    continue
+                if pub > cut or front(note).get("status") != "detailed":
+                    continue
+                nlate += 1
             info["score"] += 1 if k == 2 else 0                  # 가장 최근 수집분 우선
             hit = None
             if gpt_items:                                        # GPT 가 이미 실은 자료와 같은 문서 — 후보에서 뺀다
@@ -303,6 +329,9 @@ def cmd_candidates(a):
     rows.sort(key=lambda r: (-r["score"], r["lag"], -r["pages"]))
     print(f"# KIAT 브리프 소재 후보 — 실행일 R={R}, 대상 브리핑 R-2~R-{1 + a.days}, 후보 {len(rows)}건(이미 쓴 노트 {nused}건"
           f"{f' · GPT 가 실은 자료와 같은 문서 {len(gpt_out)}건' if gpt_out else ''} 제외)")
+    if getattr(a, "backfill", False):
+        print(f"# 보충 호: R-2({cut}) 뒤에 만들어진 브리핑에서 발행일이 {cut} 이하인 노트 {nlate}건을 함께 본다(브리핑 표시 끝의 '+'). "
+              "여기 나열되지 않은 노트는 고르지 않는다.")
     print("# 점수는 원문 분량·발행 시점·해외 여부만 본 기초 점수다. 주제 적합성·한국 관련성·문서 성격은 규칙 §2 로 직접 판단한다.")
     for r in rows[: a.top]:
         print(f"[{r['score']:>2}] {r['brief']} | {r['pages']:>3}쪽 {r['chars']:>7,}자 | 발행 {r['date'][:10]} | {r['src'][:18]} | {r['ind']}"
@@ -336,7 +365,7 @@ def cmd_candidates(a):
             print(f"# ! GPT 채택 주제 안내 실패({type(e).__name__}: {e}) — 위 후보 목록은 그대로 쓴다")
     if recent:
         print("# 최근 사용(주제·기관 중복 회피용):")
-        for d, b, w in recent[-5:]:
+        for d, b, w in sorted(recent, key=lambda x: x[0])[-5:]:      # 기록 순서가 아니라 호 날짜 순(보충 호는 나중에 덧붙는다)
             print(f"#  {d} 브리프: {b} / 워치: {' ; '.join(w)}")
 
 
@@ -822,7 +851,10 @@ def main(argv=None):
     c.add_argument("--item", type=int, default=None); c.set_defaults(fn=cmd_check)
     f = sub.add_parser("fit"); f.add_argument("manuscript"); f.set_defaults(fn=cmd_fit)
     k = sub.add_parser("candidates"); k.add_argument("--date", default=None); k.add_argument("--days", type=int, default=7)
-    k.add_argument("--top", type=int, default=30); k.add_argument("--no-gpt-sync", action="store_true"); k.set_defaults(fn=cmd_candidates)
+    k.add_argument("--top", type=int, default=30); k.add_argument("--no-gpt-sync", action="store_true")
+    k.add_argument("--backfill", action="store_true",
+                   help="보충 호(꺼져 있던 날의 호를 뒤늦게 만들 때): R-2 뒤 브리핑에 실린 노트 중 발행일이 R-2 이하인 것도 후보에 넣는다")
+    k.set_defaults(fn=cmd_candidates)
     vp = sub.add_parser("verify-prep"); vp.add_argument("manuscript"); vp.add_argument("--note", action="append", default=[], required=True)
     vp.add_argument("--out", required=True); vp.add_argument("--force", action="store_true")
     vp.add_argument("--items", default=None, help="동향워치 원고의 항목 범위만(예: 1-5) — --note 도 그 범위의 항목 수만큼")

@@ -6,25 +6,30 @@
  "python": "3.14.0",
  "node": "v24.20.0",
  "notes": 1323,
- "raws": 3474,
+ "raws": 3482,
  "counts": {
-  "scripts": 38,
+  "scripts": 39,
   "config": 8,
   "templates": 1,
   "site": 45,
   "kit_tools": 10,
-  "memory": 18
+  "memory": 19
  },
  "files": [
   {
    "path": "00_먼저_읽기.md",
    "bytes": 14705,
-   "sha256": "484f44201eae9f40"
+   "sha256": "355f6125c6053666"
   },
   {
    "path": "claude/memory/always-sync-github.md",
    "bytes": 2569,
    "sha256": "9c054395d816a1ff"
+  },
+  {
+   "path": "claude/memory/backfill-missed-issues.md",
+   "bytes": 2284,
+   "sha256": "79d858d50ff9540e"
   },
   {
    "path": "claude/memory/bash-tool-long-heredoc.md",
@@ -53,8 +58,8 @@
   },
   {
    "path": "claude/memory/MEMORY.md",
-   "bytes": 7945,
-   "sha256": "233d40e3564242e1"
+   "bytes": 8454,
+   "sha256": "56bbbdad04be65ce"
   },
   {
    "path": "claude/memory/policywiki-daily-timing.md",
@@ -68,8 +73,8 @@
   },
   {
    "path": "claude/memory/policywiki-night-job-failures.md",
-   "bytes": 5765,
-   "sha256": "f799e9e2843b20a0"
+   "bytes": 6546,
+   "sha256": "426c9532ad106066"
   },
   {
    "path": "claude/memory/policywiki-output-rules.md",
@@ -178,8 +183,8 @@
   },
   {
    "path": "project/CLAUDE.md",
-   "bytes": 161488,
-   "sha256": "f2208a87b6a8ffa1"
+   "bytes": 172603,
+   "sha256": "a9af522cb89775b0"
   },
   {
    "path": "project/GPT에이전트_KIAT브리프_프롬프트.md",
@@ -238,8 +243,8 @@
   },
   {
    "path": "project/PolicyWiki/.site/mkdocs.yml",
-   "bytes": 10855,
-   "sha256": "9ce107d1e5c5a22a"
+   "bytes": 11216,
+   "sha256": "1b4fd83edbd3ec94"
   },
   {
    "path": "project/PolicyWiki/.site/mkdocs_preview.yml",
@@ -443,8 +448,8 @@
   },
   {
    "path": "project/PolicyWiki/config/settings.yaml",
-   "bytes": 23340,
-   "sha256": "a527834de859d5d0"
+   "bytes": 24844,
+   "sha256": "c1a5fe7f2750255c"
   },
   {
    "path": "project/PolicyWiki/config/sources.yaml",
@@ -497,6 +502,11 @@
    "sha256": "5d24deac9ecbe0a2"
   },
   {
+   "path": "project/PolicyWiki/scripts/catchup.py",
+   "bytes": 17631,
+   "sha256": "45d1f6a0ec35955c"
+  },
+  {
    "path": "project/PolicyWiki/scripts/check_integrity.py",
    "bytes": 7350,
    "sha256": "3f12724afe8e9657"
@@ -513,8 +523,8 @@
   },
   {
    "path": "project/PolicyWiki/scripts/daily.py",
-   "bytes": 2124,
-   "sha256": "82e79de1fbe68e45"
+   "bytes": 3391,
+   "sha256": "29147ad36375da1a"
   },
   {
    "path": "project/PolicyWiki/scripts/drop_note.py",
@@ -573,8 +583,8 @@
   },
   {
    "path": "project/PolicyWiki/scripts/kdi_backfill.py",
-   "bytes": 5585,
-   "sha256": "5a0e728f25d85a5d"
+   "bytes": 7809,
+   "sha256": "8b7c4c00a61c57f3"
   },
   {
    "path": "project/PolicyWiki/scripts/kiat_domestic.py",
@@ -588,8 +598,8 @@
   },
   {
    "path": "project/PolicyWiki/scripts/kiat_source_tool.py",
-   "bytes": 45835,
-   "sha256": "0e9302e84128fb11"
+   "bytes": 47959,
+   "sha256": "ec9530db78de0aca"
   },
   {
    "path": "project/PolicyWiki/scripts/koreanize_backlog.py",
@@ -653,8 +663,8 @@
   },
   {
    "path": "project/PolicyWiki_채팅운영_마스터프롬프트.md",
-   "bytes": 144350,
-   "sha256": "41e0b6edc1b3fc95"
+   "bytes": 145231,
+   "sha256": "36a0e006f74655dd"
   },
   {
    "path": "project/이식키트/만들기/make_data_zip.py",

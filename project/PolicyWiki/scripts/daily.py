@@ -9,6 +9,23 @@ import koreanize_backlog
 import build_daily_brief, refresh_wiki, check_integrity
 import send_brief_mail, publish_site
 
+try:        # 보충 수집(2026-12-08 사용자 지시 "며칠 꺼졌다 켜졌을 때 수집이 스스로 깊이 훑어") — 이 모듈이 어떻게 되든 평소 수집은 돈다
+    import catchup
+except Exception:
+    catchup = None
+    print(f"[오류] catchup 불러오기 실패\n{traceback.format_exc()}")
+
+
+def _cu(name):
+    """catchup 의 단계 하나(begin·deep·finish)를 step() 에 넘길 모양으로."""
+    def run():
+        if catchup is None:
+            print("  보충 수집 모듈을 불러오지 못했다 — 건너뜀")
+            return
+        getattr(catchup, name)()
+    return run
+
+
 def step(name, fn):
     print(f"\n===== {name} =====")
     try:
@@ -20,11 +37,17 @@ def main():
     import common
     step("0. 해시 색인 재구축(중복방지 자가치유)",
          lambda: print(f"  해시 {common.rebuild_hash_index()}개"))
+    # 0.5 — 마지막 수집에서 며칠 지났는지 보고, 쉰 밤이 있으면 이번 실행의 메일 조회 기간·수집처 상한을 늘린다(catchup.py)
+    step("0.5 보충 수집 판정(며칠 쉬었는지)", _cu("begin"))
     step("1. 이메일 수집", ingest_email.run)
     step("2. RSS 수집", ingest_rss.run)
     step("3. 웹 크롤링", ingest_web.main)
     step("3.5 네이버 카페", ingest_navercafe.run)
     step("3.7 KDI 경제정책정보", ingest_kdi_policy.run)
+    # 3.8·3.9 — 쉰 밤이 있었으면 KDI 목록을 뒤쪽까지 훑고, 이번 실행을 '수집함'으로 적는다.
+    #   ('=====' 줄이 수집 현황 판정(collect_status.py)의 수집처 구간을 끊으므로 이 단계의 출력은 수집처 집계에 들어가지 않는다)
+    step("3.8 보충 수집 - KDI 깊이 훑기", _cu("deep"))
+    step("3.9 수집 상태 기록", _cu("finish"))
     step("4. 문서 처리(PDF/기사)", process.main)
     # 수집 시 번역 실패로 영문으로 남은 요약을 매일 소화(2026-09-13 — 9월분 12% 잔류 재발 방지)
     step("4.6 영문 요약 한글화 잔량", koreanize_backlog.run)
