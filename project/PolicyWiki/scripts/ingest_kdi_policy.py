@@ -272,7 +272,7 @@ def collect_view_url(url: str) -> bool:
 
 
 def scan_since(kind: str, since: str, first: int = 1, last: int = 40, cap: int = 40,
-               deadline: float = None, dry: bool = False, floor_pages: int = 0) -> dict:
+               deadline: float = None, dry: bool = False, floor_pages: int = 0, until: str = "") -> dict:
     """kind 목록을 first 쪽부터 뒤로 넘기며 since(YYYY-MM-DD) 이후 발행분을 collect_item 에 넘긴다.
     평소 수집(run)과 보충 수집(kdi_backfill.scan → catchup.py)이 함께 쓴다.
 
@@ -283,6 +283,8 @@ def scan_since(kind: str, since: str, first: int = 1, last: int = 40, cap: int =
     멈추는 곳: 한 쪽이 통째로 since 앞(끝까지 훑음) · 목록 끝 · 신규 cap 건 · deadline(time.time() 값) ·
                eiec 연속 실패 · 목록 접근 실패 · last 쪽.
     dry=True 면 수집하지 않고 '아직 안 본 것'만 센다(색인·원본을 건드리지 않는다 — 시험·점검용).
+    until(YYYY-MM-DD)을 주면 그 날짜 뒤 발행분과 날짜 없는 줄은 건드리지 않는다 — 받아 두기(catchup.py reserve)가
+      지난 기간만 훑을 때 쓴다(그 뒤 발행분은 평소 수집의 몫). 그렇게 지나친 건수가 반환의 later 에 실린다.
     반환: {new, skip, done, fail, old(기간 밖), old_unseen(기간 밖인데 처음 보는 것), unseen,
            pages(읽은 쪽 수), complete(끝까지 훑었는가), why(멈춘 까닭)}
     """
@@ -332,6 +334,9 @@ def scan_since(kind: str, since: str, first: int = 1, last: int = 40, cap: int =
                 late.append((item_id, title, series, pub))
                 continue
             handled.add(item_id)
+            if until and (not pub or pub > until):         # 받아 두기: 그 뒤 발행분·날짜 모르는 줄은 평소 수집의 몫
+                count["later"] += 1
+                continue
             key = canon(kind, item_id)
             if pub and pub < since and not floor:
                 count["old"] += 1
@@ -353,7 +358,7 @@ def scan_since(kind: str, since: str, first: int = 1, last: int = 40, cap: int =
     else:
         why = f"{last}쪽 한도"
 
-    if late and complete:                              # 날짜 있는 줄을 끝까지 본 뒤에만
+    if late and complete and not until:                              # 날짜 있는 줄을 끝까지 본 뒤에만
         urls = load_index().get("urls", {})
         for item_id, title, series, pub in late:
             if item_id in handled:                     # 이번에 날짜 있는 줄로 이미 본 항목(또는 앞에서 처리한 사본)
@@ -367,6 +372,8 @@ def scan_since(kind: str, since: str, first: int = 1, last: int = 40, cap: int =
                 why, complete = stop, False
                 break
     out = {k: count[k] for k in ("new", "skip", "done", "fail", "old", "old_unseen", "unseen")}
+    if until:
+        out["later"] = count["later"]
     out.update(pages=pages, complete=complete, why=why)
     return out
 

@@ -212,3 +212,5 @@ catchup:
   kdi_cap_day: 80          # 그 밖의 시간: 목록마다 최대 건수
   kdi_max_pages: 40        # 목록마다 넘겨 보는 최대 쪽수
   give_up_runs: 6          # 이 횟수만큼 돌아도 끝까지 못 훑으면 그만두고 health.log 에 적는다
+  reserve_quiet: 20        # 받아 두기(catchup.py reserve): 문서 처리를 기다리는 원본이 이 건수 이하인 수집 실행에서 받아 둔 자료를 함께 처리한다
+  reserve_max_pages: 60    # 받아 두기: 목록마다 넘겨 보는 최대 쪽수

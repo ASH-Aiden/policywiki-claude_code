@@ -44,11 +44,14 @@ def page_rows(kind: str, pg: int):
 
 
 def scan(kind: str, since: str, first: int = 1, last: int = 40, cap: int = 40,
-         deadline: float = None, dry: bool = False) -> dict:
+         deadline: float = None, dry: bool = False, until: str = "") -> dict:
     """kind 목록을 first 쪽부터 뒤로 넘기며 since(YYYY-MM-DD) 이후 발행분을 collect_item 에 넘긴다.
     평소 수집과 같은 ingest_kdi_policy.scan_since 를 부른다(바닥 쪽 없이 — 날짜만으로 끊는다).
+    until 을 주면 그 날짜 뒤 발행분은 건드리지 않는다(받아 두기 — catchup.py reserve).
     반환: {new, skip, done, fail, old, old_unseen, unseen, pages(읽은 쪽 수), complete(끝까지 훑었는가), why(멈춘 까닭)}
     """
+    if until:
+        return K.scan_since(kind, since, first, last, cap, deadline, dry=dry, until=until)
     return K.scan_since(kind, since, first, last, cap, deadline, dry=dry)
 
 

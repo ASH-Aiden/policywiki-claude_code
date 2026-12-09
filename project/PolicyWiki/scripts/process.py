@@ -291,6 +291,17 @@ def process_one(pdf: pathlib.Path, source: str, source_url: str, idx: dict,
     print(f"  → 노트: {note.name}  | 산업: {', '.join(inds)}  | {status}")
     return True
 
+def _held_files(files) -> set:
+    """수집이 적은 날에 처리하려고 받아 둔 원본(catchup.py reserve — 2026-12-09 사용자 지시) 가운데 아직 풀리지 않은 것.
+    풀렸거나 기한이 됐으면, 또는 상태를 읽지 못하면 빈 집합(= 전부 처리한다)."""
+    try:
+        import catchup
+        hold = catchup.held()
+        return {f for f in files if catchup.rel(f) in hold} if hold else set()
+    except Exception:
+        return set()
+
+
 def main():
     idx = load_index()
     cat = load_catalog_meta()                    # url → 카탈로그 항목(제목·시리즈)
@@ -307,6 +318,10 @@ def main():
     raw = folder("raw")
     files = sorted([p for ext in ("*.pdf", "*.html", "*.htm")
                     for p in raw.rglob(ext)])
+    hold = _held_files(files)                    # 수집이 적은 날에 처리하려고 받아 둔 원본(catchup.py reserve)
+    if hold:
+        files = [f for f in files if f not in hold]
+        print(f"  받아 둔 자료 {len(hold)}건은 이번에 처리하지 않는다(수집이 적은 날에 처리 — python scripts/catchup.py status)")
     done = 0
     for f in files:
         src, url, title, series, pdate, inds = url_map.get(

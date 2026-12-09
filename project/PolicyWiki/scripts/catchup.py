@@ -25,14 +25,30 @@ daily.py 의 세 단계:
 상한 늘리기와 메일 기간 넓히기는 공백을 알아챈 첫 실행에서만 한다(이어서 하는 실행은 KDI 남은 목록만).
 
 상태 파일 99_Logs/collect_state.json 은 이 도구만 쓴다(손으로 고치지 않는다):
-  last_ok(마지막으로 수집 단계를 끝낸 실행의 시작 시각) · pending(덜 끝난 보충) · history(보충 수집 기록 최근 20건)
+  last_ok(마지막으로 수집 단계를 끝낸 실행의 시작 시각) · pending(덜 끝난 보충) · history(보충 수집 기록 최근 20건) ·
+  reserve(받아 둔 자료 — 아래 '받아 두기')
 설정: config/settings.yaml 의 catchup(없으면 아래 DEF). enabled: false 면 판정도 보충도 하지 않고 시각만 적는다.
+
+받아 두기(2026-12-09 사용자 지시 "2는 진행하고 … 2는 이번주 내에 수집량이 적은날 주제 선정에 이용하는걸로해"):
+  밀린 발행분을 한꺼번에 넣으면 그날 수집분이 불어나 새벽 정밀요약의 하룻밤 상한을 넘긴다. 그래서 reserve 는 그 기간
+  발행분의 원본만 받아 두고(색인에는 '본 것'으로 적힌다) 문서 처리(process.py — 노트화)는 미룬다. process.py 는
+  held() 가 돌려주는 원본을 건너뛴다(상태를 읽지 못하면 전부 처리한다).
+  풀리는 때: ① 수집 실행의 3.8단계(reserve_check)에서 문서 처리를 기다리는 원본(waiting_raw — 최근 3일 안에 받은 것 중
+  처리 기록이 없는 것, 받아 둔 것 제외)이 reserve_quiet(20)건 이하일 때. 마지막 수집과 같은 날이거나 12시간이 안 된 실행 ·
+  쉰 밤 뒤의 보충 실행 · 통신이 안 된 실행은 수집량으로 정하지 않는다 ② 늦어도 by 날짜(기본 그 주 일요일)의 실행 —
+  날짜가 되면 held() 가 빈 집합을 돌려주므로 3.8단계가 돌지 않아도 처리된다 ③ release 로 손수.
+  풀린 실행의 문서 처리에서 노트가 되어 그날 데일리브리핑과 그 뒤의 주제 선정 후보에 들어간다.
 
   python scripts/catchup.py status                              # 상태와, 지금 수집이 돌면 어떻게 될지(읽기만)
   python scripts/catchup.py plan <마지막 수집 ISO> <지금 ISO>     # 계산만(시험용 — 아무것도 쓰지 않는다)
   python scripts/catchup.py mark [ISO]                          # 그 시각(기본 지금)에 수집을 마친 것으로 적는다 — 처음 한 번
   python scripts/catchup.py sweep <YYYY-MM-DD> [초=1500] [상한=80]   # 손으로: 그 날짜 이후 KDI 발행분을 지금 깊이 훑는다
         (뒤에 process.py → build_daily_brief.py → refresh_wiki.py → check_integrity.py. 다른 수집·정밀요약이 도는 동안에는 금지)
+  python scripts/catchup.py reserve <시작일> <끝일> [--by YYYY-MM-DD] [--quiet N] [--seconds N] [--cap N]
+        # 받아 두기: 그 기간(끝일 포함) KDI 발행분을 지금 깊이 훑어 원본만 받아 둔다(끝일 뒤 발행분은 건드리지 않는다).
+        # 덜 훑었거나 중간에 끊겼으면 같은 명령을 다시 돌린다 — 이어서 받고, 앞선 실행이 받아 놓고 적지 못한 원본도 색인에서
+        # 다시 찾아 함께 적는다(적히기 전에 수집이 돌면 그 원본은 그날 그대로 처리된다). 다른 수집·정밀요약이 도는 동안에는 금지
+  python scripts/catchup.py release                             # 받아 둔 것을 지금 푼다 — 다음 문서 처리에서 노트가 된다
 시험용 환경변수: PW_COLLECT_STATE(다른 상태 파일) · PW_CATCHUP_NOW(지금 시각 ISO) · PW_CATCHUP_DRY=1(KDI 를 수집하지 않고
 세기만) · PW_CATCHUP_OFFLINE=1(통신 안 됨으로 본다).
 """
@@ -44,7 +60,7 @@ import socket
 import sys
 import time
 
-from common import SETTINGS, SOURCES, vault
+from common import SETTINGS, SOURCES, folder, vault
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -53,7 +69,8 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 DEF = {"enabled": True, "dawn_factor": 2, "max_factor": 4, "dawn_kdi_seconds": 150, "dawn_kdi_until": "03:30",
-       "day_kdi_seconds": 1500, "kdi_cap_dawn": 25, "kdi_cap_day": 80, "kdi_max_pages": 40, "give_up_runs": 6}
+       "day_kdi_seconds": 1500, "kdi_cap_dawn": 25, "kdi_cap_day": 80, "kdi_max_pages": 40, "give_up_runs": 6,
+       "reserve_quiet": 20, "reserve_max_pages": 60}
 KINDS = ("material", "domestic", "international")           # 빨리 밀리는 정책자료부터
 KNAME = {"material": "정책자료", "domestic": "국내연구자료", "international": "해외연구자료"}
 _RUN = {"begun": False, "plan": None, "start": None, "deep": None, "applied": []}
@@ -176,6 +193,211 @@ def online() -> bool:
     return False
 
 
+# ───────── 받아 두기 — 밀린 발행분의 원본만 지금 받아 두고, 문서 처리(노트화)는 수집이 적은 날로 미룬다 ─────────
+RAW_EXT = ("*.pdf", "*.html", "*.htm")                      # process.py 가 문서로 처리하는 원본
+
+
+def rel(p) -> str:
+    """볼트 상대경로('/' 구분) — 받아 둔 원본을 가리키는 이름."""
+    p = pathlib.Path(p)
+    try:
+        return p.relative_to(vault()).as_posix()
+    except ValueError:
+        try:
+            return p.resolve().relative_to(vault().resolve()).as_posix()
+        except Exception:
+            return p.as_posix()
+
+
+def raw_since(ts: float) -> list:
+    """ts(time.time() 값) 이후에 생긴 원본의 볼트 상대경로."""
+    root, out = folder("raw"), set()
+    for ext in RAW_EXT:
+        for p in root.rglob(ext):
+            try:
+                if p.stat().st_mtime >= ts:
+                    out.add(rel(p))
+            except OSError:
+                pass
+    return sorted(out)
+
+
+def kdi_unprocessed(since: str, until: str) -> list:
+    """색인에 적힌 KDI 수집분 가운데 발행일이 그 기간(끝일 포함)이고, 원본이 있는데 문서 처리 기록이 없는 것(볼트 상대경로).
+    받아 두기가 끊겨 상태 파일에 적지 못한 원본을 다음 실행이 다시 찾으려고 쓴다."""
+    from common import load_index
+    idx = load_index()
+    done = {rel(v["file"]) for v in (idx.get("processed") or {}).values() if isinstance(v, dict) and v.get("file")}
+    out = set()
+    for v in (idx.get("urls") or {}).values():
+        if not isinstance(v, dict) or not v.get("path") or not str(v.get("source") or "").startswith("KDI"):
+            continue
+        if not (since <= str(v.get("date") or "")[:10] <= until):
+            continue
+        r = rel(v["path"])
+        if r not in done and (vault() / r).is_file():
+            out.add(r)
+    return sorted(out)
+
+
+def _reserved(st: dict):
+    """아직 풀리지 않은 '받아 둔 자료'(없으면 None)."""
+    r = st.get("reserve")
+    return r if isinstance(r, dict) and r.get("files") and not r.get("released") else None
+
+
+def held() -> set:
+    """process.py 가 이번에 건너뛸 원본(볼트 상대경로). 받아 둔 것이 없거나 풀렸거나 기한(by)이 됐으면 빈 집합."""
+    r = _reserved(load())
+    if not r or now().date().isoformat() >= str(r.get("by") or ""):
+        return set()
+    return set(r["files"])
+
+
+def waiting_raw(days: int = 3) -> int:
+    """문서 처리를 기다리는 원본 수 — 최근 days 일 안에 받은 원본 가운데 색인에 처리 기록이 없는 것(받아 둔 것 제외).
+    '수집이 적은 실행'인지 보는 값이다. 그 실행이 새로 받은 것에, 낮에 따로 받아 아직 처리하지 않은 것이 더해진다."""
+    from common import load_index
+    done = {v.get("file") for v in (load_index().get("processed") or {}).values() if isinstance(v, dict)}
+    r = _reserved(load())
+    hold = set(r["files"]) if r else set()
+    ts, n = time.time() - days * 86400, 0
+    for ext in RAW_EXT:
+        for p in folder("raw").rglob(ext):
+            try:
+                if p.stat().st_mtime >= ts and str(p) not in done and rel(p) not in hold:
+                    n += 1
+            except OSError:
+                pass
+    return n
+
+
+def _free(st: dict, r: dict, why: str):
+    r["released"] = now().isoformat(timespec="seconds")
+    r["why"] = why
+    hist = st.setdefault("history", [])
+    hist.append({"at": r["released"], "reserve": "released", "files": len(r["files"]), "why": why})
+    del hist[:-20]
+    save(st)
+
+
+def reserve_check():
+    """3.8단계(문서 처리 앞): 받아 둔 자료를 이번 실행에서 처리하게 풀지 정한다 — 수집이 적은 실행이면 푼다."""
+    st = load()
+    r = _reserved(st)
+    if not r:
+        return
+    t = now()
+    by = str(r.get("by") or "")
+    quiet = int(cfg()["reserve_quiet"] if r.get("quiet") is None else r["quiet"])
+    head = f"  받아 둔 자료 {len(r['files'])}건({r.get('since', '')}~{r.get('until', '')} 발행분)"
+    tail = f"(늦어도 {by} 실행에서 처리)"
+    if t.date().isoformat() >= by:
+        _free(st, r, f"기한({by})")
+        print(f"{head} — 기한이 되어 이번 실행에서 처리한다")
+        return
+    start = _RUN.get("start") if _RUN.get("begun") else None
+    if not start:
+        print(f"{head} 대기 — 판정 단계가 돌지 않았다 {tail}")
+        return
+    try:
+        last = datetime.datetime.fromisoformat(st["last_ok"])
+    except Exception:
+        last = None
+    p = _RUN.get("plan")
+    if last and (last.date() == start.date() or (start - last).total_seconds() < 12 * 3600):
+        print(f"{head} 대기 — 마지막 수집({st['last_ok'][:16]}) 뒤 얼마 안 된 실행이라 수집량으로 정하지 않는다 {tail}")
+    elif p and p.get("new_gap"):
+        print(f"{head} 대기 — 쉰 밤 뒤의 보충 실행이라 수집량으로 정하지 않는다 {tail}")
+    elif not online():
+        print(f"{head} 대기 — 통신이 되지 않는다 {tail}")
+    else:
+        got = waiting_raw()
+        if got <= quiet:
+            _free(st, r, f"문서 처리를 기다리는 원본 {got}건(기준 {quiet}건 이하)")
+            print(f"{head} — 문서 처리를 기다리는 원본이 {got}건(기준 {quiet}건 이하)이라 이번 실행에서 함께 처리한다")
+        else:
+            print(f"{head} 대기 — 문서 처리를 기다리는 원본 {got}건(기준 {quiet}건 이하일 때 처리) {tail}")
+
+
+def _reserve_cmd(a: list):
+    """reserve <시작일> <끝일> [--by YYYY-MM-DD] [--quiet N] [--seconds N] [--cap N] — 그 기간 발행분을 지금 받아만 둔다."""
+    pos, opt, i = [], {}, 0
+    while i < len(a):
+        if a[i].startswith("--"):
+            opt[a[i][2:]] = a[i + 1] if i + 1 < len(a) else ""
+            i += 2
+        else:
+            pos.append(a[i])
+            i += 1
+    if len(pos) != 2:
+        print(__doc__)
+        sys.exit(2)
+    since, until = pos
+    if datetime.date.fromisoformat(since) > datetime.date.fromisoformat(until):
+        sys.exit("시작일이 끝일보다 늦다")
+    t = now()
+    c = cfg()
+    old = _reserved(load()) or {}
+    by = opt.get("by") or old.get("by") or (t.date() + datetime.timedelta(days=6 - t.weekday())).isoformat()
+    datetime.date.fromisoformat(by)
+    quiet = int(opt.get("quiet") or (c["reserve_quiet"] if old.get("quiet") is None else old["quiet"]))
+    import ingest_kdi_policy as K
+    import kdi_backfill as KB
+    lists = (SOURCES.get("kdi_policy") or {}).get("lists") or list(K.LISTS)
+    dry = bool(os.environ.get("PW_CATCHUP_DRY"))
+    cap = int(opt.get("cap") or c["kdi_cap_day"])
+    last = max(int(c["kdi_max_pages"]), int(c["reserve_max_pages"]))
+    t0 = time.time()
+    deadline = t0 + int(opt.get("seconds") or c["day_kdi_seconds"])
+    res = {}
+    for kind in KINDS:
+        if kind not in lists:
+            continue
+        print(f"[받아 두기] {KNAME[kind]} — {since}~{until} 발행분, 신규 상한 {cap}건" + (" (세기만)" if dry else ""), flush=True)
+        r = KB.scan(kind, since, 1, last, cap, deadline, dry=dry, until=until)
+        res[kind] = r
+        print(f"  → 신규 {r['new']}건 · 제외/중복 {r['skip']}건 · 아직 안 본 것 {r['unseen']}건 · 이미 본 것 {r['done']}건 · 실패 {r['fail']}건"
+              f" · 뒤 날짜라 지나친 것 {r.get('later', 0)}건 · {r['pages']}쪽 읽음 — "
+              + ("끝까지 훑음" if r["complete"] else f"덜 훑음({r['why']})"), flush=True)
+    if dry:
+        print("세기만 했다 — 아무것도 적지 않는다")
+        return
+    got = set(raw_since(t0 - 2))                             # 이번 실행이 받은 원본
+    found = set(kdi_unprocessed(since, until))               # 색인에서 다시 찾는다 — 앞선 실행이 끊겨 적지 못한 것까지
+    files = sorted(set(old.get("files") or []) | got | found)
+    if not files:
+        print("받아 둘 원본이 없다 — 받아 둔 자료로 적지 않는다")
+        return
+    made = t.isoformat(timespec="seconds")
+    st = load()
+    st["reserve"] = {"since": min(since, old.get("since") or since), "until": max(until, old.get("until") or until),
+                     "by": by, "quiet": quiet, "made": old.get("made") or made, "files": files,
+                     "scan": {k: {x: v[x] for x in ("new", "skip", "fail", "pages", "complete", "why")} for k, v in res.items()},
+                     "released": "", "why": ""}
+    hist = st.setdefault("history", [])
+    hist.append({"at": made, "reserve": "made", "files": len(files), "new": len(got), "since": since, "until": until, "by": by, "quiet": quiet})
+    del hist[:-20]
+    save(st)
+    print(f"받아 둔 자료: 모두 {len(files)}건(이번 실행에서 새로 받은 것 {len(got)}건) — 문서 처리는 미룬다. 문서 처리를 기다리는 원본이 {quiet}건 이하인 "
+          f"수집 실행에서, 늦어도 {by} 실행에서 노트가 된다.")
+    left = [KNAME[k] for k, v in res.items() if not v["complete"]]
+    if left:
+        print(f"  ! 덜 훑은 목록: {'·'.join(left)} — 같은 명령을 다시 돌리면 이어서 받는다")
+    if by <= t.date().isoformat():
+        print("  ! 기한이 오늘 이전이라 다음 문서 처리에서 바로 처리된다")
+
+
+def _release_cmd():
+    st = load()
+    r = _reserved(st)
+    if not r:
+        print("받아 둔 자료가 없다(또는 이미 풀렸다)")
+        return
+    _free(st, r, "손으로 풂")
+    print(f"받아 둔 자료 {len(r['files'])}건을 풀었다 — 다음 문서 처리(process.py)에서 노트가 된다")
+
+
 def _left(p: dict) -> list:
     return [k for k in KINDS if not p["kdi"].get(k)]
 
@@ -222,6 +444,10 @@ def begin():
 
 
 def deep():
+    try:
+        reserve_check()                                                  # 받아 둔 자료를 이번 실행에서 처리할지(문서 처리 앞)
+    except Exception as e:
+        print(f"  받아 둔 자료: 판정하지 못했다({type(e).__name__}) — 기한이 되면 그대로 처리된다")
     p = _RUN.get("plan")
     if not p:
         print("  해당 없음")
@@ -314,6 +540,14 @@ def _status():
     print(f"마지막 수집: {st.get('last_ok', '(기록 없음)')}")
     if st.get("pending"):
         print(f"덜 끝난 보충: {json.dumps(st['pending'], ensure_ascii=False)}")
+    r = st.get("reserve")
+    if isinstance(r, dict) and r.get("files"):
+        if r.get("released"):
+            print(f"받아 둔 자료: {len(r['files'])}건 — {r['released'][:16]} 에 풀림({r.get('why', '')})")
+        else:
+            print(f"받아 둔 자료: {len(r['files'])}건({r.get('since', '')}~{r.get('until', '')} 발행분, {str(r.get('made', ''))[:16]} 에 받음) — "
+                  f"문서 처리를 기다리는 원본이 {r.get('quiet')}건 이하인 수집 실행에서, 늦어도 {r.get('by')} 실행에서 처리"
+                  + ("" if held() else " [기한이 됨 — 다음 문서 처리에서 처리]"))
     for ev in (st.get("history") or [])[-3:]:
         print(f"기록: {json.dumps(ev, ensure_ascii=False)[:400]}")
     p = plan(st, t)
@@ -348,6 +582,10 @@ def main():
             r = KB.scan(kind, a[1], 1, int(cfg()["kdi_max_pages"]), cap, deadline, dry=bool(os.environ.get("PW_CATCHUP_DRY")))
             print(f"  → 신규 {r['new']}건 · 제외/중복 {r['skip']}건 · 아직 안 본 것 {r['unseen']}건 · 이미 본 것 {r['done']}건 · 실패 {r['fail']}건"
                   f" · {r['pages']}쪽 읽음 — " + ("끝까지 훑음" if r["complete"] else f"덜 훑음({r['why']})"))
+    elif a[:1] == ["reserve"]:
+        _reserve_cmd(a[1:])
+    elif a[:1] == ["release"]:
+        _release_cmd()
     else:
         print(__doc__)
         sys.exit(2)
