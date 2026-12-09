@@ -1,11 +1,13 @@
 """KDI 경제정책정보 깊이 훑기 — 컴퓨터가 며칠 꺼져 있던 뒤의 보충 수집(토큰 0).
 
-평소 수집(ingest_kdi_policy.run)은 목록 2쪽만 훑는다. '정책자료'(부처 보도자료)는 하루 수십 건이 올라와
-며칠만 쉬어도 그 사이 항목이 2쪽 밖으로 밀리고, 다음 수집은 다시 1~2쪽만 보므로 영영 들어오지 않는다
-(2026-12-07 실측: 12-03~12-07 의 172건이 3~11쪽에 있었다. 국내연구·해외연구 목록은 2쪽이 일주일치라 밀리지 않았다).
+평소 수집(ingest_kdi_policy.run)은 2026-12-09 부터 날짜 기준이다 — 목록마다 최근 3일(kdi_policy.lookback_days)
+발행분이 있는 쪽까지 뒤로 넘기며 본다. (그 전에는 맨 위 2쪽만 봐서, 하루 60~90건이 올라오는 '정책자료'는 평소에도
+하루 20~50건을 보지 못했고, 며칠 쉬면 그 사이 항목이 통째로 밀려났다 — 2026-12-07 실측: 12-03~12-07 의 172건이
+3~11쪽에 있었다.) 평소 수집이 보는 3일보다 오래 쉬었을 때의 공백은 이 도구가 메운다.
 
 이 도구는 목록을 뒤로 넘기며 '이 날짜 이후' 항목을 수집 스크립트의 collect_item 에 넘긴다 —
-선별(제외 제목·발행기관 게이트)·중복 차단·저장 규칙은 평소 수집과 같다.
+선별(제외 제목·발행기관 게이트)·중복 차단·저장 규칙은 평소 수집과 같다. 훑는 일 자체도 평소 수집과 같은
+ingest_kdi_policy.scan_since 가 한다(여기의 scan 은 그것을 부르는 얇은 껍데기다).
 
 2026-12-08 부터 daily.py 가 스스로 부른다(사용자 지시 "며칠 꺼졌다 켜졌을 때 수집이 스스로 깊이 훑어"):
 마지막 수집에서 36시간 넘게 지났으면 catchup.py 가 scan() 으로 세 목록을 1쪽부터 훑는다. 손으로 돌릴 일은 드물다.
@@ -21,12 +23,8 @@
 (색인 파일을 서로 덮어쓴다).
 """
 import collections
-import re
 import sys
 import time
-
-import requests
-from bs4 import BeautifulSoup
 
 import ingest_kdi_policy as K
 from common import load_index
@@ -41,85 +39,17 @@ KINDS = ("domestic", "international", "material")
 
 
 def page_rows(kind: str, pg: int):
-    """목록 한 쪽의 (id, 제목, 기관, 발행일) — ingest_kdi_policy.list_items 와 같은 규칙으로 읽는다."""
-    url = f"{K.BASE}/policy/{kind}List.do" + (f"?pg={pg}" if pg > 1 else "")
-    r = requests.get(url, headers=K.HEADERS, timeout=60)
-    r.raise_for_status()
-    soup = BeautifulSoup(r.text, "html.parser")
-    rows, seen = [], set()
-    for a in soup.select(f'a[href*="{kind}View.do?"]'):
-        m = re.search(r"[?&](?:ac|num)=(\d+)", a.get("href", ""))
-        if not m or m.group(1) in seen:
-            continue
-        st = a.find("strong")
-        raw = re.sub(r"\s+", " ", (st.get_text(" ", strip=True) if st else a.get_text(" ", strip=True))).strip()
-        if len(raw) < 6:
-            continue
-        seen.add(m.group(1))
-        rows.append((m.group(1), *K.split_title(raw)))
-    return rows
+    """목록 한 쪽의 (id, 제목, 기관, 발행일) — 수집 스크립트의 것을 그대로 쓴다."""
+    return K.page_rows(kind, pg)
 
 
 def scan(kind: str, since: str, first: int = 1, last: int = 40, cap: int = 40,
          deadline: float = None, dry: bool = False) -> dict:
     """kind 목록을 first 쪽부터 뒤로 넘기며 since(YYYY-MM-DD) 이후 발행분을 collect_item 에 넘긴다.
-
-    이미 본 항목은 통신 없이 지나가므로 1쪽부터 훑어도 싸다(평소 수집이 1회 상한에 걸려 남긴 것도 여기서 줍는다).
-    멈추는 곳: 한 쪽이 통째로 since 앞(끝까지 훑음) · 목록 끝 · 신규 cap 건 · deadline(time.time() 값) ·
-               eiec 연속 실패 · 목록 접근 실패 · last 쪽.
-    dry=True 면 수집하지 않고 '아직 안 본 것'만 센다(색인·원본을 건드리지 않는다 — 시험·점검용).
-    반환: {new, skip, done, fail, old, unseen, pages(읽은 쪽 수), complete(끝까지 훑었는가), why(멈춘 까닭)}
+    평소 수집과 같은 ingest_kdi_policy.scan_since 를 부른다(바닥 쪽 없이 — 날짜만으로 끊는다).
+    반환: {new, skip, done, fail, old, old_unseen, unseen, pages(읽은 쪽 수), complete(끝까지 훑었는가), why(멈춘 까닭)}
     """
-    count = collections.Counter()
-    why, complete, pages = "", False, 0
-    urls = load_index().get("urls", {}) if dry else None
-    for pg in range(first, last + 1):
-        if deadline and time.time() >= deadline:
-            why = "시간"
-            break
-        try:
-            rows = page_rows(kind, pg)
-        except Exception as e:
-            print(f"    ! 목록 접근 실패({kind} {pg}쪽): {type(e).__name__}")
-            why = "목록 접근 실패"
-            break
-        pages += 1
-        if not rows:
-            complete, why = True, "목록 끝"
-            break
-        dated = [d for _, _, _, d in rows if d]
-        if dated and max(dated) < since:
-            complete, why = True, "기간 끝"
-            break
-        for item_id, title, series, pub in rows:
-            if pub and pub < since:
-                count["old"] += 1
-                continue
-            if dry:
-                count["done" if K.canon(kind, item_id) in urls else "unseen"] += 1
-                continue
-            if K.eiec_tripped():
-                why = "eiec 연속 실패"
-                break
-            if count["new"] >= cap:
-                why = f"신규 상한 {cap}건"
-                break
-            if deadline and time.time() >= deadline:
-                why = "시간"
-                break
-            t0 = time.time()
-            res = K.collect_item(kind, item_id, title, series, pub)
-            count[res] += 1
-            if time.time() - t0 > 0.25:              # 통신을 한 항목 뒤에만 쉰다(제목만 보고 거른 것·이미 본 것은 통신이 없다)
-                time.sleep(0.8)
-        if why:
-            break
-        time.sleep(0.5)
-    else:
-        why = f"{last}쪽 한도"
-    out = {k: count[k] for k in ("new", "skip", "done", "fail", "old", "unseen")}
-    out.update(pages=pages, complete=complete, why=why)
-    return out
+    return K.scan_since(kind, since, first, last, cap, deadline, dry=dry)
 
 
 def probe(since: str, last: int):

@@ -1,12 +1,12 @@
 {
  "name": "PolicyWiki_이식키트",
- "made": "2026-12-08",
+ "made": "2026-12-09",
  "old_root": "D:/Claude/LLM 위키/산업정책",
  "old_home": "C:/Users/coxc2",
  "python": "3.14.0",
  "node": "v24.20.0",
- "notes": 1323,
- "raws": 3482,
+ "notes": 1339,
+ "raws": 3531,
  "counts": {
   "scripts": 39,
   "config": 8,
@@ -19,7 +19,7 @@
   {
    "path": "00_먼저_읽기.md",
    "bytes": 14705,
-   "sha256": "355f6125c6053666"
+   "sha256": "d7df6309cfd45e62"
   },
   {
    "path": "claude/memory/always-sync-github.md",
@@ -58,8 +58,8 @@
   },
   {
    "path": "claude/memory/MEMORY.md",
-   "bytes": 8454,
-   "sha256": "56bbbdad04be65ce"
+   "bytes": 8494,
+   "sha256": "b91a4cfdf465fa4c"
   },
   {
    "path": "claude/memory/policywiki-daily-timing.md",
@@ -73,8 +73,8 @@
   },
   {
    "path": "claude/memory/policywiki-night-job-failures.md",
-   "bytes": 6546,
-   "sha256": "426c9532ad106066"
+   "bytes": 6806,
+   "sha256": "f1451e9ffa2bc532"
   },
   {
    "path": "claude/memory/policywiki-output-rules.md",
@@ -183,8 +183,8 @@
   },
   {
    "path": "project/CLAUDE.md",
-   "bytes": 172603,
-   "sha256": "a9af522cb89775b0"
+   "bytes": 180523,
+   "sha256": "65628490b2c27a9b"
   },
   {
    "path": "project/GPT에이전트_KIAT브리프_프롬프트.md",
@@ -243,8 +243,8 @@
   },
   {
    "path": "project/PolicyWiki/.site/mkdocs.yml",
-   "bytes": 11216,
-   "sha256": "1b4fd83edbd3ec94"
+   "bytes": 11429,
+   "sha256": "ff6e1e0b8ff4c39c"
   },
   {
    "path": "project/PolicyWiki/.site/mkdocs_preview.yml",
@@ -453,8 +453,8 @@
   },
   {
    "path": "project/PolicyWiki/config/sources.yaml",
-   "bytes": 35381,
-   "sha256": "767d4c8fa4f39c2c"
+   "bytes": 36294,
+   "sha256": "765fa7ce0f63914d"
   },
   {
    "path": "project/PolicyWiki/config/taxonomy.yaml",
@@ -563,8 +563,8 @@
   },
   {
    "path": "project/PolicyWiki/scripts/ingest_kdi_policy.py",
-   "bytes": 12548,
-   "sha256": "b18e05fa9ca7ed8a"
+   "bytes": 22318,
+   "sha256": "fa4c56836365d65f"
   },
   {
    "path": "project/PolicyWiki/scripts/ingest_navercafe.py",
@@ -583,8 +583,8 @@
   },
   {
    "path": "project/PolicyWiki/scripts/kdi_backfill.py",
-   "bytes": 7809,
-   "sha256": "8b7c4c00a61c57f3"
+   "bytes": 5143,
+   "sha256": "3766835888fe3f9f"
   },
   {
    "path": "project/PolicyWiki/scripts/kiat_domestic.py",
@@ -663,8 +663,8 @@
   },
   {
    "path": "project/PolicyWiki_채팅운영_마스터프롬프트.md",
-   "bytes": 145231,
-   "sha256": "36a0e006f74655dd"
+   "bytes": 146324,
+   "sha256": "630ecc48b8b619d6"
   },
   {
    "path": "project/이식키트/만들기/make_data_zip.py",
