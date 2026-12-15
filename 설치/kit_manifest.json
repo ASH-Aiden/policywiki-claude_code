@@ -1,14 +1,14 @@
 {
  "name": "PolicyWiki_이식키트",
- "made": "2026-12-09",
+ "made": "2026-12-16",
  "old_root": "D:/Claude/LLM 위키/산업정책",
  "old_home": "C:/Users/coxc2",
  "python": "3.14.0",
  "node": "v24.20.0",
- "notes": 1339,
- "raws": 3570,
+ "notes": 1460,
+ "raws": 3877,
  "counts": {
-  "scripts": 39,
+  "scripts": 40,
   "config": 8,
   "templates": 1,
   "site": 45,
@@ -19,7 +19,7 @@
   {
    "path": "00_먼저_읽기.md",
    "bytes": 14705,
-   "sha256": "1b95bb327e610d2d"
+   "sha256": "7f903b7f2482a03a"
   },
   {
    "path": "claude/memory/always-sync-github.md",
@@ -68,8 +68,8 @@
   },
   {
    "path": "claude/memory/policywiki-daily-timing.md",
-   "bytes": 2955,
-   "sha256": "a25d92b334db1bbd"
+   "bytes": 3338,
+   "sha256": "e33c7d081f2c4224"
   },
   {
    "path": "claude/memory/policywiki-frontmatter-scan.md",
@@ -128,8 +128,8 @@
   },
   {
    "path": "claude/scheduled-tasks/policywiki-kiat-brief/SKILL.md",
-   "bytes": 42198,
-   "sha256": "97cb4dfa75df567a"
+   "bytes": 45516,
+   "sha256": "58436477a96c1062"
   },
   {
    "path": "claude/scheduled-tasks/policywiki-weekly-briefing/SKILL.md",
@@ -188,8 +188,8 @@
   },
   {
    "path": "project/CLAUDE.md",
-   "bytes": 188575,
-   "sha256": "921eddb1819e1590"
+   "bytes": 191387,
+   "sha256": "ff3277ba026b1d7d"
   },
   {
    "path": "project/GPT에이전트_KIAT브리프_프롬프트.md",
@@ -248,8 +248,8 @@
   },
   {
    "path": "project/PolicyWiki/.site/mkdocs.yml",
-   "bytes": 11429,
-   "sha256": "ff6e1e0b8ff4c39c"
+   "bytes": 12056,
+   "sha256": "fc7819321aa95c17"
   },
   {
    "path": "project/PolicyWiki/.site/mkdocs_preview.yml",
@@ -453,8 +453,8 @@
   },
   {
    "path": "project/PolicyWiki/config/settings.yaml",
-   "bytes": 25115,
-   "sha256": "873f4b477133dd1f"
+   "bytes": 25827,
+   "sha256": "f622d5703e0573e2"
   },
   {
    "path": "project/PolicyWiki/config/sources.yaml",
@@ -638,8 +638,8 @@
   },
   {
    "path": "project/PolicyWiki/scripts/run_mail.py",
-   "bytes": 6079,
-   "sha256": "4e7e115c23f5e8cb"
+   "bytes": 9323,
+   "sha256": "4c6b7192afb0e39a"
   },
   {
    "path": "project/PolicyWiki/scripts/safe_write_note.py",
@@ -648,8 +648,8 @@
   },
   {
    "path": "project/PolicyWiki/scripts/send_brief_mail.py",
-   "bytes": 41503,
-   "sha256": "4dd1e3ccb755c4bf"
+   "bytes": 47056,
+   "sha256": "e43037694dd87e58"
   },
   {
    "path": "project/PolicyWiki/scripts/site_issues.py",
@@ -660,6 +660,11 @@
    "path": "project/PolicyWiki/scripts/site_pages.py",
    "bytes": 71403,
    "sha256": "bb640f0448c49a72"
+  },
+  {
+   "path": "project/PolicyWiki/scripts/stage.py",
+   "bytes": 9069,
+   "sha256": "268ec47fade9317d"
   },
   {
    "path": "project/PolicyWiki/scripts/usage_note.py",

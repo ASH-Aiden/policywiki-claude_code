@@ -33,7 +33,7 @@ send_brief_mail.py - 데일리/주간 브리핑을 이메일로 발송 (SMTP, LL
 
 호출 시점(자동화):
   - 03:05 daily.py 마지막 단계: catchup (전날 놓친 것 처리. 오늘자는 아직 종합 전이므로 제외)
-  - 03:50 Windows 작업 PolicyWiki_Mail: all (오늘자 포함 — PC 종료 10분 전 발송)
+  - 03:50 Windows 작업 PolicyWiki_Mail(run_mail.py): all — 새벽 단계가 끝났는지 stage.py 로 확인한 뒤, 늦어도 04:10 (PC 종료는 04:30)
 """
 import os, sys, json, ssl, smtplib, datetime, pathlib, hashlib, re, unicodedata
 from email.message import EmailMessage
@@ -41,24 +41,41 @@ from common import vault, SETTINGS
 from build_daily_brief import brief_path, target_day
 
 
-def night_failure_hint() -> str:
-    """새벽 Claude 단계가 죽은 원인을 데스크톱 앱 로그(main.log, 최근 30시간)에서 찾아 한 줄로(2026-11-07 진단):
+def app_log_lines() -> list:
+    """데스크톱 앱 로그(main1.log → main.log)의 줄 전부, 오래된 것부터. 못 찾으면 빈 목록.
+    로그 자리: 사용자 계정이면 LOCALAPPDATA, SYSTEM 계정이면 run_daily.bat 이 맞춰 둔 APPDATA 의 옆 폴더. PW_CLAUDE_LOGS 는 시험용."""
+    if os.environ.get("PW_CLAUDE_LOGS"):
+        cands = [pathlib.Path(os.environ["PW_CLAUDE_LOGS"])]
+    else:
+        cands = [pathlib.Path(os.environ.get("LOCALAPPDATA", "")) / "Claude" / "logs"]
+        if os.environ.get("APPDATA"):
+            cands.append(pathlib.Path(os.environ["APPDATA"]).parent / "Local" / "Claude" / "logs")
+    d = next((c for c in cands if (c / "main.log").exists()), None)
+    if d is None:
+        return []
+    out = []
+    for n in ("main1.log", "main.log"):
+        if (d / n).exists():
+            out += (d / n).read_bytes().decode("utf-8", "ignore").splitlines()
+    return [l for l in out if re.match(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d", l)]
+
+
+def night_failure_hint(day=None) -> str:
+    """새벽 Claude 단계가 죽은 원인을 데스크톱 앱 로그(main.log, 최근 30시간)에서 찾아 한 줄로(2026-11-07 진단).
+    day(date)를 주면 **그날 새벽(02:55~04:30)의 줄만** 본다 — 30시간 창에는 어제 새벽도 들어와 어제 실패를 오늘 것으로 읽는다(2026-12-16):
     ①로그인 만료 session_stale_relogin → 예약 세션 시작 실패(앱은 실행한 것으로 기록, 따라잡기 없음, 약 30일 주기)
     ②도구 승인 대기 Not auto-approving(파일명 '~' 등) → 세션 정지. 로그가 없거나 못 읽으면 빈 문자열."""
     try:
-        # 로그 자리: 사용자 계정이면 LOCALAPPDATA, SYSTEM 계정(03:05 작업의 밀린 메일 발송)이면 run_daily.bat 이 맞춰 둔 APPDATA 의 옆 폴더
-        cands = [pathlib.Path(os.environ.get("LOCALAPPDATA", "")) / "Claude" / "logs" / "main.log"]
-        if os.environ.get("APPDATA"):
-            cands.append(pathlib.Path(os.environ["APPDATA"]).parent / "Local" / "Claude" / "logs" / "main.log")
-        log = next((c for c in cands if c.exists()), None)
-        if log is None:
+        lines = app_log_lines()
+        if not lines:
             return ""
-        with open(log, "rb") as fh:
-            fh.seek(max(0, log.stat().st_size - 3_000_000))
-            tail = fh.read().decode("utf-8", "ignore")
-        since = (datetime.datetime.now() - datetime.timedelta(hours=30)).strftime("%Y-%m-%d %H:%M:%S")
-        recent = [l for l in tail.splitlines() if l[:19] >= since]
-        dawn = [l for l in recent if "02:55:00" <= l[11:19] <= "04:10:00"]      # 새벽 작업 시간대의 줄만(낮의 대화 세션 줄과 섞이지 않게)
+        if day is not None:
+            recent = [l for l in lines if l[:10] == day.isoformat() and "02:55:00" <= l[11:19] <= "04:30:00"]
+            dawn = recent
+        else:
+            since = (datetime.datetime.now() - datetime.timedelta(hours=30)).strftime("%Y-%m-%d %H:%M:%S")
+            recent = [l for l in lines if l[:19] >= since]
+            dawn = [l for l in recent if "02:55:00" <= l[11:19] <= "04:10:00"]      # 새벽 작업 시간대의 줄만(낮의 대화 세션 줄과 섞이지 않게)
         hints = []
         # ③사용량 한도(2026-11-27~30 나흘 연속 — 주간 한도가 바닥나 새벽 세션이 시작하자마자 거절됐는데, 낮 세션의 'Not auto-approving' 줄 때문에
         #   '승인 대기'로 잘못 안내됐다). 앱 로그의 "You've hit your weekly limit · resets Nov 30, 4am (Asia/Seoul)" 줄로 판정한다.
@@ -524,6 +541,86 @@ def extra_attachments(path: pathlib.Path) -> list:
     return out
 
 
+def missed_issue_line(path: pathlib.Path) -> str:
+    """바로 전날 호(한글 보고서)가 빠졌으면 한 줄(2026-12-16). 전날 것만 보므로 하루만 나가고, 밀려서 늦게 나가는 메일에는 넣지 않는다."""
+    import stage as ST
+    bd = _brief_day(path)
+    if not bd:
+        return ""
+    r = bd + datetime.timedelta(days=1)                        # 이 메일이 나가는 날
+    prev = r - datetime.timedelta(days=1)
+    if r < datetime.date.today() or ST.issue_ok(prev):
+        return ""
+    return (f"⚠️ 어제({prev.month}월 {prev.day}일) 메일에 실렸어야 할 Claude 한글 보고서(정책브리프·동향워치)는 만들지 못했습니다. "
+            f"까닭: {ST.miss_cause(prev)}.")
+
+
+def last_login():
+    """Claude 앱에 마지막으로 로그인한 때. 앱 로그의 '로그인 열쇠가 새것으로 바뀜' + 2분 안의 '로그인 화면을 나옴' 두 줄이 함께 있을 때만
+    로그인으로 보고(2026-12-07 21:12 실측), settings 의 briefing_mail.login_last 와 견줘 늦은 쪽을 쓴다. 둘 다 없으면 None."""
+    raw = (SETTINGS.get("briefing_mail") or {}).get("login_last")
+    best = None
+    if raw:
+        d = raw if isinstance(raw, datetime.date) else datetime.date.fromisoformat(str(raw)[:10])
+        best = datetime.datetime.combine(d, datetime.time(12, 0))
+    try:
+        key = None
+        for l in app_log_lines():
+            if "[signin]" not in l:
+                continue
+            t = datetime.datetime.strptime(l[:19], "%Y-%m-%d %H:%M:%S")
+            if "cookie sessionKey set" in l and "replaced another key: yes" in l:
+                key = t
+            elif "left the sign in pages" in l and key and t - key <= datetime.timedelta(minutes=2):
+                best = max(best, t) if best else t
+    except Exception as ex:
+        print(f"  ! 앱 로그에서 로그인 시각을 찾지 못함(설정값으로 계산): {ex}")
+    return best
+
+
+def login_line(now=None) -> str:
+    """Claude 앱 로그인 만료(로그인 뒤 약 login_days 일)가 login_warn_days 일 안이면 한 줄(2026-12-16).
+    만료 뒤 첫 03시 작업부터 멈추므로 그 전날까지 다시 로그인하라고 적는다. 예상일이 지나고도 같은 일수까지는 알린다."""
+    c = SETTINGS.get("briefing_mail") or {}
+    days, warn = int(c.get("login_days", 30)), int(c.get("login_warn_days", 5))
+    now = now or datetime.datetime.now()
+    last = last_login()
+    if not last or warn <= 0:
+        return ""
+    exp = last + datetime.timedelta(days=days)
+    left = (exp.date() - now.date()).days
+    if left > warn or left < -warn:
+        return ""
+    stop = datetime.datetime.combine(exp.date(), datetime.time(3, 0))      # 처음으로 멈추는 새벽 작업
+    if stop <= exp:
+        stop += datetime.timedelta(days=1)
+    by = stop.date() - datetime.timedelta(days=1)
+
+    def k(d):
+        return f"{d.month}월 {d.day}일({WD[d.weekday()]})"
+    if now < stop and by >= now.date():
+        return (f"⚠️ Claude 앱 로그인이 {k(exp.date())}에 만료될 것으로 보입니다. "
+                f"{k(by)}까지 앱에서 로그아웃한 뒤 다시 로그인해 주세요. 넘기면 {k(stop.date())} 새벽 작업부터 멈춥니다.")
+    return (f"⚠️ Claude 앱 로그인 만료 예상일({k(exp.date())})이 지났습니다. 아직 다시 로그인하지 않으셨다면 오늘 앱에서 다시 로그인해 주세요. "
+            "로그인이 끊기면 새벽 작업이 멈춥니다.")
+
+
+def top_notices(path: pathlib.Path) -> list:
+    """데일리 메일 맨 위의 안내 줄(빠진 호 · 로그인 만료). 하나가 실패해도 나머지와 발송은 계속된다."""
+    out = []
+    bd = _brief_day(path)
+    if not bd or bd < datetime.date.today() - datetime.timedelta(days=1):      # 밀린 메일에는 넣지 않는다(같은 안내가 여러 통에 되풀이되지 않게)
+        return out
+    for name, fn in (("빠진 호", lambda: missed_issue_line(path)), ("로그인 만료", login_line)):
+        try:
+            s = fn()
+            if s:
+                out.append(s)
+        except Exception as ex:
+            print(f"  ! {name} 안내 확인 실패(발송은 계속): {ex}")
+    return out
+
+
 def send_one(path: pathlib.Path, dry: bool, force: bool, test: bool = False) -> bool:
     c = cfg()
     if not c["enabled"] or not c["to"]:
@@ -558,6 +655,10 @@ def send_one(path: pathlib.Path, dry: bool, force: bool, test: bool = False) -> 
             print(f"  ! 사용량 경고 확인 실패: {ex}")
         if usage_warn:
             body_txt = usage_warn + "\n\n" + body_txt
+    # 빠진 호 · 로그인 만료 안내(2026-12-16 발송 안정화): 사용량 주의와 같은 자리, 각각 한 줄
+    notices = top_notices(path) if is_daily else []
+    if notices:
+        body_txt = "\n\n".join(notices) + "\n\n" + body_txt
     atts = daily_attachments(ctx, path) if is_daily else []
     if dry:
         print(f"[메일][dry] 발송 대상: '{subject}' → {c['to']} ({len(text)}자)")
@@ -597,6 +698,9 @@ def send_one(path: pathlib.Path, dry: bool, force: bool, test: bool = False) -> 
             fh.write(f"{datetime.datetime.now().isoformat(timespec='seconds')}\t사용량 주의: {path.name}"
                      f"\t{usage_warn.split(').')[0]})\n")
         print(f"  ⚠ 사용량 주의 문장 포함: {path.name}")
+    for n in notices:
+        with open(vault() / "99_Logs" / "health.log", "a", encoding="utf-8") as fh:
+            fh.write(f"{datetime.datetime.now().isoformat(timespec='seconds')}\t메일 안내: {path.name}\t{n}\n")
     msg.set_content(body_txt)
     # 첨부(2026-11-22 개정): '오늘의 브리프' 메일 = 한글 보고서(hwpx) + 같은 내용의 PDF + 선정목록 md(+ 첨부 폴더의 그 밖 파일).
     # 브리핑 md 는 붙이지 않는다 — 다만 붙일 것이 하나도 없으면(선정목록 생성까지 실패) 예전처럼 브리핑 md 를 붙인다.
