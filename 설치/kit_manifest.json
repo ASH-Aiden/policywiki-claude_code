@@ -128,8 +128,8 @@
   },
   {
    "path": "claude/memory/source-expansion.md",
-   "bytes": 1393,
-   "sha256": "9df4ef18d1a522d3"
+   "bytes": 1640,
+   "sha256": "2bc8a170c66857c1"
   },
   {
    "path": "claude/memory/subagent-results-to-file-first.md",
@@ -213,8 +213,8 @@
   },
   {
    "path": "project/CLAUDE.md",
-   "bytes": 197254,
-   "sha256": "54356e28435a2fca"
+   "bytes": 197547,
+   "sha256": "9f39035d2a04ef54"
   },
   {
    "path": "project/GPT에이전트_KIAT브리프_프롬프트.md",
@@ -483,8 +483,8 @@
   },
   {
    "path": "project/PolicyWiki/config/sources.yaml",
-   "bytes": 79256,
-   "sha256": "1c908635ec2514c9"
+   "bytes": 79830,
+   "sha256": "27295ba36186e4d5"
   },
   {
    "path": "project/PolicyWiki/config/taxonomy.yaml",
@@ -528,8 +528,8 @@
   },
   {
    "path": "project/PolicyWiki/scripts/build_watch_xlsx.py",
-   "bytes": 16333,
-   "sha256": "016a8b512ae05c39"
+   "bytes": 16341,
+   "sha256": "75658ad84ad22473"
   },
   {
    "path": "project/PolicyWiki/scripts/catchup.py",

@@ -54,7 +54,7 @@ COUNTRY_RX = [
 ]
 SRC_COUNTRY = [
     # 2026-12-16 더한 수집처는 이름으로 나라를 안다(나라 고르기 규칙이 이 값을 쓴다)
-    (r"\bNIST\b|반도체산업협회|데이터혁신센터", "미국"), (_JP_NEW, "일본"), (r"프랑스 (?:기업총국|경제부|전략계획)", "프랑스"), (r"독일 (?:연방|의회)", "독일"), (r"NSTC", "대만"), (r"NITI Aayog", "인도"),
+    (r"\bNIST\b|\bETO\b|반도체산업협회|데이터혁신센터", "미국"), (_JP_NEW, "일본"), (r"프랑스 (?:기업총국|경제부|전략계획)", "프랑스"), (r"독일 (?:연방|의회)", "독일"), (r"NSTC", "대만"), (r"NITI Aayog", "인도"),
     (r"상하이시|베이징시|광둥성|중국 (?:국가|시장감독|인터넷정보|과학기술부)", "중국"), (r"캐나다 혁신", "캐나다"), (r"WIPO", "국제"),
     (r"White House|DOE|에너지부|CRS|NSF|CSIS|CSET|ITIF|RAND|Brookings|McKinsey|Kearney|PIIE|Hudson|AEI|Carnegie", "미국"), (r"Fraunhofer", "독일"),
     (r"METI|JETRO|IPA|JRI|NRI|CRIEPI|JSIM|일본|経済産業省", "일본"), (r"MIIT|공업정보화부|CAICT", "중국"),

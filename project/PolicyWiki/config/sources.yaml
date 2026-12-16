@@ -718,6 +718,17 @@ rss_sources:
       - "\\bAI\\b|artificial intelligence|energy|batter|semiconductor|mineral|quantum|manufactur|robot|hydrogen|nuclear|drug discovery|supply chain|data cent|space|advanced material|biotech"
     exclude_title_patterns:
       - "ADHD|autism|health service|vulnerab|school|children|event|fellowship|horizon scan call"
+
+  - name: "미국 ETO Scout"   # 공식 통로 확인(2026-12-17) — 신흥기술관측소, 신흥기술·중국 기술 자료 해설
+    group: "엑셀 RSS"
+    feed_url: "https://eto.tech/rss.xml"
+    max_new_per_run: 1
+    skip_older_days: 30
+    first_pdf_only: true
+    include_topic_patterns:
+      - "semiconductor|\\bchips?\\b|\\bAI\\b|robot|quantum|batter|biotech|patent|supply chain|export control|China|Chinese|critical mineral|manufactur"
+    exclude_title_patterns:
+      - "^Updates? to|Latest Data Added|Announcing|introducing|webinar|event|podcast|hiring"
   # ===== 첫 묶음 끝 =====
 
 
