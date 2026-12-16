@@ -1,6 +1,6 @@
 {
  "name": "PolicyWiki_이식키트",
- "made": "2026-12-16",
+ "made": "2026-12-17",
  "old_root": "D:/Claude/LLM 위키/산업정책",
  "old_home": "C:/Users/coxc2",
  "python": "3.14.0",
@@ -13,13 +13,13 @@
   "templates": 1,
   "site": 45,
   "kit_tools": 10,
-  "memory": 24
+  "memory": 25
  },
  "files": [
   {
    "path": "00_먼저_읽기.md",
    "bytes": 14705,
-   "sha256": "ed838c35ddca51e5"
+   "sha256": "99df21a03120038b"
   },
   {
    "path": "claude/memory/always-sync-github.md",
@@ -42,14 +42,19 @@
    "sha256": "f7f8b9956873f22d"
   },
   {
+   "path": "claude/memory/claude-duet.md",
+   "bytes": 1145,
+   "sha256": "e2d5d72ab14274f8"
+  },
+  {
    "path": "claude/memory/design-not-ai-looking.md",
    "bytes": 1614,
    "sha256": "febd8dc08c850fb8"
   },
   {
    "path": "claude/memory/improvement-backlog.md",
-   "bytes": 3345,
-   "sha256": "eabfc23e942c9527"
+   "bytes": 3424,
+   "sha256": "9f3dc9c893ac7e16"
   },
   {
    "path": "claude/memory/kiat-eval-protocol.md",
@@ -73,8 +78,8 @@
   },
   {
    "path": "claude/memory/MEMORY.md",
-   "bytes": 9994,
-   "sha256": "95b3c244053a1c0e"
+   "bytes": 10263,
+   "sha256": "f4baeba9e1040555"
   },
   {
    "path": "claude/memory/policywiki-daily-timing.md",
@@ -208,8 +213,8 @@
   },
   {
    "path": "project/CLAUDE.md",
-   "bytes": 196476,
-   "sha256": "71179dd5915c98a4"
+   "bytes": 197254,
+   "sha256": "54356e28435a2fca"
   },
   {
    "path": "project/GPT에이전트_KIAT브리프_프롬프트.md",
@@ -468,8 +473,8 @@
   },
   {
    "path": "project/PolicyWiki/config/KIAT_브리프_작성규칙.md",
-   "bytes": 70217,
-   "sha256": "96cd360e39718bf6"
+   "bytes": 79060,
+   "sha256": "a670461a0caaa001"
   },
   {
    "path": "project/PolicyWiki/config/settings.yaml",
