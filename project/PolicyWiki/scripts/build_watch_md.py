@@ -306,6 +306,11 @@ def domestic_lines(dom: dict, no: int) -> list[str]:
             L.append("")
     except Exception:
         pass
+    try:                                        # 선정 점수표(2026-12-16)
+        import kiat_select as KS
+        L += KS.table_lines(str(dom.get("period", "")))
+    except Exception as ex:
+        print(f"  ! 주간 국내 동향 선정 점수표 실패: {ex}")
     try:                                        # 편집 평가 결과(항목별 점수·판정)
         import kiat_eval as KE
         L += KE.table_lines(f"국내_{dom.get('period')}")
@@ -429,6 +434,11 @@ def build(brief: pathlib.Path, out: pathlib.Path | None = None) -> pathlib.Path 
             L += KE.table_lines(str(e.get("date", "")))
         except Exception as ex:
             print(f"  ! 편집 평가 요약 실패(선정목록은 계속): {ex}")
+        try:                                    # 선정 점수표(2026-12-16 — kiat_select.py 가 남긴 채점 기록)
+            import kiat_select as KS
+            L += KS.table_lines(str(e.get("date", "")))
+        except Exception as ex:
+            print(f"  ! 선정 점수표 실패(선정목록은 계속): {ex}")
         sel = e.get("selection") if isinstance(e.get("selection"), dict) else {}
         rej = [cell(_txt(r)) for r in (sel.get("rejected") or []) if _txt(r)]
         if rej:

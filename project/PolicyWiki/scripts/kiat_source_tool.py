@@ -13,6 +13,7 @@
 
 규칙 문서: config/KIAT_브리프_작성규칙.md (§3 원문 분석 절차)
 """
+import collections
 import argparse
 import hashlib
 import pathlib
@@ -196,18 +197,22 @@ def _note_info(note: pathlib.Path, ref: "datetime.date") -> dict:
                 url=fm.get("source_url", ""), date=fm.get("date", ""), ind=(re.search(r"^\s+-\s*(.+)$", body[:1500], flags=re.M) or [None, ""])[1],
                 one=(m.group(1).strip() if m else "")[:150], pages=0, chars=0, flags=[])
     raw = ROOT / fm.get("file", "") if fm.get("file") else None
+    host = re.sub(r"^https?://([^/]+).*$", r"\1", info["url"])
+    info.update(kr=0, age=None, pdf=bool(raw and raw.suffix.lower() == ".pdf"))
     if not raw or not raw.exists():
         info["flags"].append("원본없음")
+    elif host.endswith(".kr"):                                   # 국내 자료는 일간 후보가 아니다 — 원문을 열지 않는다
+        info["pages"] = int(fm.get("pages") or 0) if str(fm.get("pages") or "").isdigit() else 0
     elif raw.suffix.lower() == ".pdf":
         try:
             pg = pdf_pages(raw); info["pages"] = len(pg); info["chars"] = sum(len(t) for t in pg)
+            info["kr"] = sum(bool(re.search(r"Korea|韓国|韩国|한국", t)) for t in pg)
             if pg and info["chars"] / len(pg) < 100:
                 info["flags"].append("이미지PDF")
         except Exception as e:                                   # 깨진 PDF
             info["flags"].append(f"PDF오류")
     else:
         info["chars"] = len(raw.read_text(encoding="utf-8", errors="replace")); info["pages"] = max(1, round(info["chars"] / 1800))
-    host = re.sub(r"^https?://([^/]+).*$", r"\1", info["url"])
     if host.endswith(".kr"):
         info["flags"].append("국내기관")
     if info["chars"] and info["chars"] < 5000 or "/biznews/" in info["url"]:
@@ -215,21 +220,17 @@ def _note_info(note: pathlib.Path, ref: "datetime.date") -> dict:
     age = None
     try:
         age = (ref - datetime.date.fromisoformat(info["date"][:10])).days
-        if age > 90:
-            info["flags"].append("구판")
+        if age > 60:
+            info["flags"].append("60일 지남")
     except ValueError:
-        pass
-    sc = 0
-    sc += 2 if info["pages"] >= 12 else 1 if info["pages"] >= 5 else 0
-    sc += 1 if 30 <= info["pages"] <= 150 else 0
-    sc += 2 if age is not None and age <= 30 else 1 if age is not None and age <= 60 else 0
-    sc += 0 if "국내기관" in info["flags"] else 2
-    sc += 1 if any(k.lower() in (info["src"] + " " + info["url"]).lower() for k in THINK + GOV) else 0
-    sc -= 5 if "단신" in info["flags"] else 0
-    sc -= 6 if ("원본없음" in info["flags"] or "PDF오류" in info["flags"]) else 0
-    sc -= 2 if "구판" in info["flags"] else 0
-    info["score"] = sc
+        info["flags"].append("발행일 모름")
+    info["age"] = age
+    info["score"] = 0                                            # 순서는 cmd_candidates 가 kiat_select.pre_score 로 매긴다(2026-12-16)
     return info
+
+
+FAIL = ("국내기관", "원본없음", "PDF오류", "단신", "60일 지남", "발행일 모름")      # 규칙 §2.2 — 도구가 보는 조건
+WIDEN, ENOUGH = 28, 8                                             # 조건을 지킨 후보가 8건이 안 되면 R-29 까지 거슬러 올라간다
 
 
 def _gpt_adopted(R, no_sync: bool):
@@ -277,7 +278,7 @@ def cmd_candidates(a):
     rows, seen, nused = [], set(), 0
     bdir = ROOT / "40_Reports" / "데일리브리핑"
     plan = []                                                    # (브리핑 파일, 표시, 며칠 전 수집분인가, 보충 풀인가)
-    for k in range(2, 2 + a.days):
+    for k in range(2, 2 + max(a.days, WIDEN)):
         d = R - datetime.timedelta(days=k)
         plan.append((bdir / f"{d:%y_%m_%d} 데일리브리핑.md", f"{d:%m-%d}", k, False))
     # 보충 호(--backfill, 2026-12-08 사용자 지시 "필요해 만들어" — 컴퓨터가 꺼져 있던 날의 호를 뒤늦게 만들 때):
@@ -295,7 +296,19 @@ def cmd_candidates(a):
                 continue
             if bd > cut:
                 plan.append((bf, f"{bd:%m-%d}+", 2, True))
+    plan.sort(key=lambda x: not x[3])                            # 보충 풀(+)을 먼저 본다
+    far = 1 + a.days
+    import kiat_select as KS
+    try:
+        view = KS.vault_view(R)
+    except Exception as e:
+        view = None; print(f"# ! 이슈별 국내 자료 수를 세지 못했다({type(e).__name__}) — 4번 점수는 0으로 나온다")
+    fails = collections.Counter()
     for bf, label, k, late in plan:
+        if not late and k > 1 + a.days:
+            if len(rows) >= ENOUGH:
+                break
+            far = k
         if not bf.exists():
             continue
         for stem in re.findall(r"\[\[([^\]|]+)(?:\|[^\]]*)?\]\]", bf.read_text(encoding="utf-8")):
@@ -316,7 +329,11 @@ def cmd_candidates(a):
                 if pub > cut or front(note).get("status") != "detailed":
                     continue
                 nlate += 1
-            info["score"] += 1 if k == 2 else 0                  # 가장 최근 수집분 우선
+            miss = [f for f in info["flags"] if f in FAIL]
+            if miss:
+                fails[miss[0]] += 1; continue
+            info["b"] = KS.brief_of(stem, view) if view else dict(title=info["title"], one=info["one"], demand=0, ind=info["ind"], country="", issue="")
+            info["score"] = KS.pre_score(info, info["b"])
             hit = None
             if gpt_items:                                        # GPT 가 이미 실은 자료와 같은 문서 — 후보에서 뺀다
                 try:
@@ -327,14 +344,16 @@ def cmd_candidates(a):
                 gpt_out.append((info, hit[0], hit[1])); continue
             rows.append(info)
     rows.sort(key=lambda r: (-r["score"], r["lag"], -r["pages"]))
-    print(f"# KIAT 브리프 소재 후보 — 실행일 R={R}, 대상 브리핑 R-2~R-{1 + a.days}, 후보 {len(rows)}건(이미 쓴 노트 {nused}건"
+    print(f"# KIAT 브리프 소재 후보 — 실행일 R={R}, 대상 브리핑 R-2~R-{far}, 조건을 지킨 후보 {len(rows)}건(이미 쓴 노트 {nused}건"
           f"{f' · GPT 가 실은 자료와 같은 문서 {len(gpt_out)}건' if gpt_out else ''} 제외)")
     if getattr(a, "backfill", False):
         print(f"# 보충 호: R-2({cut}) 뒤에 만들어진 브리핑에서 발행일이 {cut} 이하인 노트 {nlate}건을 함께 본다(브리핑 표시 끝의 '+'). "
               "여기 나열되지 않은 노트는 고르지 않는다.")
-    print("# 점수는 원문 분량·발행 시점·해외 여부만 본 기초 점수다. 주제 적합성·한국 관련성·문서 성격은 규칙 §2 로 직접 판단한다.")
+    if fails:
+        print("# 조건 미달로 뺀 것: " + " · ".join(f"{k} {n}건" for k, n in fails.most_common()))
+    print("# 대괄호 안은 채점표에 올릴 순서를 정하는 예비 점수다(낱말·분량·시점). 실제 점수는 규칙 §2.3 의 질문에 원문을 보고 답해 매긴다.")
     for r in rows[: a.top]:
-        print(f"[{r['score']:>2}] {r['brief']} | {r['pages']:>3}쪽 {r['chars']:>7,}자 | 발행 {r['date'][:10]} | {r['src'][:18]} | {r['ind']}"
+        print(f"[{r['score']:>2}] {r['brief']} | {r['pages']:>3}쪽 {r['chars']:>7,}자 | 발행 {r['date'][:10]} | {r['src'][:18]} | {r['ind']} | {r['b'].get('country') or '-'}"
               f"{(' | ' + '·'.join(r['flags'])) if r['flags'] else ''}\n     노트: {r['stem']}\n     {r['one']}")
     # GPT 에이전트가 이미 실은 주제(2026-12-03 사용자 지시) — 같은 문서는 위에서 뺐고, 같은 사안을 다룬 다른 자료는 선정할 때 직접 뺀다
     for ln in gpt_notes:
@@ -363,6 +382,11 @@ def cmd_candidates(a):
                                                       "label": GB.adopted_line(it), "how": how} for info, it, how in gpt_out])
         except Exception as e:
             print(f"# ! GPT 채택 주제 안내 실패({type(e).__name__}: {e}) — 위 후보 목록은 그대로 쓴다")
+    if rows and not getattr(a, "no_sheet", False):
+        try:
+            KS.make_sheet(R.isoformat(), [dict(stem=r["stem"], pages=r["pages"], pdf=r["pdf"], date=r["date"]) for r in rows])
+        except Exception as e:
+            print(f"# ! 채점표를 만들지 못했다({type(e).__name__}: {e}) — 규칙 §2.3 으로 직접 견줘 고른다")
     if recent:
         print("# 최근 사용(주제·기관 중복 회피용):")
         for d, b, w in sorted(recent, key=lambda x: x[0])[-5:]:      # 기록 순서가 아니라 호 날짜 순(보충 호는 나중에 덧붙는다)
@@ -851,7 +875,8 @@ def main(argv=None):
     c.add_argument("--item", type=int, default=None); c.set_defaults(fn=cmd_check)
     f = sub.add_parser("fit"); f.add_argument("manuscript"); f.set_defaults(fn=cmd_fit)
     k = sub.add_parser("candidates"); k.add_argument("--date", default=None); k.add_argument("--days", type=int, default=7)
-    k.add_argument("--top", type=int, default=30); k.add_argument("--no-gpt-sync", action="store_true")
+    k.add_argument("--top", type=int, default=20); k.add_argument("--no-gpt-sync", action="store_true")
+    k.add_argument("--no-sheet", action="store_true", help="채점표를 만들지 않는다(보기만)")
     k.add_argument("--backfill", action="store_true",
                    help="보충 호(꺼져 있던 날의 호를 뒤늦게 만들 때): R-2 뒤 브리핑에 실린 노트 중 발행일이 R-2 이하인 것도 후보에 넣는다")
     k.set_defaults(fn=cmd_candidates)

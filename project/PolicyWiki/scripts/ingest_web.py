@@ -39,6 +39,44 @@ def _imp_profile(url: str):
     return None
 
 
+# 브라우저라고 적어 보내면 응답을 멈추고, 프로그램 그대로 알리면 바로 여는 곳(캐나다 정부, 2026-12-16) — settings.yaml `plain_hosts`
+_PLAIN = [str(h).lower() for h in (SETTINGS.get("plain_hosts") or [])]
+
+
+def ua(url: str):
+    """그 주소에 보낼 머리말(plain_hosts 면 requests 기본값 그대로)"""
+    host = (urllib.parse.urlparse(url).hostname or "").lower()
+    return None if any(host == h or host.endswith("." + h) for h in _PLAIN) else HEADERS
+
+
+# ★ 묶음(sources.yaml 의 group, 2026-12-16): 한꺼번에 더한 수집처가 그날 유입을 불리지 않게 실행 1회의 합계를 group_max 로 막는다.
+#   이 묶음의 누리집이 접근을 막으면(403 등) 지문을 바꿔 다시 들어가지 않고 물러난다.
+_GROUP: dict = {}
+_STAY_OUT = {(urllib.parse.urlparse(str(u)).hostname or "").lower()
+             for x in (SOURCES.get("web_sources") or []) + (SOURCES.get("rss_sources") or []) if x.get("group")
+             for u in [x.get("list_url"), x.get("feed_url")] + list(x.get("list_urls") or []) if u}
+
+
+def room(site: dict, default: int = 3) -> int:
+    """이 수집처가 이번 실행에서 더 받을 수 있는 건수"""
+    n, g = int(site.get("max_new_per_run", default)), site.get("group")
+    cap = (SOURCES.get("group_max") or {}).get(g) if g else None
+    return n if cap is None else min(n, max(0, int(cap) - _GROUP.get(g, 0)))
+
+
+def took(site: dict, n: int):
+    if site.get("group"):
+        _GROUP[site["group"]] = _GROUP.get(site["group"], 0) + n
+
+
+def rotate(sites: list) -> list:
+    """묶음에 든 수집처는 날마다 다른 곳부터 본다 — 묶음 상한에 걸려도 늘 같은 곳만 앞서지 않게. 나머지 수집처의 자리는 그대로다."""
+    g = [x for x in sites if x.get("group")]
+    k = datetime.date.today().toordinal() * 5 % len(g) if g else 0
+    it = iter(g[k:] + g[:k])
+    return [next(it) if x.get("group") else x for x in sites]
+
+
 def _as_timeout(t):
     return max(t) if isinstance(t, (tuple, list)) else t
 
@@ -47,6 +85,8 @@ def http_get(url: str, headers=None, timeout=60, impersonate=None, method="get",
     """GET/POST/HEAD — 기본은 requests. 봇차단 응답(403/429/412/503)·연결 오류면 curl_cffi 지문 모드
     (chrome→safari 순)로 재시도하고, impersonate=프로필명이면 처음부터 지문 모드.
     반환은 requests.Response 또는 curl_cffi Response(둘 다 status_code/content/headers/raise_for_status)."""
+    if headers is None and ua(url) is None:
+        return getattr(requests, method)(url, timeout=timeout, **kw)
     headers = headers or HEADERS
     prof = impersonate or _imp_profile(url)
     last = None
@@ -58,7 +98,7 @@ def http_get(url: str, headers=None, timeout=60, impersonate=None, method="get",
             last = r
         except (requests.exceptions.SSLError, requests.exceptions.ConnectionError) as e:
             last = e
-    if _creq is None:
+    if _creq is None or (not prof and (urllib.parse.urlparse(url).hostname or "").lower() in _STAY_OUT):
         if isinstance(last, Exception):
             raise last
         return last
@@ -243,7 +283,7 @@ def download(url: str, source_name: str = "manual", title_hint: str = "") -> pat
             r = type("R", (), {"content": rr.content, "headers": dict(rr.headers)})()
         else:
             buf = b""
-            with requests.get(url, headers=HEADERS, timeout=(30, 120), stream=True) as r0:
+            with requests.get(url, headers=ua(url), timeout=(30, 120), stream=True) as r0:
                 r0.raise_for_status()
                 hdr0 = dict(r0.headers)
                 for chunk in r0.iter_content(1 << 16):
@@ -433,7 +473,7 @@ def fetch_text(url: str, total: int = 180) -> str:
     deadline = _time.time() + total
     buf = b""
     try:
-        with requests.get(url, headers=HEADERS, timeout=(30, 60), stream=True) as r:
+        with requests.get(url, headers=ua(url), timeout=(30, 60), stream=True) as r:
             r.raise_for_status()
             ct = r.headers.get("Content-Type", "")
             for chunk in r.iter_content(1 << 15):
@@ -640,6 +680,8 @@ def _listing_item(site: dict, u: str, pre_title: str = "", pre_date: str = "", e
     excl = site.get("exclude_title_patterns", [])
 
     def _filtered(t: str) -> bool:
+        if site.get("list_titles"):                  # 목록에서 거를 때와 같은 기준(주제 패턴 포함, 2026-12-16)
+            return bool(t) and not title_ok(site, t)
         return bool(t) and (any(re.search(pat, t) for pat in excl)
                             or (incl and not any(re.search(pat, t, re.I) for pat in incl)))
 
@@ -663,9 +705,13 @@ def _listing_item(site: dict, u: str, pre_title: str = "", pre_date: str = "", e
          or re.search(r"<title>([^<]+)</title>", dtext))
     title = _html.unescape(re.sub(r"\s+", " ", t.group(1)).strip()) if t else ""
     title = re.sub(r"\s*[|｜]\s*[^|｜]{2,40}$", "", title) or pre_title    # '… | 사이트명' 꼬리 제거
+    if pre_title and site.get("list_titles") and not title_ok(site, title) and not any(re.search(p, title, re.I) for p in excl):
+        title = pre_title                            # 상세 쪽 제목이 누리집 공통 제목인 곳 — 이미 통과한 목록 제목을 쓴다(2026-12-16)
     if _filtered(title):
         _mark("off_topic", title=title[:80]); print(f"  – 선별 제외: {title[:46]}"); return False
     pdate = pre_date or page_date(dtext)
+    if not pdate and site.get("list_titles"):        # meta 가 없는 곳은 글 앞부분에 적힌 날짜(2026-12-16)
+        pdate = text_date(re.sub(r"(?s)<script.*?</script>|<style.*?</style>|<[^>]+>", " ", dtext)[:4000])
     if site.get("require_date") and not pdate:       # 소스 옵션(2026-11-22): 발행일을 읽지 못한 항목은 받지 않는다
         # 색인에 남기지 않는다 — 날짜 판독(패턴·meta)을 고치면 다음 실행에 다시 본다
         print(f"  ! 날짜 미판독 — 수집 안 함: {(title or u)[:46]}"); return False
@@ -706,7 +752,140 @@ def _listing_item(site: dict, u: str, pre_title: str = "", pre_date: str = "", e
     return bool(save_article(u, site["name"], title, html_text=dtext, pub_date=pdate))
 
 
-def crawl_listing(site: dict):
+_GENERIC_A = re.compile(r"(?i)^(?:pdf\S{0,12}|read more|more|details?|詳細.{0,6}|続きを読む|もっと見る|全文|查看.{0,4}|更多|lire la suite|en savoir plus)$")
+
+
+def _ukey(u: str) -> str:
+    """같은 쪽의 http·https, www 유무, 쪽 안 이동 표시 차이를 없앤 열쇠"""
+    return re.sub(r"^https?://(?:www\.)?", "", u.split("#", 1)[0])
+
+
+def list_titles(site: dict, base: str, text: str) -> dict:
+    """목록 쪽의 링크 → 제목(2026-12-16, 소스 옵션 list_titles). 링크 글이 'PDF로 읽기' 따위면 둘레 글에서 찾는다.
+    list_title_regex(묶음 1개)를 주면 그 묶음만 제목으로 쓴다."""
+    out = {}
+    rx = re.compile(site["list_title_regex"]) if site.get("list_title_regex") else None
+    for a in BeautifulSoup(text, "html.parser").find_all("a", href=True):
+        u = _ukey(urllib.parse.urljoin(base, a["href"]))
+        s = re.sub(r"\s+", " ", a.get_text(" ", strip=True) or a.get("title", "")).strip()
+        if len(s) < 8 or _GENERIC_A.match(s) or rx:
+            q = a
+            for _ in range(3):                        # 둘레 상자 글(날짜·분류·제목이 함께 있다)
+                q = q.parent
+                if q is None:
+                    break
+                z = re.sub(r"\s+", " ", q.get_text(" ", strip=True)).strip()
+                if len(z) >= 14:
+                    s = z if not (rx and rx.search(s)) else s
+                    break
+        if rx:
+            m = rx.search(s)
+            s = m.group(1).strip() if m else s
+        s = s[:160]
+        if len(s) > len(out.get(u, "")):
+            out[u] = s
+    return out
+
+
+_MON = {w: i for i, ws in enumerate((
+    "january janvier januar jan", "february février fevrier februar feb", "march mars märz mar", "april avril apr", "may mai", "june juin juni jun",
+    "july juillet juli jul", "august août aout aug", "september septembre sept sep", "october octobre oktober oct okt",
+    "november novembre nov", "december décembre decembre dezember dec dez"), 1) for w in ws.split()}
+
+
+def text_date(s: str) -> str:
+    """글에 적힌 날짜(2026.12.15 · 2026-12-15 · 2026年12月15日 · 14 octobre 2026 · 16. Dezember 2026 · December 16, 2026)"""
+    s = s or ""
+    m = re.search(r"(20\d\d)\s*[.\-/年]\s*(\d{1,2})\s*[.\-/月]\s*(\d{1,2})", s)
+    e = re.search(r"(?<!\d)(\d{1,2})\.\s?(\d{1,2})\.\s?(20\d\d)(?!\d)", s)            # 독일 16.12.2026
+    if m:
+        y, mo, d = int(m[1]), int(m[2]), int(m[3])
+    elif e:
+        y, mo, d = int(e[3]), int(e[2]), int(e[1])
+    else:
+        m = re.search(r"(?<!\d)(\d{1,2})(?:er)?\.?\s+([A-Za-zäéèûôà]{3,9})\.?\s+(20\d\d)", s)
+        n = re.search(r"([A-Z][a-z]{2,8})\.?\s+(\d{1,2}),?\s+(20\d\d)", s)
+        if m and m[2].lower() in _MON:
+            y, mo, d = int(m[3]), _MON[m[2].lower()], int(m[1])
+        elif n and n[1].lower() in _MON:
+            y, mo, d = int(n[3]), _MON[n[1].lower()], int(n[2])
+        else:
+            return ""
+    try:
+        v = datetime.date(y, mo, d)
+    except ValueError:
+        return ""
+    return v.isoformat() if v <= datetime.date.today() + datetime.timedelta(days=2) else ""
+
+
+def list_dates(base: str, text: str) -> dict:
+    """목록 쪽의 링크 → 둘레 상자에 적힌 날짜. 상자가 600자를 넘으면 다른 항목까지 든 것이라 보지 않는다."""
+    out = {}
+    for a in BeautifulSoup(text, "html.parser").find_all("a", href=True):
+        u = _ukey(urllib.parse.urljoin(base, a["href"]))
+        q = a
+        for _ in range(4):
+            z = re.sub(r"\s+", " ", q.get_text(" ", strip=True))
+            if len(z) > 600:
+                break
+            d = text_date(z)
+            if d:
+                out.setdefault(u, d)
+                break
+            q = q.parent
+            if q is None:
+                break
+    return out
+
+
+def title_ok(site: dict, s: str) -> bool:
+    """제외 · 문서 유형 · 주제 패턴(주제가 있으면 둘 다 맞아야 한다)"""
+    f = lambda k: site.get(k) or []
+    return bool(s) and not any(re.search(p, s, re.I) for p in f("exclude_title_patterns")) \
+        and (not f("include_title_patterns") or any(re.search(p, s, re.I) for p in f("include_title_patterns"))) \
+        and (not f("include_topic_patterns") or any(re.search(p, s, re.I) for p in f("include_topic_patterns")))
+
+
+def pick_from_list(site: dict, base: str, text: str, urls: list) -> tuple[list, dict]:
+    """목록 항목 가운데 기간 안이고 제목이 맞는 것만 → ([(주소, 제목, 날짜)], 거른 까닭별 건수). 상세 쪽을 열지 않는다."""
+    ti, da, why, out = list_titles(site, base, text), list_dates(base, text), {}, []
+    seen = load_index().get("urls", {})
+    for u in urls:
+        k0 = _ukey(u)
+        s = ti.get(k0) or next((v for kk, v in ti.items() if kk.startswith(k0)), "")        # 주소 끝의 물음표·빗금 차이
+        d = url_date(u, site.get("url_date_pattern")) or text_date(s) or da.get(k0) or next((v for kk, v in da.items() if kk.startswith(k0)), "")
+        if not d and site.get("url_date_yy_pattern"):                # 주소의 YYMMDD
+            m = re.search(site["url_date_yy_pattern"], u)
+            d = text_date(f"20{m[1][:2]}-{m[1][2:4]}-{m[1][4:6]}") if m else ""
+        k = ("이미 본 것" if u in seen else "기간 밖" if d and _older(d, site.get("skip_older_days") or 10 ** 6)
+             else "날짜 없음" if not d and site.get("list_date_only") else "제목 없음" if not s else "제목 안 맞음" if not title_ok(site, s) else "")        # 제목 없는 링크는 화면에 안 보이는 것(국가에너지국 — 전부 404)
+        if k:
+            why[k] = why.get(k, 0) + 1
+        else:
+            out.append((u, s, d))
+    return out, why
+
+
+def _listing_pdf(site: dict, u: str, title: str, d: str) -> bool:
+    """목록이 PDF 를 바로 가리키는 곳(연구소 간행물 목록)"""
+    from process import similar_existing
+    title = re.sub(r"\s*[\[(（]\s*[\d.]+\s*[KM]B\s*[\])）]\s*$", "", title).strip()       # 파일 크기 표시
+    if similar_existing(title):
+        ix = load_index(); ix.setdefault("urls", {})[u] = {"path": "", "skip": "dup_title", "title": title[:80]}; save_index(ix)
+        print(f"  = 제목 유사 중복: {title[:44]}"); return False
+    if not download(u, site["name"], title_hint=title):
+        return False
+    ix = load_index(); ent = ix.get("urls", {}).get(u)
+    if ent is not None:
+        ent["title"] = title
+        if d:
+            ent["date"] = d
+        save_index(ix)
+    print(f"  + PDF: {title[:46]}")
+    return True
+
+
+def crawl_listing(site: dict, dry: bool = False):
     """제네릭 목록 크롤 (해외 기관용, 2026-08-31): RSS 가 없는 사이트의 목록 페이지에서
     item_pattern(정규식)에 맞는 기사/보고서 링크를 뽑아 ①상세 페이지의 PDF 수집
     ②PDF 없으면 기사 HTML 저장. 제목 유사 중복은 다운로드 전에 차단.
@@ -716,7 +895,7 @@ def crawl_listing(site: dict):
           require_date: true 면 URL·상세 페이지 어디서도 발행일을 못 읽은 항목은 받지 않는다(2026-11-22, 기본 false)"""
     urls = site.get("list_urls") or [site["list_url"]]
     print(f"[크롤링] {site['name']} - {urls[0]}" + (f" 외 {len(urls) - 1}" if len(urls) > 1 else ""))
-    items = []
+    items, picked, why = [], [], {}
     for lu in urls:
         try:
             r = http_get(lu, timeout=60)
@@ -724,20 +903,41 @@ def crawl_listing(site: dict):
         except Exception as e:
             print(f"  ! 목록 접근 실패 {lu[:60]}: {e}"); continue
         text = decode_html(r.content, r.headers.get("Content-Type", ""))
+        new = []
         for m in re.finditer(site["item_pattern"], text):
             u = urllib.parse.urljoin(lu, m.group(0))
             if u not in items:
-                items.append(u)
+                items.append(u); new.append(u)
+        if site.get("list_titles"):                  # 목록의 제목·날짜로 먼저 거른다(상세 쪽을 열지 않는다, 2026-12-16)
+            p, w = pick_from_list(site, lu, text, new)
+            picked += p
+            for k, n in w.items():
+                why[k] = why.get(k, 0) + n
     if not items:
         print("  ! 목록에서 항목 0건 — item_pattern 점검 필요"); return
-    got, t0, budget = 0, _time.time(), site.get("time_budget_s", 240)
-    for i, u in enumerate(items):
-        if got >= site.get("max_new_per_run", 3):
+    if site.get("list_titles"):
+        print(f"  · 목록 {len(items)}건 중 {len(picked)}건이 기준에 맞음"
+              + ("(" + " · ".join(f"{k} {n}" for k, n in why.items()) + ")" if why else ""))
+    if dry:
+        for u, s, d in picked[:8]:
+            print(f"    {d or '날짜?'} | {s[:80]} | {u[-70:]}")
+        return
+    got, t0, budget, limit = 0, _time.time(), site.get("time_budget_s", 240), room(site)
+    if not limit:
+        print("  → 신규 0건 (묶음 하루 상한 — 남은 것은 다음 실행에)"); return
+    todo = picked if site.get("list_titles") else [(u, "", url_date(u, site.get("url_date_pattern"))) for u in items]
+    for i, (u, s, d) in enumerate(todo):
+        if got >= limit:
             break
         if _time.time() - t0 > budget:            # 소스 하나가 새벽 파이프라인을 잡아먹지 않게(2026-11-04)
-            print(f"  ! 시간 예산 {budget}s 초과 — 남은 {len(items) - i}건은 다음 실행에"); break
-        if _listing_item(site, u, pre_date=url_date(u, site.get("url_date_pattern"))):
+            print(f"  ! 시간 예산 {budget}s 초과 — 남은 {len(todo) - i}건은 다음 실행에"); break
+        if s and u.lower().endswith(".pdf"):
+            ok = _listing_pdf(site, u, s, d)
+        else:
+            ok = _listing_item(site, u, pre_title=s, pre_date=d)
+        if ok:
             got += 1
+    took(site, got)
     print(f"  → 신규 {got}건")
 
 
@@ -776,14 +976,15 @@ def crawl_sitemap(site: dict):
                 pass
             items.append((u, lm[:10]))
     items.sort(key=lambda x: x[1], reverse=True)
-    got, t0, budget = 0, _time.time(), site.get("time_budget_s", 240)
+    got, t0, budget, limit = 0, _time.time(), site.get("time_budget_s", 240), room(site, 2)
     for i, (u, _) in enumerate(items):
-        if got >= site.get("max_new_per_run", 2):
+        if got >= limit:
             break
         if _time.time() - t0 > budget:
             print(f"  ! 시간 예산 {budget}s 초과 — 남은 {len(items) - i}건은 다음 실행에"); break
         if _listing_item(site, u):
             got += 1
+    took(site, got)
     print(f"  → 신규 {got}건 (사이트맵 후보 {len(items)}건)")
 
 
@@ -868,12 +1069,38 @@ def crawl_kiet(site: dict):
                     save_index(idx)
     print(f"  → 신규 {got}건")
 
+def dry_run(names: list):
+    """받지 않고 보기: 이름에 그 글이 든 수집처가 지금 무엇을 고를지 보여 준다(목록 쪽만 한 번 연다, 2026-12-16)"""
+    for site in SOURCES.get("web_sources", []):
+        if any(n in site["name"] for n in names) and site.get("handler") == "listing":
+            crawl_listing(site, dry=True)
+    for feed in SOURCES.get("rss_sources", []):
+        if not any(n in feed["name"] for n in names):
+            continue
+        import feedparser
+        try:
+            es = feedparser.parse(http_get(feed["feed_url"], timeout=60).content).entries
+        except Exception as e:
+            print(f"[RSS] {feed['name']}  ! {e}"); continue
+        ok = []
+        for e in es:
+            pp = e.get("published_parsed") or e.get("updated_parsed")
+            d = f"{pp.tm_year}-{pp.tm_mon:02d}-{pp.tm_mday:02d}" if pp else ""
+            if title_ok(feed, e.get("title") or "") and not (d and _older(d, feed.get("skip_older_days") or 10 ** 6)):
+                ok.append((d, e.get("title") or ""))
+        print(f"[RSS] {feed['name']} — {len(es)}건 중 {len(ok)}건이 기준에 맞음")
+        for d, s in ok[:8]:
+            print(f"    {d or '날짜?'} | {s[:110]}")
+
+
 def main():
+    if len(sys.argv) > 2 and sys.argv[1] == "--dry":
+        dry_run(sys.argv[2:]); return
     if len(sys.argv) > 1:                      # 반자동: 링크 직접 투입
         for url in sys.argv[1:]:
             download(url, "manual")
         return
-    for site in SOURCES.get("web_sources", []): # 완전자동: 사이트 순회
+    for site in rotate(SOURCES.get("web_sources", [])): # 완전자동: 사이트 순회
         if site.get("handler") == "kiet":
             crawl_kiet(site)
         elif site.get("handler") == "listing":

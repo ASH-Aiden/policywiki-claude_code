@@ -8,12 +8,12 @@
  "notes": 1470,
  "raws": 3908,
  "counts": {
-  "scripts": 40,
+  "scripts": 41,
   "config": 8,
   "templates": 1,
   "site": 45,
   "kit_tools": 10,
-  "memory": 21
+  "memory": 23
  },
  "files": [
   {
@@ -53,8 +53,8 @@
   },
   {
    "path": "claude/memory/kiat-selection-principle.md",
-   "bytes": 1395,
-   "sha256": "e0ff4e6557162c72"
+   "bytes": 1582,
+   "sha256": "0ac1dd43e6fdebc5"
   },
   {
    "path": "claude/memory/long-commands-in-background.md",
@@ -68,8 +68,8 @@
   },
   {
    "path": "claude/memory/MEMORY.md",
-   "bytes": 9247,
-   "sha256": "be0d2391069ae2ba"
+   "bytes": 9717,
+   "sha256": "d027faab0db66cc6"
   },
   {
    "path": "claude/memory/policywiki-daily-timing.md",
@@ -107,9 +107,19 @@
    "sha256": "e227a250a60857a3"
   },
   {
+   "path": "claude/memory/report-deferred-work.md",
+   "bytes": 812,
+   "sha256": "d6ea84982e28aa32"
+  },
+  {
    "path": "claude/memory/shell-output-30kb-limit.md",
    "bytes": 1807,
    "sha256": "91fb66b8408e87ab"
+  },
+  {
+   "path": "claude/memory/source-expansion.md",
+   "bytes": 1358,
+   "sha256": "23e2df097a8f057b"
   },
   {
    "path": "claude/memory/subagent-results-to-file-first.md",
@@ -133,8 +143,8 @@
   },
   {
    "path": "claude/scheduled-tasks/policywiki-kiat-brief/SKILL.md",
-   "bytes": 45516,
-   "sha256": "58436477a96c1062"
+   "bytes": 46493,
+   "sha256": "ff01b2d1bea141fc"
   },
   {
    "path": "claude/scheduled-tasks/policywiki-weekly-briefing/SKILL.md",
@@ -143,8 +153,8 @@
   },
   {
    "path": "claude/scheduled-tasks/policywiki-weekly-domestic/SKILL.md",
-   "bytes": 31491,
-   "sha256": "7472da2e3dec0305"
+   "bytes": 32247,
+   "sha256": "1575539559060ef0"
   },
   {
    "path": "fonts/fonts.json",
@@ -193,8 +203,8 @@
   },
   {
    "path": "project/CLAUDE.md",
-   "bytes": 192958,
-   "sha256": "eea70869811d6474"
+   "bytes": 195901,
+   "sha256": "4bd7bf2b57f719f0"
   },
   {
    "path": "project/GPT에이전트_KIAT브리프_프롬프트.md",
@@ -453,18 +463,18 @@
   },
   {
    "path": "project/PolicyWiki/config/KIAT_브리프_작성규칙.md",
-   "bytes": 65696,
-   "sha256": "94f13d3cd6b2b6cd"
+   "bytes": 70217,
+   "sha256": "96cd360e39718bf6"
   },
   {
    "path": "project/PolicyWiki/config/settings.yaml",
-   "bytes": 25827,
-   "sha256": "f622d5703e0573e2"
+   "bytes": 26932,
+   "sha256": "517faefb1d586166"
   },
   {
    "path": "project/PolicyWiki/config/sources.yaml",
-   "bytes": 39354,
-   "sha256": "28fdf9e96dd3b371"
+   "bytes": 74829,
+   "sha256": "39b7ccbe1d2d1f46"
   },
   {
    "path": "project/PolicyWiki/config/taxonomy.yaml",
@@ -503,13 +513,13 @@
   },
   {
    "path": "project/PolicyWiki/scripts/build_watch_md.py",
-   "bytes": 28272,
-   "sha256": "94cad6cf3ef339ab"
+   "bytes": 28869,
+   "sha256": "b50f7224efb7abe0"
   },
   {
    "path": "project/PolicyWiki/scripts/build_watch_xlsx.py",
-   "bytes": 15241,
-   "sha256": "e35ac445f9ae3235"
+   "bytes": 16169,
+   "sha256": "96d0d1a9578455ea"
   },
   {
    "path": "project/PolicyWiki/scripts/catchup.py",
@@ -583,13 +593,13 @@
   },
   {
    "path": "project/PolicyWiki/scripts/ingest_rss.py",
-   "bytes": 9080,
-   "sha256": "7d7ebcdabf48d323"
+   "bytes": 9852,
+   "sha256": "f1496ee825163e82"
   },
   {
    "path": "project/PolicyWiki/scripts/ingest_web.py",
-   "bytes": 47158,
-   "sha256": "204d2863e053334e"
+   "bytes": 59062,
+   "sha256": "a6534d60b8a276a1"
   },
   {
    "path": "project/PolicyWiki/scripts/kdi_backfill.py",
@@ -598,8 +608,8 @@
   },
   {
    "path": "project/PolicyWiki/scripts/kiat_domestic.py",
-   "bytes": 44480,
-   "sha256": "cf6db01422904311"
+   "bytes": 45905,
+   "sha256": "6350218a2acf40d7"
   },
   {
    "path": "project/PolicyWiki/scripts/kiat_eval.py",
@@ -607,9 +617,14 @@
    "sha256": "647221d6a4bab73d"
   },
   {
+   "path": "project/PolicyWiki/scripts/kiat_select.py",
+   "bytes": 23655,
+   "sha256": "3df4c1cc63e2a196"
+  },
+  {
    "path": "project/PolicyWiki/scripts/kiat_source_tool.py",
-   "bytes": 47959,
-   "sha256": "ec9530db78de0aca"
+   "bytes": 49701,
+   "sha256": "cd80b615580945b7"
   },
   {
    "path": "project/PolicyWiki/scripts/koreanize_backlog.py",

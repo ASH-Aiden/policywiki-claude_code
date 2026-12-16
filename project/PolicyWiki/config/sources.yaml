@@ -15,6 +15,369 @@ web_sources:
   # 산업통상부(구 산업통상자원부)는 첨부파일 직접 다운로드가 차단되어
   # RSS 방식으로 수집 (아래 rss_sources 참조)
 
+
+
+
+
+
+
+
+  # ===== 2026-12-16 엑셀 출처 첫 묶음(목록) =====
+  # 사용자가 준 선정 목록(2018~2026)의 출처. 프로그램 접근을 막지 않는 곳만, 정책·산업 제목만, 하루 1건씩. 확인: python scripts/ingest_web.py --dry "이름"
+  - name: "다이와총연 DIR"   # 목록 9건 중 게재 3건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://www.dir.co.jp/report/research/economics/index.html"
+    item_pattern: "/report/research/[\\w/-]+/20\\d{6}_\\d+\\.html"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 30
+    url_date_pattern: "/(20\\d{6})_\\d+\\.html"
+    include_title_patterns:
+      - "半導体|AI|人工知能|ロボ|ヒューマノイド|自動車|EV|電池|蓄電|水素|データセンター|製造業|製造|ものづくり|サプライ|供給網|重要鉱物|レアアース|産業|経済安全保障|経済安保|輸出規制|輸出管理|関税|通商|量子|バイオ|創薬|医療機器|造船|鉄鋼|素材|電力|エネルギー|GX|脱炭素|カーボン|標準|技術|研究開発|R&D|イノベーション|宇宙"
+    exclude_title_patterns:
+      - "統計|指数|景況|景気|消費者|家計|住宅|地銀|銀行|年金|介護|高齢|子ども|育児|金融政策|日銀|FRB|FOMC|株主|株価|為替|GDP|雇用|賃金|物価|決算|セミナー|開催|受賞|採用|お知らせ|選挙|議会|会期|神奈川|横浜|観光|インバウンド|ESG|サステナビリティ|人的資本|ガバナンス|マーケット|債券|金利|税制改正|地域経済|地方創生|収支|赤字|高成長|成長率|経済見通し|世界経済|Global Insight"
+
+  - name: "하마긴종합연구소"   # 목록 4건 중 게재 2건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://www.yokohama-ri.co.jp/html/report/index.html"
+    item_pattern: "[\\w:/.-]*/report/pdf/(?:column|report)\\d{6}_\\w+\\.pdf"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 30
+    url_date_yy_pattern: "/(?:column|report)(\\d{6})_"
+    list_title_regex: "(?:研究員コラム|レポート|産業調査)\\s*[:：]\\s*(.+?)(?:\\s*要約|\\s*PDFで|$)"
+    include_title_patterns:
+      - "半導体|AI|人工知能|ロボ|ヒューマノイド|自動車|EV|電池|蓄電|水素|データセンター|製造業|製造|ものづくり|サプライ|供給網|重要鉱物|レアアース|産業|経済安全保障|経済安保|輸出規制|輸出管理|関税|通商|量子|バイオ|創薬|医療機器|造船|鉄鋼|素材|電力|エネルギー|GX|脱炭素|カーボン|標準|技術|研究開発|R&D|イノベーション|宇宙"
+    exclude_title_patterns:
+      - "統計|指数|景況|景気|消費者|家計|住宅|地銀|銀行|年金|介護|高齢|子ども|育児|金融政策|日銀|FRB|FOMC|株主|株価|為替|GDP|雇用|賃金|物価|決算|セミナー|開催|受賞|採用|お知らせ|選挙|議会|会期|神奈川|横浜|観光|インバウンド|ESG|サステナビリティ|人的資本|ガバナンス|マーケット|債券|金利|税制改正|地域経済|地方創生|収支|赤字|高成長|成長率|経済見通し|世界経済|Global Insight"
+
+  - name: "SOMPO 인스티튜트플러스"   # 목록 1건 중 게재 1건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://www.sompo-ri.co.jp/"
+    item_pattern: "https://www\\.sompo-ri\\.co\\.jp/20\\d\\d/\\d\\d/\\d\\d/\\d+/"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 45
+    url_date_pattern: "/(20\\d\\d/\\d\\d/\\d\\d)/"
+    include_title_patterns:
+      - "半導体|AI|人工知能|ロボ|ヒューマノイド|自動車|EV|電池|蓄電|水素|データセンター|製造業|製造|ものづくり|サプライ|供給網|重要鉱物|レアアース|産業|経済安全保障|経済安保|輸出規制|輸出管理|関税|通商|量子|バイオ|創薬|医療機器|造船|鉄鋼|素材|電力|エネルギー|GX|脱炭素|カーボン|標準|技術|研究開発|R&D|イノベーション|宇宙"
+    exclude_title_patterns:
+      - "統計|指数|景況|景気|消費者|家計|住宅|地銀|銀行|年金|介護|高齢|子ども|育児|金融政策|日銀|FRB|FOMC|株主|株価|為替|GDP|雇用|賃金|物価|決算|セミナー|開催|受賞|採用|お知らせ|選挙|議会|会期|神奈川|横浜|観光|インバウンド|ESG|サステナビリティ|人的資本|ガバナンス|マーケット|債券|金利|税制改正|地域経済|地方創生|収支|赤字|高成長|成長率|経済見通し|世界経済|Global Insight"
+
+  - name: "미쓰비시종합연구소 MRI"   # 목록 14건 중 게재 1건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://www.mri.co.jp/knowledge/insight/index.html"
+    item_pattern: "/knowledge/(?:insight|column)/[\\w-]*20\\d{6}(?:_\\d)?\\.html"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 30
+    list_urls:
+      - "https://www.mri.co.jp/knowledge/insight/index.html"
+      - "https://www.mri.co.jp/knowledge/column/index.html"
+    url_date_pattern: "(20\\d{6})(?:_\\d)?\\.html"
+    include_title_patterns:
+      - "半導体|AI|人工知能|ロボ|ヒューマノイド|自動車|EV|電池|蓄電|水素|データセンター|製造業|製造|ものづくり|サプライ|供給網|重要鉱物|レアアース|産業|経済安全保障|経済安保|輸出規制|輸出管理|関税|通商|量子|バイオ|創薬|医療機器|造船|鉄鋼|素材|電力|エネルギー|GX|脱炭素|カーボン|標準|技術|研究開発|R&D|イノベーション|宇宙"
+    exclude_title_patterns:
+      - "統計|指数|景況|景気|消費者|家計|住宅|地銀|銀行|年金|介護|高齢|子ども|育児|金融政策|日銀|FRB|FOMC|株主|株価|為替|GDP|雇用|賃金|物価|決算|セミナー|開催|受賞|採用|お知らせ|選挙|議会|会期|神奈川|横浜|観光|インバウンド|ESG|サステナビリティ|人的資本|ガバナンス|マーケット|債券|金利|税制改正|地域経済|地方創生|収支|赤字|高成長|成長率|経済見通し|世界経済|Global Insight"
+
+  - name: "미쓰이물산전략연구소"   # 목록 13건 중 게재 1건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://www.mitsui.com/mgssi/ja/report/index.html"
+    item_pattern: "/mgssi/ja/report/detail/__icsFiles/afieldfile/20\\d\\d/\\d\\d/\\d\\d/[\\w.-]+\\.pdf"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 45
+    url_date_pattern: "/(20\\d\\d/\\d\\d/\\d\\d)/"
+    include_title_patterns:
+      - "半導体|AI|人工知能|ロボ|ヒューマノイド|自動車|EV|電池|蓄電|水素|データセンター|製造業|製造|ものづくり|サプライ|供給網|重要鉱物|レアアース|産業|経済安全保障|経済安保|輸出規制|輸出管理|関税|通商|量子|バイオ|創薬|医療機器|造船|鉄鋼|素材|電力|エネルギー|GX|脱炭素|カーボン|標準|技術|研究開発|R&D|イノベーション|宇宙"
+    exclude_title_patterns:
+      - "統計|指数|景況|景気|消費者|家計|住宅|地銀|銀行|年金|介護|高齢|子ども|育児|金融政策|日銀|FRB|FOMC|株主|株価|為替|GDP|雇用|賃金|物価|決算|セミナー|開催|受賞|採用|お知らせ|選挙|議会|会期|神奈川|横浜|観光|インバウンド|ESG|サステナビリティ|人的資本|ガバナンス|マーケット|債券|金利|税制改正|地域経済|地方創生|収支|赤字|高成長|成長率|経済見通し|世界経済|Global Insight"
+
+  - name: "마루베니경제연구소"   # 목록 4건 중 게재 1건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://www.marubeni.com/jp/research/report/"
+    item_pattern: "/jp/research/report/data/20\\d{6}_[\\w.-]+\\.pdf"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 30
+    url_date_pattern: "/data/(20\\d{6})_"
+    include_title_patterns:
+      - "半導体|AI|人工知能|ロボ|ヒューマノイド|自動車|EV|電池|蓄電|水素|データセンター|製造業|製造|ものづくり|サプライ|供給網|重要鉱物|レアアース|産業|経済安全保障|経済安保|輸出規制|輸出管理|関税|通商|量子|バイオ|創薬|医療機器|造船|鉄鋼|素材|電力|エネルギー|GX|脱炭素|カーボン|標準|技術|研究開発|R&D|イノベーション|宇宙"
+    exclude_title_patterns:
+      - "統計|指数|景況|景気|消費者|家計|住宅|地銀|銀行|年金|介護|高齢|子ども|育児|金融政策|日銀|FRB|FOMC|株主|株価|為替|GDP|雇用|賃金|物価|決算|セミナー|開催|受賞|採用|お知らせ|選挙|議会|会期|神奈川|横浜|観光|インバウンド|ESG|サステナビリティ|人的資本|ガバナンス|マーケット|債券|金利|税制改正|地域経済|地方創生|収支|赤字|高成長|成長率|経済見通し|世界経済|Global Insight|One Pager"
+
+  - name: "닛세이기초연구소"   # 목록 3건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://www.nli-research.co.jp/report/"
+    item_pattern: "/report/detail/id=\\d+(?:\\?site=nli)?"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 30
+    require_date: true
+    include_title_patterns:
+      - "半導体|AI|人工知能|ロボ|ヒューマノイド|自動車|EV|電池|蓄電|水素|データセンター|製造業|製造|ものづくり|サプライ|供給網|重要鉱物|レアアース|産業|経済安全保障|経済安保|輸出規制|輸出管理|関税|通商|量子|バイオ|創薬|医療機器|造船|鉄鋼|素材|電力|エネルギー|GX|脱炭素|カーボン|標準|技術|研究開発|R&D|イノベーション|宇宙"
+    exclude_title_patterns:
+      - "統計|指数|景況|景気|消費者|家計|住宅|地銀|銀行|年金|介護|高齢|子ども|育児|金融政策|日銀|FRB|FOMC|株主|株価|為替|GDP|雇用|賃金|物価|決算|セミナー|開催|受賞|採用|お知らせ|選挙|議会|会期|神奈川|横浜|観光|インバウンド|ESG|サステナビリティ|人的資本|ガバナンス|マーケット|債券|金利|税制改正|地域経済|地方創生|収支|赤字|高成長|成長率|経済見通し|世界経済|Global Insight|不動産|保険|医療費|健康|意識|恋愛|若者"
+
+  - name: "KDDI종합연구소"   # 목록 2건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://rp.kddi-research.jp/article/"
+    item_pattern: "/article/RA\\d+"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 30
+    require_date: true
+    list_date_only: true
+    include_title_patterns:
+      - "半導体|AI|人工知能|ロボ|ヒューマノイド|自動車|EV|電池|蓄電|水素|データセンター|製造業|製造|ものづくり|サプライ|供給網|重要鉱物|レアアース|産業|経済安全保障|経済安保|輸出規制|輸出管理|関税|通商|量子|バイオ|創薬|医療機器|造船|鉄鋼|素材|電力|エネルギー|GX|脱炭素|カーボン|標準|技術|研究開発|R&D|イノベーション|宇宙|通信|6G|衛星"
+    exclude_title_patterns:
+      - "統計|指数|景況|景気|消費者|家計|住宅|地銀|銀行|年金|介護|高齢|子ども|育児|金融政策|日銀|FRB|FOMC|株主|株価|為替|GDP|雇用|賃金|物価|決算|セミナー|開催|受賞|採用|お知らせ|選挙|議会|会期|神奈川|横浜|観光|インバウンド|ESG|サステナビリティ|人的資本|ガバナンス|マーケット|債券|金利|税制改正|地域経済|地方創生|収支|赤字|高成長|成長率|経済見通し|世界経済|Global Insight"
+
+  - name: "일본 NEDO"   # 목록 2건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://www.nedo.go.jp/news/"
+    item_pattern: "/news/press/AA5_\\d+\\.html"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 30
+    require_date: true
+    include_title_patterns:
+      - "戦略|事業|開始|着手|採択|支援|開発|実証|調査|報告"
+    include_topic_patterns:
+      - "半導体|AI|人工知能|ロボ|ヒューマノイド|自動車|EV|電池|蓄電|水素|データセンター|製造業|製造|ものづくり|サプライ|供給網|重要鉱物|レアアース|産業|経済安全保障|経済安保|輸出規制|輸出管理|関税|通商|量子|バイオ|創薬|医療機器|造船|鉄鋼|素材|電力|エネルギー|GX|脱炭素|カーボン|標準|技術|研究開発|R&D|イノベーション|宇宙"
+    exclude_title_patterns:
+      - "統計|指数|景況|景気|消費者|家計|住宅|地銀|銀行|年金|介護|高齢|子ども|育児|金融政策|日銀|FRB|FOMC|株主|株価|為替|GDP|雇用|賃金|物価|決算|セミナー|開催|受賞|採用|お知らせ|選挙|議会|会期|神奈川|横浜|観光|インバウンド|ESG|サステナビリティ|人的資本|ガバナンス|マーケット|債券|金利|税制改正|地域経済|地方創生|収支|赤字|高成長|成長率|経済見通し|世界経済|Global Insight|懸賞|公募|展示|表彰|賞|農|食品|漁業|バイオ炭|畜産"
+
+  - name: "일본 총무성"   # 목록 4건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://www.soumu.go.jp/menu_news/s-news/index.html"
+    item_pattern: "/menu_news/s-news/\\d{2}[a-z]+\\d+_\\d+\\.html"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 30
+    require_date: true
+    include_title_patterns:
+      - "戦略|計画|プラン|方針|報告書|取りまとめ|ガイドライン|制度|法律|基準|策定|公表"
+    include_topic_patterns:
+      - "AI|人工知能|データセンター|量子|Beyond ?5G|6G|宇宙|サイバー|半導体|標準|オール光|デジタル(?:産業|海外|インフラ)"
+    exclude_title_patterns:
+      - "統計|指数|景況|景気|消費者|家計|住宅|地銀|銀行|年金|介護|高齢|子ども|育児|金融政策|日銀|FRB|FOMC|株主|株価|為替|GDP|雇用|賃金|物価|決算|セミナー|開催|受賞|採用|お知らせ|選挙|議会|会期|神奈川|横浜|観光|インバウンド|ESG|サステナビリティ|人的資本|ガバナンス|マーケット|債券|金利|税制改正|地域経済|地方創生|収支|赤字|高成長|成長率|経済見通し|世界経済|Global Insight|意見募集|消防|選挙|人口|郵便|放送|自治体|マイナンバー"
+
+  - name: "경단련 정책제언"   # 목록 3건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://www.keidanren.or.jp/policy/index.html"
+    item_pattern: "(?:/policy/)?20\\d\\d/\\d{3}\\.html"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 30
+    require_date: true
+    exclude_pdf_patterns:
+      - "_gaiyo"
+    include_title_patterns:
+      - "半導体|AI|人工知能|ロボ|ヒューマノイド|自動車|EV|電池|蓄電|水素|データセンター|製造業|製造|ものづくり|サプライ|供給網|重要鉱物|レアアース|産業|経済安全保障|経済安保|輸出規制|輸出管理|関税|通商|量子|バイオ|創薬|医療機器|造船|鉄鋼|素材|電力|エネルギー|GX|脱炭素|カーボン|標準|技術|研究開発|R&D|イノベーション|宇宙"
+    exclude_title_patterns:
+      - "統計|指数|景況|景気|消費者|家計|住宅|地銀|銀行|年金|介護|高齢|子ども|育児|金融政策|日銀|FRB|FOMC|株主|株価|為替|GDP|雇用|賃金|物価|決算|セミナー|開催|受賞|採用|お知らせ|選挙|議会|会期|神奈川|横浜|観光|インバウンド|ESG|サステナビリティ|人的資本|ガバナンス|マーケット|債券|金利|税制改正|地域経済|地方創生|収支|赤字|高成長|成長率|経済見通し|世界経済|Global Insight|共同声明|挨拶|コメント|会長|座談会|募集|合同委員会"
+
+  - name: "미국 반도체산업협회 SIA"   # 목록 2건 중 게재 2건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://www.semiconductors.org/news-events/latest-news/"
+    item_pattern: "https://www\\.semiconductors\\.org/[a-z0-9]+(?:-[a-z0-9]+){4,}/"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 45
+    include_title_patterns:
+      - "report|state of|supply chain|workforce|analysis|study|investment|R&D|research|policy|strateg"
+    exclude_title_patterns:
+      - "sales|month-to-month|names |appoint|award|applauds|statement|welcomes|congratulat|event|webinar|podcast|president and ceo|honou?r|professor|fellow"
+
+  - name: "프랑스 기업총국 DGE"   # 목록 3건 중 게재 1건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://www.entreprises.gouv.fr/la-dge/actualites"
+    item_pattern: "/la-dge/actualites/[a-z0-9-]{20,}"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 30
+    require_date: true
+    include_title_patterns:
+      - "plan|strat[ée]gie|France 2030|rapport|publication|r[èe]glement|loi|feuille de route|bilan|dispositif"
+    include_topic_patterns:
+      - "industri|semi-conducteur|batterie|intelligence artificielle|\\bIA\\b|deeptech|num[ée]rique|cloud|spatial|robot|hydrog[èe]ne|export|double usage|mati[èe]res|m[ée]taux|d[ée]carbon|quantique|usine|cybers|innovation"
+    exclude_title_patterns:
+      - "laur[ée]at|label|tourisme|salon|troph[ée]e|webinaire|agenda|artisan|consommation|concours|recrut"
+
+  - name: "프랑스 경제부 보도자료"   # 목록 6건 — 피드는 프로그램 접근을 막아 두어 누리집 지도로
+    group: "엑셀 목록"
+    handler: "sitemap"
+    list_url: "https://presse.economie.gouv.fr/sitemap_index.xml"
+    item_pattern: "^https://presse\\.economie\\.gouv\\.fr/(?!.*(?:micro-tendu|agenda|deplacement|salue|consomm|fraude|dgccrf|tourisme|nomination|artisan|sport|douane|prix-))[a-z0-9-]*(?:industri|semi-conduct|batterie|intelligence-artificielle|osez-l-ia|losez-lia|l-ia-|lia-|quantique|nucleaire|hydrogene|acier|automobile|robot|usine|critiques|france-2030|spatial)[a-z0-9-]*/$"
+    max_new_per_run: 1
+    skip_older_days: 21
+    sitemap_pattern: "post-sitemap\\d*\\.xml"
+    sitemap_take: 1
+    sitemap_recent_days: 5
+    require_date: true
+    include_title_patterns:
+      - "plan|strat[ée]gie|France 2030|accord|d[ée]claration|r[èe]glement|\\bloi\\b|feuille de route|bilan|lance|soutien|soutient|investi|million|milliard"
+
+  - name: "독일 연방디지털부 BMDS"   # 목록 2건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://bmds.bund.de/aktuelles/pressemitteilungen/"
+    item_pattern: "/aktuelles/pressemitteilungen/detail/[\\w-]+"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 30
+    require_date: true
+    include_title_patterns:
+      - "Strategie|Gesetz|Verordnung|Programm|Plan\\b|F[öo]rder|[Ii]nvest|Initiative|Rahmen|Standard|Roadmap|Agenda|Bericht|startet|st[äa]rk"
+    include_topic_patterns:
+      - "\\bKI\\b|KI-|K[üu]nstliche|Halbleiter|Chip|Mikroelektronik|Cloud|Rechenzentr|Quanten|Robotik|Industrie|Souver[äa]n|Batterie|Wasserstoff|Fusion|Raumfahrt|Hightech|Biotech|Technologie|Glasfaser|6G"
+    exclude_title_patterns:
+      - "Preis|Wettbewerb|Tag der|Besuch|Termin|Glückw|gratuliert|Museum|Bibliothek|Schul|Kinder|BAf[öo]G|Pflege|Erkrank|Gesundheit|Personalie"
+
+  - name: "상하이시 경제정보화위"   # 목록 3건 중 게재 3건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://sheitc.sh.gov.cn/"
+    item_pattern: "/\\w+/20\\d{6}/[0-9a-f]{32}\\.html"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 30
+    url_date_pattern: "/(20\\d{6})/"
+    include_title_patterns:
+      - "规划|行动方案|行动计划|实施方案|实施意见|指导意见|意见|若干措施|措施|管理办法|办法|规定|工作方案|条例|指南|路线图|清单|标准"
+    include_topic_patterns:
+      - "人工智能|机器人|具身|集成电路|半导体|芯片|新能源|汽车|电池|储能|氢能|智能制造|制造业|先进制造|工业|产业|低空|航空|航天|生物医药|生物制造|新材料|数据|算力|量子|标准|外资|外贸|贸易|供应链|能源|电力|电网|核电|燃气轮机|风电|光伏|科技成果|技术创新|中小企业|专精特新"
+    exclude_title_patterns:
+      - "解读|图解|一图|发布会|公示|名单|招聘|选聘|废止|评审|申报|征集|培训|会议|座谈|调研|宣讲|大赛|论坛|通报|表彰|入学|教育|养老|医保|住房|食品|卫生|文化|旅游|体育|农村|农业|消防|物业|职称|考试|奖励|党|干部|应急预案|节能宣传|统计|数据发布|人力资源|殡葬|垃圾|交通拥堵|公积金|社会保险"
+
+  - name: "상하이시 정부 문건"   # 목록 4건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://www.shanghai.gov.cn/nw12344/index.html"
+    item_pattern: "/nw12344/20\\d{6}/[0-9a-f]{32}\\.html"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 30
+    url_date_pattern: "/(20\\d{6})/"
+    include_title_patterns:
+      - "规划|行动方案|行动计划|实施方案|实施意见|指导意见|意见|若干措施|措施|管理办法|办法|规定|工作方案|条例|指南|路线图|清单|标准"
+    include_topic_patterns:
+      - "人工智能|机器人|具身|集成电路|半导体|芯片|新能源|汽车|电池|储能|氢能|智能制造|制造业|先进制造|工业|产业|低空|航空|航天|生物医药|生物制造|新材料|数据|算力|量子|标准|外资|外贸|贸易|供应链|能源|电力|电网|核电|燃气轮机|风电|光伏|科技成果|技术创新|中小企业|专精特新"
+    exclude_title_patterns:
+      - "解读|图解|一图|发布会|公示|名单|招聘|选聘|废止|评审|申报|征集|培训|会议|座谈|调研|宣讲|大赛|论坛|通报|表彰|入学|教育|养老|医保|住房|食品|卫生|文化|旅游|体育|农村|农业|消防|物业|职称|考试|奖励|党|干部|应急预案|节能宣传|统计|数据发布|人力资源|殡葬|垃圾|交通拥堵|公积金|社会保险"
+
+  - name: "베이징시 정책법규"   # 목록 8건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://www.beijing.gov.cn/zhengce/zhengcefagui/index.html"
+    item_pattern: "(?:\\./)?20\\d{4}/t20\\d{6}_\\d+\\.html"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 30
+    url_date_pattern: "/t(20\\d{6})_"
+    include_title_patterns:
+      - "规划|行动方案|行动计划|实施方案|实施意见|指导意见|意见|若干措施|措施|管理办法|办法|规定|工作方案|条例|指南|路线图|清单|标准"
+    include_topic_patterns:
+      - "人工智能|机器人|具身|集成电路|半导体|芯片|新能源|汽车|电池|储能|氢能|智能制造|制造业|先进制造|工业|产业|低空|航空|航天|生物医药|生物制造|新材料|数据|算力|量子|标准|外资|外贸|贸易|供应链|能源|电力|电网|核电|燃气轮机|风电|光伏|科技成果|技术创新|中小企业|专精特新"
+    exclude_title_patterns:
+      - "解读|图解|一图|发布会|公示|名单|招聘|选聘|废止|评审|申报|征集|培训|会议|座谈|调研|宣讲|大赛|论坛|通报|表彰|入学|教育|养老|医保|住房|食品|卫生|文化|旅游|体育|农村|农业|消防|物业|职称|考试|奖励|党|干部|应急预案|节能宣传|统计|数据发布|人力资源|殡葬|垃圾|交通拥堵|公积金|社会保险"
+      - "^北京市.{2,4}区(?!域)|补助资金|视听"
+
+  - name: "광둥성 정부 문건"   # 목록 2건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://www.gd.gov.cn/zwgk/wjk/qbwj/yfb/"
+    item_pattern: "(?:https?:)?//www\\.gd\\.gov\\.cn/zwgk/wjk/qbwj/\\w+/content/post_\\d+\\.html|/zwgk/wjk/qbwj/\\w+/content/post_\\d+\\.html"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 30
+    require_date: true
+    include_title_patterns:
+      - "规划|行动方案|行动计划|实施方案|实施意见|指导意见|意见|若干措施|措施|管理办法|办法|规定|工作方案|条例|指南|路线图|清单|标准"
+    include_topic_patterns:
+      - "人工智能|机器人|具身|集成电路|半导体|芯片|新能源|汽车|电池|储能|氢能|智能制造|制造业|先进制造|工业|产业|低空|航空|航天|生物医药|生物制造|新材料|数据|算力|量子|标准|外资|外贸|贸易|供应链|能源|电力|电网|核电|燃气轮机|风电|光伏|科技成果|技术创新|中小企业|专精特新"
+    exclude_title_patterns:
+      - "解读|图解|一图|发布会|公示|名单|招聘|选聘|废止|评审|申报|征集|培训|会议|座谈|调研|宣讲|大赛|论坛|通报|表彰|入学|教育|养老|医保|住房|食品|卫生|文化|旅游|体育|农村|农业|消防|物业|职称|考试|奖励|党|干部|应急预案|节能宣传|统计|数据发布|人力资源|殡葬|垃圾|交通拥堵|公积金|社会保险"
+
+  - name: "중국 국가발전개혁위 NDRC"   # 목록 2건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://www.ndrc.gov.cn/xwdt/tzgg/"
+    item_pattern: "\\./20\\d{4}/t20\\d{6}_\\d+\\.html"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 30
+    url_date_pattern: "/t(20\\d{6})_"
+    include_title_patterns:
+      - "规划|行动方案|行动计划|实施方案|实施意见|指导意见|意见|若干措施|措施|管理办法|办法|规定|工作方案|条例|指南|路线图|清单|标准"
+    include_topic_patterns:
+      - "人工智能|机器人|具身|集成电路|半导体|芯片|新能源|汽车|电池|储能|氢能|智能制造|制造业|先进制造|工业|产业|低空|航空|航天|生物医药|生物制造|新材料|数据|算力|量子|标准|外资|外贸|贸易|供应链|能源|电力|电网|核电|燃气轮机|风电|光伏|科技成果|技术创新|中小企业|专精特新"
+    exclude_title_patterns:
+      - "解读|图解|一图|发布会|公示|名单|招聘|选聘|废止|评审|申报|征集|培训|会议|座谈|调研|宣讲|大赛|论坛|通报|表彰|入学|教育|养老|医保|住房|食品|卫生|文化|旅游|体育|农村|农业|消防|物业|职称|考试|奖励|党|干部|应急预案|节能宣传|统计|数据发布|人力资源|殡葬|垃圾|交通拥堵|公积金|社会保险"
+
+  - name: "중국 시장감독총국 SAMR"   # 목록 3건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://www.samr.gov.cn/xw/"
+    item_pattern: "/xw/\\w+/art/20\\d\\d/art_[0-9a-f]{32}\\.html"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 30
+    require_date: true
+    include_title_patterns:
+      - "规划|行动方案|行动计划|实施方案|实施意见|指导意见|意见|若干措施|措施|管理办法|办法|规定|工作方案|条例|指南|路线图|清单|标准|国际标准|认证"
+    include_topic_patterns:
+      - "人工智能|机器人|具身|集成电路|半导体|芯片|新能源|汽车|电池|储能|氢能|智能制造|制造业|先进制造|工业|产业|低空|航空|航天|生物医药|生物制造|新材料|数据|算力|量子|外资|外贸|贸易|供应链|能源|电力|电网|核电|燃气轮机|风电|光伏|科技成果|技术创新|中小企业|专精特新"
+    exclude_title_patterns:
+      - "解读|图解|一图|发布会|公示|名单|招聘|选聘|废止|评审|申报|征集|培训|会议|座谈|调研|宣讲|大赛|论坛|通报|表彰|入学|教育|养老|医保|住房|食品|卫生|文化|旅游|体育|农村|农业|消防|物业|职称|考试|奖励|党|干部|应急预案|节能宣传|统计|数据发布|人力资源|殡葬|垃圾|交通拥堵|公积金|社会保险|循环经济|环境社会治理|养殖|售电公司"
+
+  - name: "중국 인터넷정보판공실 CAC"   # 목록 3건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://www.cac.gov.cn/"
+    item_pattern: "(?:https?:)?//www\\.cac\\.gov\\.cn/20\\d\\d-\\d\\d/\\d\\d/c_\\d+\\.htm"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 30
+    url_date_pattern: "/(20\\d\\d-\\d\\d/\\d\\d)/"
+    include_title_patterns:
+      - "规划|行动方案|行动计划|实施方案|实施意见|指导意见|意见|若干措施|措施|管理办法|办法|规定|工作方案|条例|指南|路线图|清单|标准|报告"
+    include_topic_patterns:
+      - "人工智能|机器人|具身|集成电路|半导体|芯片|新能源|汽车|电池|储能|氢能|智能制造|制造业|先进制造|工业|产业|低空|航空|航天|生物医药|生物制造|新材料|数据|算力|量子|外资|外贸|贸易|供应链|能源|电力|电网|核电|燃气轮机|风电|光伏|科技成果|技术创新|中小企业|专精特新|智能体|算法|大模型"
+    exclude_title_patterns:
+      - "解读|图解|一图|发布会|公示|名单|招聘|选聘|废止|评审|申报|征集|培训|会议|座谈|调研|宣讲|大赛|论坛|通报|表彰|入学|教育|养老|医保|住房|食品|卫生|文化|旅游|体育|农村|农业|消防|物业|职称|考试|奖励|党|干部|应急预案|节能宣传|统计|数据发布|人力资源|殡葬|垃圾|交通拥堵|公积金|社会保险|进度条|门锁|网评|辟谣|直播|未成年"
+
+  - name: "중국 국가에너지국"   # 목록 3건
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://www.nea.gov.cn/"
+    item_pattern: "/20\\d{6}/[0-9a-f]{32}/c\\.html"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 30
+    url_date_pattern: "/(20\\d{6})/"
+    include_title_patterns:
+      - "规划|行动方案|行动计划|实施方案|实施意见|指导意见|意见|若干措施|措施|管理办法|办法|规定|工作方案|条例|指南|路线图|清单|标准|报告"
+    include_topic_patterns:
+      - "人工智能|机器人|具身|集成电路|半导体|芯片|新能源|汽车|电池|储能|氢能|智能制造|制造业|先进制造|工业|产业|低空|航空|航天|生物医药|生物制造|新材料|数据|算力|量子|标准|外资|外贸|贸易|供应链|能源|电力|电网|核电|燃气轮机|风电|光伏|科技成果|技术创新|中小企业|专精特新"
+    exclude_title_patterns:
+      - "解读|图解|一图|发布会|公示|名单|招聘|选聘|废止|评审|申报|征集|培训|会议|座谈|调研|宣讲|大赛|论坛|通报|表彰|入学|教育|养老|医保|住房|食品|卫生|文化|旅游|体育|农村|农业|消防|物业|职称|考试|奖励|党|干部|应急预案|节能宣传|统计|数据发布|人力资源|殡葬|垃圾|交通拥堵|公积金|社会保险|许可证|信息公开|供电企业|售电公司"
+  # ===== 첫 묶음 끝 =====
+
   # ===== 해외 목록 크롤 (RSS 미제공 기관, 2026-08-31 확장) — handler: listing =====
   - name: "JETRO 비즈니스단신"
     handler: "listing"
@@ -208,6 +571,90 @@ web_sources:
 # --- (B) RSS 기반 자동 수집 (권장: 뉴스/기관 소식은 RSS가 가장 안정적) ---
 # 링크가 PDF면 PDF로, HTML 기사면 .html 로 저장 → process.py가 본문 추출·요약.
 rss_sources:
+  # ===== 2026-12-16 엑셀 출처 첫 묶음(RSS) =====
+  - name: "미국 NIST"   # 목록 2건 중 게재 2건
+    group: "엑셀 RSS"
+    feed_url: "https://www.nist.gov/news-events/news/rss.xml"
+    first_pdf_only: true
+    max_new_per_run: 1
+    pdf_hosts:
+      - "nist.gov"
+    skip_older_days: 30
+    include_title_patterns:
+      - "releas|draft|finaliz|publish|issu|launch|award|invest|guideline|guidance|framework|roadmap|plan|request for|standard|strateg"
+    include_topic_patterns:
+      - "semiconductor|CHIPS|\\bAI\\b|artificial intelligence|intelligence risk|manufactur|quantum|battery|critical (mineral|technolog|and emerging)|biotech|biomanufactur|robot|hydrogen|supply chain|standard|metrology"
+    exclude_title_patterns:
+      - "podcast|blog|named|elected|Baldrige|earthquake|\\bfire\\b|workshop|webinar|forensic|privacy|wildfire|building code|small business awards"
+
+  - name: "캐나다 혁신과학경제개발부"   # 목록 6건 중 게재 2건
+    group: "엑셀 RSS"
+    feed_url: "https://api.io.canada.ca/io-server/gc/news/en/v2?dept=departmentofindustry&sort=publishedDate&orderBy=desc&pick=50&format=atom"
+    max_new_per_run: 1
+    skip_older_days: 30
+    include_title_patterns:
+      - "strateg|plan|fund|invest|regulat|\\btax\\b|deduction|\\blaw\\b|\\bbill\\b|launch|introduc|standard|framework|policy"
+    include_topic_patterns:
+      - "critical mineral|semiconductor|\\bAI\\b|artificial intelligence|compute|quantum|batter|manufactur|steel|aluminum|\\bauto|electric vehicle|clean tech|biomanufactur|aerospace|defen[cs]e industr|productivity|supply chain|hydrogen|nuclear|robot"
+    exclude_title_patterns:
+      - "^(minister|secretary|parliamentary|media advisory)|\\bto (highlight|announce|make|visit|participate|attend|deliver|host|join|mark)\\b|statement|\\b(day|week|month)\\b|appoint|winner|consumer|tourism|festival|free course|announces? (a )?(major |transformational |strategic |new )?investments? (in|with) "
+
+  - name: "WIPO 세계지식재산기구"   # 목록 3건 중 게재 1건
+    group: "엑셀 RSS"
+    feed_url: "https://www.wipo.int/pressroom/en/rss.xml"
+    first_pdf_only: true
+    max_new_per_run: 1
+    skip_older_days: 45
+    include_title_patterns:
+      - "indicators|report|landscape|trends|index|filings|investment"
+    include_topic_patterns:
+      - "patent|innovation|technolog|\\bAI\\b|intangible|industr|intellectual property indicators"
+    exclude_title_patterns:
+      - "names|learn|award|\\bday\\b|creators|director general|assembl|signs|accession"
+
+  - name: "일본 디지털청"   # 목록 2건 중 게재 1건
+    group: "엑셀 RSS"
+    feed_url: "https://www.digital.go.jp/rss/news.xml"
+    max_new_per_run: 1
+    skip_older_days: 30
+    first_pdf_only: true
+    include_title_patterns:
+      - "戦略|計画|方針|報告書|取りまとめ|ガイドライン|策定|公表|法案|施策"
+    include_topic_patterns:
+      - "AI|人工知能|データ|クラウド|サイバー|半導体|標準|自動運転|モビリティ|ロボット"
+    exclude_title_patterns:
+      - "マイナ|自治体|医療|開催|募集|調達|入札|更新しました|JP PINT|採用|議事"
+
+  - name: "미국 데이터혁신센터"   # 목록 3건
+    group: "엑셀 RSS"
+    feed_url: "https://datainnovation.org/feed/"
+    max_new_per_run: 1
+    skip_older_days: 30
+    first_pdf_only: true
+    include_title_patterns:
+      - "\\bAI\\b|data cent|semiconductor|chip|autonomous|driverless|robot|manufactur|quantum|drone|standard|export|China|EU|industr"
+    exclude_title_patterns:
+      - "10 Bits|hotlist|event|podcast|5 Q|testimony|webinar"
+
+  - name: "영국 의회 POST"   # 목록 1건 중 게재 1건
+    group: "엑셀 RSS"
+    feed_url: "https://post.parliament.uk/feed/"
+    first_pdf_only: true
+    max_new_per_run: 1
+    skip_older_days: 45
+    include_title_patterns:
+      - "\\bAI\\b|artificial intelligence|energy|batter|semiconductor|mineral|quantum|manufactur|robot|hydrogen|nuclear|drug discovery|supply chain|data cent|space|advanced material|biotech"
+    exclude_title_patterns:
+      - "ADHD|autism|health service|vulnerab|school|children|event|fellowship|horizon scan call"
+  # ===== 첫 묶음 끝 =====
+
+
+
+
+
+
+
+
   # NSF News 는 2026-10-20 사용자 승인으로 수집 중단(재감사 잡음률 50% — 팟캐스트·교육·시상 위주).
   # 필요 시 복원: feed_url "https://www.nsf.gov/rss/rss_www_news.xml" + include_title_patterns(invest|announces \$|launches)
   # - name: "NSF News"
@@ -310,6 +757,8 @@ rss_sources:
 
   - name: "Fraunhofer ISI 연구소"
     feed_url: "https://www.isi.fraunhofer.de/en/rss/presseinfos.rss"
+    first_pdf_only: true
+    exclude_pdf_patterns: ["consulting"]
     max_new_per_run: 1
     skip_older_days: 60
     include_topic_patterns:
@@ -319,11 +768,15 @@ rss_sources:
 
   - name: "Fraunhofer ISI 배터리"
     feed_url: "https://www.isi.fraunhofer.de/en/rss/batterie-update.rss"
+    first_pdf_only: true
+    exclude_pdf_patterns: ["consulting"]
     max_new_per_run: 1
     skip_older_days: 60
 
   - name: "Fraunhofer ISI 블로그"
     feed_url: "https://www.isi.fraunhofer.de/en/rss/blog.rss"
+    first_pdf_only: true
+    exclude_pdf_patterns: ["consulting"]
     max_new_per_run: 1
     skip_older_days: 60
     include_topic_patterns:
@@ -476,3 +929,9 @@ email:
   since_days: 7           # 최근 며칠 내 메일만
   harvest_pdfs: true      # 상세 링크를 열어 보고서 PDF까지 2단계 수집
   harvest_max_links: 20   # 메일 1통당 따라갈 상세 링크 최대 수(과다요청 방지)
+
+# 묶음(group)별로 실행 1회에 새로 받는 합계(2026-12-16) — 한꺼번에 더한 수집처가 새벽 정밀요약(하룻밤 40건)을 밀어내지 않게.
+# 날마다 다른 곳부터 본다(ingest_web.rotate). 넘친 것은 기간(skip_older_days) 안에서 다음 실행이 받는다.
+group_max:
+  엑셀 목록: 4
+  엑셀 RSS: 2

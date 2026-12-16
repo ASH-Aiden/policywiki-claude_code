@@ -283,6 +283,24 @@ def cmd_candidates(a):
     except Exception as ex:
         print(f"# ! GPT 채택 주제 안내 실패({type(ex).__name__}: {ex}) — 위 후보 목록은 그대로 쓴다")
     print(f"\n# 최대 {MAX_ITEMS}건 — 채울 만한 것이 모자라면 적게 싣는다. 지난 호가 이미 검토한 자료는 위 목록에서 빠져 있다.")
+    try:                                                         # 채점표(2026-12-16 — 규칙 §9.2, 일간과 같은 배점에서 국내 시사점만 뺀다)
+        import kiat_select as KS
+        v = KS.vault_view(datetime.date.today())
+        old = (s - datetime.timedelta(days=30)).isoformat()
+        rs = []
+        for n in dom:
+            if n["date"][:10] and n["date"][:10] < old:
+                continue
+            pg = int(n["pages"]) if str(n.get("pages") or "").isdigit() else 0
+            r = dict(stem=n["stem"], pages=pg, pdf=str(n.get("file", "")).lower().endswith(".pdf"), date=n["date"])
+            b = KS.brief_of(n["stem"], v)
+            up = 10 * ("산업통상" in b["org"]) - 25 * bool(re.search(r"참석|개최|방문|간담회|협약|모집|양성|점검|개소|축사|면담|회의|발족|출범|시상|캠페인|행사|설명회|채용|격려|모색", b["title"]))
+            rs.append((KS.pre_score(dict(pages=pg, chars=0, kr=0, age=0), b) + up, n["date"], r))        # 예비 순서일 뿐 — 점수는 Claude 가 매긴다
+        rs.sort(key=lambda x: (x[0], x[1]), reverse=True)            # 예비 순서 → 최근 것
+        if rs:
+            KS.make_sheet(period_key(s, e), [r for _, _, r in rs], kind="domestic")
+    except Exception as ex:
+        print(f"# ! 채점표를 만들지 못했다({type(ex).__name__}: {ex}) — 규칙 §9.2 로 직접 견줘 고른다")
 
 
 # ───────────────────────── 원문 전체 받기 ─────────────────────────

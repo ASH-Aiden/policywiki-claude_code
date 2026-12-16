@@ -9,7 +9,7 @@ ingest_rss.py - RSS 피드에서 기사(HTML)와 PDF를 자동 수집
 import datetime, pathlib, urllib.parse, re
 import requests, feedparser
 from common import folder, load_index, save_index, file_hash, SOURCES
-from ingest_web import download, page_pdf_links, smart_text, decode_html, http_get, same_org, HEADERS  # 재사용
+from ingest_web import download, page_pdf_links, smart_text, decode_html, http_get, same_org, HEADERS, room, took, rotate, _PDF_NOISE  # 재사용
 
 def slug(s: str) -> str:
     # 일본어·한자 보존 — 지우면 METI 제목이 "AI", "4" 같은 파일명이 된다(2026-09-13)
@@ -74,7 +74,7 @@ def save_article(url: str, source_name: str, title_hint: str = "",
     return dest
 
 def run():
-    feeds = SOURCES.get("rss_sources", [])
+    feeds = rotate(SOURCES.get("rss_sources", []))
     if not feeds:
         print("[RSS] sources.yaml 의 rss_sources 가 비어있음"); return
     for feed in feeds:
@@ -93,7 +93,7 @@ def run():
                 print(f"  ! 피드 접근 실패: {e}"); continue
         if getattr(d, "bozo", 0) and not d.entries:
             print(f"  ! 피드 파싱 실패: {getattr(d,'bozo_exception','')}"); continue
-        limit = feed.get("max_new_per_run", 8)
+        limit = room(feed, 8)
         # 피드별 필터(2026-09-13): 제목 제외 패턴(설명자료 등)·오래된 항목 백필 차단
         excl = [re.compile(p) for p in feed.get("exclude_title_patterns", [])]
         # ★ 화이트리스트(2026-10-20 사용자 승인): 잡음률 높은 피드(DSIT·CRS·WTO·백악관)는
@@ -152,7 +152,12 @@ def run():
                 page_pdfs = [u for u in page_pdf_links(link)
                              if feed.get("allow_external_pdfs")
                              or same_org(link, u, feed.get("extra_pdf_hosts", ()))]
-                for u in page_pdfs[:10]:
+                if feed.get("group") or feed.get("exclude_pdf_patterns"):       # 소개 책자·안내문은 첨부가 아니다
+                    no = [_PDF_NOISE] + list(feed.get("exclude_pdf_patterns", []))
+                    page_pdfs = [u for u in page_pdfs if not any(re.search(p, u, re.I) for p in no)]
+                if feed.get("pdf_hosts"):          # 이 주소의 PDF 만(2026-12-16 — NIST 글이 인용한 백악관 문서가 첨부로 들어왔다. .gov 는 한 조직으로 본다)
+                    page_pdfs = [u for u in page_pdfs if any(h in u for h in feed["pdf_hosts"])]
+                for u in page_pdfs[:1 if feed.get("first_pdf_only") else 10]:          # 첫 PDF 만(관련 글의 PDF 가 이 글 제목으로 들어오지 않게)
                     if download(u, feed["name"]):
                         got += 1; handled = True
                         _backfill(u)      # 피드 제목·링크·발행일 보강
@@ -162,6 +167,7 @@ def run():
             if (not handled and not pdfs and not page_pdfs
                     and link and feed.get("keep_article", True)):
                 if save_article(link, feed["name"], e.get("title", ""), pub_date=fdate): got += 1
+        took(feed, got)
         print(f"  → 신규 {got}건")
 
 def main():
