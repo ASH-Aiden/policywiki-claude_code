@@ -5,21 +5,21 @@
  "old_home": "C:/Users/coxc2",
  "python": "3.14.0",
  "node": "v24.20.0",
- "notes": 1460,
- "raws": 3877,
+ "notes": 1470,
+ "raws": 3908,
  "counts": {
   "scripts": 40,
   "config": 8,
   "templates": 1,
   "site": 45,
   "kit_tools": 10,
-  "memory": 20
+  "memory": 21
  },
  "files": [
   {
    "path": "00_먼저_읽기.md",
    "bytes": 14705,
-   "sha256": "7f903b7f2482a03a"
+   "sha256": "ed838c35ddca51e5"
   },
   {
    "path": "claude/memory/always-sync-github.md",
@@ -52,6 +52,11 @@
    "sha256": "24e56366bc9df85d"
   },
   {
+   "path": "claude/memory/kiat-selection-principle.md",
+   "bytes": 1395,
+   "sha256": "e0ff4e6557162c72"
+  },
+  {
    "path": "claude/memory/long-commands-in-background.md",
    "bytes": 1459,
    "sha256": "e4902baf8ff1ed90"
@@ -63,8 +68,8 @@
   },
   {
    "path": "claude/memory/MEMORY.md",
-   "bytes": 8982,
-   "sha256": "7b62a3cf3dec2e27"
+   "bytes": 9247,
+   "sha256": "be0d2391069ae2ba"
   },
   {
    "path": "claude/memory/policywiki-daily-timing.md",
@@ -123,8 +128,8 @@
   },
   {
    "path": "claude/scheduled-tasks/policywiki-daily-detailed/SKILL.md",
-   "bytes": 17249,
-   "sha256": "d297f67567715045"
+   "bytes": 18588,
+   "sha256": "44986439cbdf9144"
   },
   {
    "path": "claude/scheduled-tasks/policywiki-kiat-brief/SKILL.md",
@@ -188,8 +193,8 @@
   },
   {
    "path": "project/CLAUDE.md",
-   "bytes": 191387,
-   "sha256": "ff3277ba026b1d7d"
+   "bytes": 192958,
+   "sha256": "eea70869811d6474"
   },
   {
    "path": "project/GPT에이전트_KIAT브리프_프롬프트.md",
@@ -248,8 +253,8 @@
   },
   {
    "path": "project/PolicyWiki/.site/mkdocs.yml",
-   "bytes": 12056,
-   "sha256": "fc7819321aa95c17"
+   "bytes": 12263,
+   "sha256": "ce37071f6ce78385"
   },
   {
    "path": "project/PolicyWiki/.site/mkdocs_preview.yml",
@@ -458,8 +463,8 @@
   },
   {
    "path": "project/PolicyWiki/config/sources.yaml",
-   "bytes": 36294,
-   "sha256": "765fa7ce0f63914d"
+   "bytes": 39354,
+   "sha256": "28fdf9e96dd3b371"
   },
   {
    "path": "project/PolicyWiki/config/taxonomy.yaml",
@@ -503,8 +508,8 @@
   },
   {
    "path": "project/PolicyWiki/scripts/build_watch_xlsx.py",
-   "bytes": 15201,
-   "sha256": "5d24deac9ecbe0a2"
+   "bytes": 15241,
+   "sha256": "e35ac445f9ae3235"
   },
   {
    "path": "project/PolicyWiki/scripts/catchup.py",

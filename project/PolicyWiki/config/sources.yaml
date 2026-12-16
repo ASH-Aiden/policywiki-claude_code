@@ -282,6 +282,55 @@ rss_sources:
   #   feed_url: "https://www.gov.uk/government/organisations/department-for-business-and-trade.atom"
   #   max_new_per_run: 2
 
+  # ===== 2026-12-16 되살린 세 기관(사용자 승인 2026-12-15 "앞의 셋은 정책 문서만 되살리고" → "진행") =====
+  #   사업·투자·전략 발표이면서(include_title) 산업기술 주제(include_topic)인 것만, 기관마다 하루 1건. 게이트② 비면제.
+  #   7~12월호 후보 목록 실적: NSF 6건 중 1건 게재, UKRI 10건·프라운호퍼 3건 중 0건 → 상한을 올리지 않는다.
+  #   과기일보는 수집하지 않는다(원 발표를 찾는 단서로만 — 나라별 조사 단계에서 사용).
+  - name: "NSF 국립과학재단"
+    feed_url: "https://www.nsf.gov/rss/rss_www_news.xml"
+    max_new_per_run: 1
+    skip_older_days: 45
+    include_title_patterns:
+      - '\b(launch\w*|announc\w*|invest\w*|awards?|stands? up|new|initiative|program|strategy|roadmap|policy|plan|partnership)\b'
+    include_topic_patterns:
+      - '\bAI\b|artificial intelligence|semiconductor|microelectronic|\bchips?\b|quantum|materials|manufactur|biotech|robot|energy|mineral|innovation engine|regional innovation|supply chain|comput|research security|X-Labs|technolog'
+    exclude_title_patterns:
+      - '(?i)podcast|student|educator|teacher|K-12|bachelor|undergraduate|\bPhD\b|fellow|observatory|telescope|statement|planet|medal|Waterman|appoint|\bnames\b|director'
+
+  - name: "영국 UKRI"
+    feed_url: "https://www.ukri.org/news/feed/"
+    max_new_per_run: 1
+    skip_older_days: 30
+    include_title_patterns:
+      - '£|\b(million|billion|invest\w*|fund\w*|launch\w*|strateg\w*|roadmap|plan|programme|hubs?|scheme|policy|challenge)\b'
+    include_topic_patterns:
+      - '\bAI\b|artificial intelligence|semiconductor|quantum|batter|electric|critical (mineral|technolog)|materials|manufactur|robot|connectivity|telecom|\b6G\b|space strategy|hydrogen|energy|net zero|industrial|compute|supply chain|reindustriali'
+    exclude_title_patterns:
+      - '(?i)christmas|heart|women|student|school|\bvisa\b|fellow|appoint|director|podcast|wildlife|weather|gateway to research|metrics|pension'
+
+  - name: "Fraunhofer ISI 연구소"
+    feed_url: "https://www.isi.fraunhofer.de/en/rss/presseinfos.rss"
+    max_new_per_run: 1
+    skip_older_days: 60
+    include_topic_patterns:
+      - 'industr|innovation|competitiv|energy|raw material|batter|electric|vehicle|truck|hydrogen|automotive|\bAI\b|artificial intelligence|quantum|data protection|cluster|regulat|policy|climate'
+    exclude_title_patterns:
+      - '(?i)fact check|project aims|award|webinar|event|appoint'
+
+  - name: "Fraunhofer ISI 배터리"
+    feed_url: "https://www.isi.fraunhofer.de/en/rss/batterie-update.rss"
+    max_new_per_run: 1
+    skip_older_days: 60
+
+  - name: "Fraunhofer ISI 블로그"
+    feed_url: "https://www.isi.fraunhofer.de/en/rss/blog.rss"
+    max_new_per_run: 1
+    skip_older_days: 60
+    include_topic_patterns:
+      - 'industr|innovation|energy|material|batter|electric|combustion|hydrogen|automotive|\bAI\b|quantum|regulat|policy|\bEU\b|Europe'
+    exclude_title_patterns:
+      - '(?i)what we need now|project \w+ delivers'
+
   - name: "영국 DSIT"
     feed_url: "https://www.gov.uk/government/organisations/department-for-science-innovation-and-technology.atom"
     max_new_per_run: 3

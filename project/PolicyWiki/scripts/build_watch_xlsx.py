@@ -34,7 +34,7 @@ POLICY_RX = re.compile(
     r"법안|법률|법제|규제|전략|계획|정책|행정명령|지침|가이드라인|제도|규획|시행령|고시|규정|협정|관세|조치|지원책|보조금|"
     r"\bAct\b|Executive Order|Strategy|Strategic Plan|Action Plan|Regulation|Directive|Policy|Policies|\bBill\b|Guidance|"
     r"Framework|Tariff|規制|戦略|計画|政策|法案|法律|指針|规划|实施方案|管理办法|指导意见|行动计划|通知|政策", re.I)
-GOV_SRC_RX = re.compile(r"White House|산업통상부|METI|MIIT|EU 집행위|유럽의회|DSIT|DOE|에너지부|CRS|의회조사국|WTO|"
+GOV_SRC_RX = re.compile(r"White House|산업통상부|METI|MIIT|EU 집행위|유럽의회|DSIT|DOE|NSF|UKRI|에너지부|CRS|의회조사국|WTO|"
                         r"국회|NABO|정부|부처|기획부|과학기술정보통신부|중소벤처기업부|특허청|산업부", re.I)
 JP_SRC_RX = re.compile(r"METI|JETRO|IPA|JRI|NRI|CRIEPI|JSIM|일본|経済産業省", re.I)
 # 대상 국가: 제목 언급(앞의 것 우선) → 없으면 출처 기관의 나라
@@ -50,7 +50,7 @@ COUNTRY_RX = [
     ("중동", r"중동|Middle East|MENA|사우디|UAE"), ("한국", r"한국|우리나라|국내|Korea"),
 ]
 SRC_COUNTRY = [
-    (r"White House|DOE|에너지부|CRS|CSIS|CSET|ITIF|RAND|Brookings|McKinsey|Kearney|PIIE|Hudson|AEI|Carnegie", "미국"),
+    (r"White House|DOE|에너지부|CRS|NSF|CSIS|CSET|ITIF|RAND|Brookings|McKinsey|Kearney|PIIE|Hudson|AEI|Carnegie", "미국"), (r"Fraunhofer", "독일"),
     (r"METI|JETRO|IPA|JRI|NRI|CRIEPI|JSIM|일본|経済産業省", "일본"), (r"MIIT|공업정보화부|CAICT", "중국"),
     (r"EU|유럽|Bruegel|CEPS|ECIPE", "EU"), (r"DSIT|DBT|UKRI|영국", "영국"), (r"WTO|OECD|WEF|IEA|IRENA|국제", "국제"),
     (r"KIET|KIEP|KDI|NABO|국회|BOK|한국은행|산업통상부|kiep|nabo|한국|STEPI|KISTEP|KISDI|KITA|KOTRA", "한국"),
