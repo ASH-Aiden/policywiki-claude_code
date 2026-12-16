@@ -13,7 +13,7 @@
   "templates": 1,
   "site": 45,
   "kit_tools": 10,
-  "memory": 23
+  "memory": 24
  },
  "files": [
   {
@@ -47,6 +47,11 @@
    "sha256": "febd8dc08c850fb8"
   },
   {
+   "path": "claude/memory/improvement-backlog.md",
+   "bytes": 2279,
+   "sha256": "c887e350170aadb4"
+  },
+  {
    "path": "claude/memory/kiat-eval-protocol.md",
    "bytes": 2883,
    "sha256": "24e56366bc9df85d"
@@ -68,8 +73,8 @@
   },
   {
    "path": "claude/memory/MEMORY.md",
-   "bytes": 9717,
-   "sha256": "d027faab0db66cc6"
+   "bytes": 9994,
+   "sha256": "95b3c244053a1c0e"
   },
   {
    "path": "claude/memory/policywiki-daily-timing.md",
@@ -118,8 +123,8 @@
   },
   {
    "path": "claude/memory/source-expansion.md",
-   "bytes": 1358,
-   "sha256": "23e2df097a8f057b"
+   "bytes": 1393,
+   "sha256": "9df4ef18d1a522d3"
   },
   {
    "path": "claude/memory/subagent-results-to-file-first.md",
@@ -203,8 +208,8 @@
   },
   {
    "path": "project/CLAUDE.md",
-   "bytes": 195901,
-   "sha256": "4bd7bf2b57f719f0"
+   "bytes": 196476,
+   "sha256": "71179dd5915c98a4"
   },
   {
    "path": "project/GPT에이전트_KIAT브리프_프롬프트.md",
@@ -468,13 +473,13 @@
   },
   {
    "path": "project/PolicyWiki/config/settings.yaml",
-   "bytes": 26932,
-   "sha256": "517faefb1d586166"
+   "bytes": 27128,
+   "sha256": "05c87504601abad0"
   },
   {
    "path": "project/PolicyWiki/config/sources.yaml",
-   "bytes": 74829,
-   "sha256": "39b7ccbe1d2d1f46"
+   "bytes": 79256,
+   "sha256": "1c908635ec2514c9"
   },
   {
    "path": "project/PolicyWiki/config/taxonomy.yaml",
@@ -518,8 +523,8 @@
   },
   {
    "path": "project/PolicyWiki/scripts/build_watch_xlsx.py",
-   "bytes": 16169,
-   "sha256": "96d0d1a9578455ea"
+   "bytes": 16333,
+   "sha256": "016a8b512ae05c39"
   },
   {
    "path": "project/PolicyWiki/scripts/catchup.py",
@@ -754,7 +759,7 @@
   {
    "path": "설치/Claude_설정_참고/settings.local.json",
    "bytes": 546,
-   "sha256": "15c0f244a2fa5f17"
+   "sha256": "79095db57124ab5d"
   },
   {
    "path": "설치/env.example",

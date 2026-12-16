@@ -195,6 +195,7 @@ industry_signal_patterns:
   - "产业政策|产业集群|产业基础|产业链|供应链|出口管制|两用物项|关税|贸易|研发|科技创新|知识产权|专利|标准体系|专精特新|数字化转型|制造业|十五五|产业发展|实施方案|管理办法|指导意见|行动计划|试点|工业和信息化部|工信部|国务院|发展改革委"
   # 프랑스어·독일어(2026-12-16 — 프랑스 경제부·기업총국, 독일 기관). 산업 줄 + 정책·통상 줄
   - "semi-conducteur|micro[ée]lectronique|intelligence artificielle|batterie|hydrog[èe]ne|nucl[ée]aire|v[ée]hicules? [ée]lectriques?|robotique|quantique|biom[ée]dicament|a[ée]ronautique|centres? de donn[ée]es|sid[ée]rurgi|Halbleiter|Mikroelektronik|K[üu]nstliche Intelligenz|Batterie|Wasserstoff|Elektromobilit|Robotik|Quantentechn|Rechenzentr|Raumfahrt|Stahlindustrie"
+  - '半導體|晶片|人工智慧|機器人|量子(?:電腦|運算|科技)|無人機|智慧製造|科學園區|電動車|儲能|矽光子|先進封裝|智慧國家'   # 대만 번체(2026-12-16)
   - "politique industrielle|r[ée]industrialis|France 2030|double usage|contr[ôo]le des exportations|mati[èe]res premi[èe]res critiques|(m[ée]taux|minerais) critiques|deep ?tech|d[ée]carbonation|normalisation|Industriepolitik|Exportkontrolle|[Kk]ritische Rohstoffe|Rohstoffsicher|Dekarbonisierung|Normung|Hightech|Forschungsf[öo]rderung|Industriestrategie"
 # 거시경제·금융(2026-10-20 사용자 승인): 지정 기관의 전망·동향 시리즈와 중국경제 모니터링만 노트화 (source/series/제목 대조)
 #   대조 문자열은 발행기관(series)+제목(+KDI정책정보가 아닌 source) — 'KDI' 토큰이 소스명 'KDI정책정보'에 걸리면 무력화되므로 기관명으로만

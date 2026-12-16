@@ -14,7 +14,8 @@
       "MultiEdit",
       "NotebookEdit",
       "Bash",
-      "PowerShell"
+      "PowerShell",
+      "WebSearch"
     ],
     "defaultMode": "acceptEdits"
   }

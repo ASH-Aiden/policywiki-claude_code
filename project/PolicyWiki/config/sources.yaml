@@ -22,6 +22,7 @@ web_sources:
 
 
 
+
   # ===== 2026-12-16 엑셀 출처 첫 묶음(목록) =====
   # 사용자가 준 선정 목록(2018~2026)의 출처. 프로그램 접근을 막지 않는 곳만, 정책·산업 제목만, 하루 1건씩. 확인: python scripts/ingest_web.py --dry "이름"
   - name: "다이와총연 DIR"   # 목록 9건 중 게재 3건
@@ -310,6 +311,20 @@ web_sources:
       - "规划|行动方案|行动计划|实施方案|实施意见|指导意见|意见|若干措施|措施|管理办法|办法|规定|工作方案|条例|指南|路线图|清单|标准"
     include_topic_patterns:
       - "人工智能|机器人|具身|集成电路|半导体|芯片|新能源|汽车|电池|储能|氢能|智能制造|制造业|先进制造|工业|产业|低空|航空|航天|生物医药|生物制造|新材料|数据|算力|量子|标准|外资|外贸|贸易|供应链|能源|电力|电网|核电|燃气轮机|风电|光伏|科技成果|技术创新|中小企业|专精特新"
+    exclude_title_patterns:
+      - "解读|图解|一图|发布会|公示|名单|招聘|选聘|废止|评审|申报|征集|培训|会议|座谈|调研|宣讲|大赛|论坛|通报|表彰|入学|教育|养老|医保|住房|食品|卫生|文化|旅游|体育|农村|农业|消防|物业|职称|考试|奖励|党|干部|应急预案|节能宣传|统计|数据发布|人力资源|殡葬|垃圾|交通拥堵|公积金|社会保险"
+
+  - name: "중국 과학기술부 MOST"   # 세미나 자료 23쪽 추천
+    group: "엑셀 목록"
+    handler: "listing"
+    list_url: "https://www.most.gov.cn/xxgk/xinxifenlei/fdzdgknr/fgzc/gfxwj/"
+    item_pattern: "\\./gfxwj20\\d\\d/20\\d{4}/t20\\d{6}_\\d+\\.html"
+    list_titles: true
+    max_new_per_run: 1
+    skip_older_days: 60
+    url_date_pattern: "/t(20\\d{6})_"
+    include_title_patterns:
+      - "规划|行动方案|行动计划|实施方案|实施意见|指导意见|意见|若干措施|措施|管理办法|办法|规定|工作方案|条例|指南|路线图|清单|标准"
     exclude_title_patterns:
       - "解读|图解|一图|发布会|公示|名单|招聘|选聘|废止|评审|申报|征集|培训|会议|座谈|调研|宣讲|大赛|论坛|通报|表彰|入学|教育|养老|医保|住房|食品|卫生|文化|旅游|体育|农村|农业|消防|物业|职称|考试|奖励|党|干部|应急预案|节能宣传|统计|数据发布|人力资源|殡葬|垃圾|交通拥堵|公积金|社会保险"
 
@@ -612,6 +627,63 @@ rss_sources:
     exclude_title_patterns:
       - "names|learn|award|\\bday\\b|creators|director general|assembl|signs|accession"
 
+  - name: "EU 공동연구센터 JRC"   # 세미나 자료 22쪽 추천
+    group: "엑셀 RSS"
+    feed_url: "https://joint-research-centre.ec.europa.eu/node/2/rss_en"
+    max_new_per_run: 1
+    skip_older_days: 30
+    first_pdf_only: true
+    include_topic_patterns:
+      - "industr|semiconductor|\\bchips?\\b|batter|raw material|critical mineral|steel|robot|\\bAI\\b|artificial intelligence|quantum|automotive|vehicle|supply chain|competitiv|innovation|R&D|technolog|standard|manufactur|space|shipbuild|maritime|drone|electronics"
+    exclude_title_patterns:
+      - "training|workshop|webinar|event|award|call for|vacanc|podcast|food|forest|soil|wildfire|drought|health risk|migration|communities"
+
+  - name: "프랑스 전략계획고등판무관실"   # 세미나 자료 22쪽 추천(옛 France Stratégie)
+    group: "엑셀 RSS"
+    feed_url: "https://www.strategie-plan.gouv.fr/rss.xml"
+    max_new_per_run: 1
+    skip_older_days: 45
+    first_pdf_only: true
+    include_topic_patterns:
+      - "industri|semi-conduct|batterie|intelligence artificielle|\\bIA\\b|quantique|nucl[ée]aire|hydrog|acier|automobile|robot|usine|critiques|souverain|innovation|recherche|technolog|comp[ée]titiv|cha[îi]nes? de valeur|commerce ext"
+    exclude_title_patterns:
+      - "Conf[ée]rence|webinaire|podcast|agenda|Stagiaire|Charg[ée]|recrut|appel [àa]|nomination|retraite|logement|famille"
+
+  - name: "독일 의회 기술영향평가국 TAB"   # 세미나 자료 22쪽 추천
+    group: "엑셀 RSS"
+    feed_url: "https://www.tab-beim-bundestag.de/news.rss"
+    max_new_per_run: 1
+    skip_older_days: 60
+    first_pdf_only: true
+    include_topic_patterns:
+      - "\\bKI\\b|KI-|K[üu]nstliche|Halbleiter|Chip|Mikroelektronik|Cloud|Rechenzentr|Quanten|Robotik|Industrie|Souver[äa]n|Batterie|Wasserstoff|Fusion|Raumfahrt|Hightech|Biotech|Technologie|Glasfaser|6G|Horizon|Foresight|Neurotechnolog|Cyber|Infrastruktur|Bioökonom|Drohnen|Weltraum"
+    exclude_title_patterns:
+      - "Veranstaltung|Stellen|Termin|[Ss]itzung|Nachruf|Personal"
+
+  - name: "대만 국가과학기술위원회 NSTC"   # 세미나 자료 22쪽 추천
+    group: "엑셀 RSS"
+    feed_url: "https://www.nstc.gov.tw/nstc/rss/newsdata"
+    max_new_per_run: 1
+    skip_older_days: 30
+    first_pdf_only: true
+    include_title_patterns:
+      - "計畫|計劃|方案|策略|政策|推動|啟動|核定|公布|發布|投入|規劃|法案|條例|戰略"
+    include_topic_patterns:
+      - "半導體|晶片|人工智慧|AI|機器人|量子|太空|衛星|生技|製造|產業|科學園區|智慧國家|晶創|無人機|無人載具|電池|材料|矽光子|算力"
+    exclude_title_patterns:
+      - "獎|典禮|說明會|論壇|展覽|參訪|實習|研討會|頒|揭曉|澄清"
+
+  - name: "인도 NITI Aayog"   # 세미나 자료 22쪽 추천
+    group: "엑셀 RSS"
+    feed_url: "https://www.niti.gov.in/rss.xml"
+    max_new_per_run: 1
+    skip_older_days: 30
+    first_pdf_only: true
+    include_topic_patterns:
+      - "industr|semiconductor|\\bchips?\\b|batter|raw material|critical mineral|steel|robot|\\bAI\\b|artificial intelligence|quantum|automotive|vehicle|supply chain|competitiv|innovation|R&D|technolog|standard|manufactur|space|shipbuild|maritime|drone|electronics"
+    exclude_title_patterns:
+      - "delivers|Address|keynote|visit|inaugurat|tender|vacanc|advertisement|\\bRFP\\b|event|photo|corrigendum|intern"
+
   - name: "일본 디지털청"   # 목록 2건 중 게재 1건
     group: "엑셀 RSS"
     feed_url: "https://www.digital.go.jp/rss/news.xml"
@@ -647,6 +719,7 @@ rss_sources:
     exclude_title_patterns:
       - "ADHD|autism|health service|vulnerab|school|children|event|fellowship|horizon scan call"
   # ===== 첫 묶음 끝 =====
+
 
 
 
@@ -934,4 +1007,4 @@ email:
 # 날마다 다른 곳부터 본다(ingest_web.rotate). 넘친 것은 기간(skip_older_days) 안에서 다음 실행이 받는다.
 group_max:
   엑셀 목록: 4
-  엑셀 RSS: 2
+  엑셀 RSS: 3

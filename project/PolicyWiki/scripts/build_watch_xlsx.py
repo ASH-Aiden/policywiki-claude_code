@@ -37,7 +37,7 @@ POLICY_RX = re.compile(
 GOV_SRC_RX = re.compile(r"White House|산업통상부|METI|MIIT|EU 집행위|유럽의회|DSIT|DOE|NSF|UKRI|에너지부|CRS|의회조사국|WTO|"
                         r"국회|NABO|정부|부처|기획부|과학기술정보통신부|중소벤처기업부|특허청|산업부|"
                         r"\bNIST\b|NEDO|총무성|디지털청|기업총국|프랑스 경제부|디지털부|정책법규|경제정보화위|발전개혁위|시장감독총국|"
-                        r"인터넷정보판공실|국가에너지국|경제개발부|WIPO|영국 의회", re.I)
+                        r"인터넷정보판공실|국가에너지국|경제개발부|WIPO|영국 의회|JRC|전략계획고등|독일 의회|NSTC|NITI Aayog|중국 과학기술부", re.I)
 _JP_NEW = r"다이와총연|하마긴|SOMPO|미쓰비시종합|미쓰이물산|마루베니|닛세이|KDDI|경단련|NEDO|총무성|디지털청"          # 2026-12-16 더한 곳
 JP_SRC_RX = re.compile(r"METI|JETRO|IPA|JRI|NRI|CRIEPI|JSIM|일본|経済産業省|" + _JP_NEW, re.I)
 # 대상 국가: 제목 언급(앞의 것 우선) → 없으면 출처 기관의 나라
@@ -54,8 +54,8 @@ COUNTRY_RX = [
 ]
 SRC_COUNTRY = [
     # 2026-12-16 더한 수집처는 이름으로 나라를 안다(나라 고르기 규칙이 이 값을 쓴다)
-    (r"\bNIST\b|반도체산업협회|데이터혁신센터", "미국"), (_JP_NEW, "일본"), (r"프랑스 (?:기업총국|경제부)", "프랑스"), (r"독일 연방", "독일"),
-    (r"상하이시|베이징시|광둥성|중국 (?:국가|시장감독|인터넷정보)", "중국"), (r"캐나다 혁신", "캐나다"), (r"WIPO", "국제"),
+    (r"\bNIST\b|반도체산업협회|데이터혁신센터", "미국"), (_JP_NEW, "일본"), (r"프랑스 (?:기업총국|경제부|전략계획)", "프랑스"), (r"독일 (?:연방|의회)", "독일"), (r"NSTC", "대만"), (r"NITI Aayog", "인도"),
+    (r"상하이시|베이징시|광둥성|중국 (?:국가|시장감독|인터넷정보|과학기술부)", "중국"), (r"캐나다 혁신", "캐나다"), (r"WIPO", "국제"),
     (r"White House|DOE|에너지부|CRS|NSF|CSIS|CSET|ITIF|RAND|Brookings|McKinsey|Kearney|PIIE|Hudson|AEI|Carnegie", "미국"), (r"Fraunhofer", "독일"),
     (r"METI|JETRO|IPA|JRI|NRI|CRIEPI|JSIM|일본|経済産業省", "일본"), (r"MIIT|공업정보화부|CAICT", "중국"),
     (r"EU|유럽|Bruegel|CEPS|ECIPE", "EU"), (r"DSIT|DBT|UKRI|영국", "영국"), (r"WTO|OECD|WEF|IEA|IRENA|국제", "국제"),
